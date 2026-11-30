@@ -827,7 +827,7 @@ body[data-page="request"] .site-header__cta { display: none; }
 .seg.no-anim .seg__thumb, .seg.no-anim .seg__glider { transition: none; }
 .seg--sm .seg__item { min-height: 32px; padding: 0 var(--sp-3); font-size: var(--fs-small); }
 @media (pointer: coarse) {
-  .seg__item, .seg--sm .seg__item { min-height: 44px; }
+  .seg__item, .seg--sm .seg__item { min-height: 48px; }
   .seg__item input { top: calc(-1 * var(--sp-1)); bottom: calc(-1 * var(--sp-1)); height: auto; }
 }
 .seg--block { display: flex; width: 100%; }

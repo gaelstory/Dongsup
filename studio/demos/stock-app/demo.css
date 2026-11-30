@@ -204,3 +204,4 @@
   .dm-stock-app__table .dm-stock-app__c-i { position: sticky; left: 0; z-index: 1; background: var(--surface); }
   .dm-stock-app__table thead .dm-stock-app__c-i { z-index: 2; background: var(--surface-2); }
 }
+.dm-stock-app .dk-tabbar__item[aria-current="true"] { color: var(--brand); font-weight: 600; }

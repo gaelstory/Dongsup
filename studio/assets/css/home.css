@@ -252,6 +252,11 @@ html.js .pg-home__heroctl { display: flex; }
 @media (min-width: 768px) {
   .pg-home__view:not(.is-live):not(.is-now) .board { margin-right: 0; width: min(calc(100% - 200px), 960px); }
 }
+/* wide screens: the assembled board uses most of the stage (about 1,120px at 1440) */
+@media (min-width: 1200px) {
+  .board, html.js .pg-home__view:not(.is-still) .board { width: min(100%, 1120px); }
+  .pg-home__view:not(.is-live):not(.is-now) .board { width: min(calc(100% - 200px), 1120px); }
+}
 @media (max-width: 767px) {
   .pg-home__view:not(.is-live):not(.is-now) .board { bottom: 64px; }
   .pile-label { left: 0; top: auto; bottom: 22px; }

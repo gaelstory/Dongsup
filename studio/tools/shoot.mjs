@@ -72,7 +72,11 @@ async function scrollShots(page, dir, prefix, vh, max) {
 }
 
 async function checkPage(browser, base, rel) {
-  const slug = rel === 'index.html' ? 'home' : rel.split('/')[1];
+  // one folder per page path (request/index.html -> request, demos/order-hub/index.html -> demos-order-hub);
+  // work/<slug>/index.html keeps its old <slug> folder
+  const slug = rel === 'index.html' ? 'home'
+    : /^work\/[^/]+\/index\.html$/.test(rel) ? rel.split('/')[1]
+    : rel.replace(/\/index\.html$/, '').replace(/\.html$/, '').replace(/\//g, '-') || 'home';
   const dir = path.join(OUT, slug);
   fs.mkdirSync(dir, { recursive: true });
   const report = { page: rel, consoleErrors: [], pageErrors: [], failedRequests: [], views: {} };

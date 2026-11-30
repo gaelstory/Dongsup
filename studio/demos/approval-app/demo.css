@@ -169,3 +169,4 @@
   .dm-approval-app__banner.is-on { opacity: 1; transition: opacity 150ms linear, visibility 0s !important; }
   .dm-approval-app__scrim { transition-property: opacity, visibility !important; transition-duration: 150ms !important; }
 }
+.dm-approval-app .dk-tabbar__item[aria-current="true"] { color: var(--brand); font-weight: 600; }

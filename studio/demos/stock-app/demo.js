@@ -187,7 +187,7 @@
 			closeAll(true);
 			st.tab = key;
 			Object.keys(roots).forEach(function (k) { roots[k].hidden = k !== key; });
-			Object.keys(api.tabs).forEach(function (k) { if (k === key) api.tabs[k].setAttribute('aria-current', 'page'); else api.tabs[k].removeAttribute('aria-current'); });
+			Object.keys(api.tabs).forEach(function (k) { if (k === key) api.tabs[k].setAttribute('aria-current', 'true'); else api.tabs[k].removeAttribute('aria-current'); });
 			if (key === 'reqs') { st.unseen = {}; renderBadge(); renderReqs(); }
 			if (user) hintNext();
 		}
@@ -514,6 +514,8 @@
 			var t = nextTarget();
 			dk.hint(t);
 			if (t) { var v = t.closest('.' + P + '__view, .' + P + '__sbody'); if (v) reveal(v, t); }
+			var r = t && c.full && t.getBoundingClientRect(), vh = window.innerHeight;
+			if (r && r.bottom > vh && r.top < vh + 240) t.scrollIntoView({ block: 'nearest', behavior: dk.reduced ? 'auto' : 'smooth' });
 		}
 		function nextTarget() {
 			if (st.busy) return null;
@@ -688,7 +690,7 @@
 			return dk.wait(450);
 		}
 		var app = createApp({
-			host: col, dk: dk, st: st, frame: !bare, width: mode === 'mini' ? null : 300, clock: clock, desk: !!desk, restart: restart, h: mode === 'full' ? 'h2' : 'h3',
+			host: col, dk: dk, st: st, frame: !bare, width: mode === 'mini' ? null : 300, clock: clock, desk: !!desk, restart: restart, full: mode === 'full', h: mode === 'full' ? 'h2' : 'h3',
 			quiet: function () { return lapOn; },
 			onRequest: function (r) {
 				if (desk) {

@@ -410,6 +410,7 @@
 
       // ------------------------------------------------------------ wiring
       S.seg(seg, function (v) {
+        stopCount();   // the intro's count-up must not land after the period changed (F-I1)
         per = v;
         if (v === 'q') seenQ = true;
         setFigures(f, P[per], P[per].label);
@@ -467,7 +468,10 @@
       drawRecv();
       var ghosts = [];
       var hidden = [f.a.parentNode, f.b.parentNode].concat(Array.prototype.slice.call(f.ops));
+      var countT = null;
+      function stopCount() { if (countT) { countT.kill(); countT = null; } }
       function finishIntro() {
+        stopCount();
         if (introDone) return;
         introDone = true;
         ghosts.forEach(function (g) { g.remove(); });
@@ -508,7 +512,8 @@
         flyTotal(kSum, f.b);
         await step.wait(650);
         dk.to(f.ops, { opacity: 1, duration: 0.2, ease: 'out' });
-        dk.count(f.c, sales(p) - costs(p), { from: 0, dur: 0.8, format: S.dk.won });
+        p = P[per];
+        countT = dk.count(f.c, sales(p) - costs(p), { from: 0, dur: 0.8, format: S.dk.won });
         await step.wait(1300);
         a.body.scrollTop = Math.max(0, a.body.scrollTop);   // the receivables sit in view in every layout (I-9)
         sortRecv(true);

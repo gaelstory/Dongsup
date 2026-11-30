@@ -9,7 +9,15 @@
 .pg-automation .am-hero__row { display: grid; gap: var(--sp-5); margin-top: var(--sp-5); }
 .pg-automation .am-hero__act { display: grid; gap: var(--sp-3); justify-items: start; }
 .pg-automation .am-hero__stage { margin-top: var(--sp-5); }
+.pg-automation .am-hero__note-ph { display: none; }
 @media (max-width: 767px) {
+  /* phones (F-I5): a smaller title, the price line under the map, tighter gaps, so the map's second row is in the first screen */
+  .pg-automation .am-hero { padding-top: var(--sp-5); }
+  .pg-automation .am-hero__title { font-size: min(var(--fs-display), 9.2vw); }
+  .pg-automation .am-hero__row { margin-top: var(--sp-4); gap: var(--sp-4); }
+  .pg-automation .am-hero__act > .note { display: none; }
+  .pg-automation .am-hero__stage { margin-top: var(--sp-4); }
+  .pg-automation .am-hero__note-ph { display: block; margin-top: var(--sp-2); }
   .pg-automation .am-keep { white-space: nowrap; }
   .pg-automation .am-hero__act { justify-items: stretch; }
   .pg-automation .am-hero__act .btn-row { flex-wrap: nowrap; gap: var(--sp-4); }
@@ -17,10 +25,11 @@
   .pg-automation .am-hero__act .btn--quiet { flex: none; }
 }
 @media (min-width: 960px) {
-  /* title on top, then description and buttons side by side: the map sits in the first screen */
-  .pg-automation .am-hero { padding-top: var(--sp-8); }
-  .pg-automation .am-hero__row { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--sp-9); align-items: end; margin-top: var(--sp-6); }
-  .pg-automation .am-hero__stage { margin-top: var(--sp-6); }
+  /* title one step smaller (as on 홈페이지, P8), then description and buttons side by side: the map sits in the first screen */
+  .pg-automation .am-hero { padding-top: var(--sp-7); }
+  .pg-automation .am-hero__title { font-size: calc(var(--fs-display) * .85); }
+  .pg-automation .am-hero__row { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--sp-9); align-items: end; margin-top: var(--sp-5); }
+  .pg-automation .am-hero__stage { margin-top: var(--sp-5); }
 }
 
 /* ============================================================ S1 the process map: stage and bar */
@@ -137,7 +146,7 @@
     grid-template-areas:
       "order stock ship notice settle"
       "done done done count count";
-    gap: var(--sp-7) var(--sp-6);
+    gap: var(--sp-6);
     padding-top: var(--sp-8);
     --am-colgap: var(--sp-6);
   }

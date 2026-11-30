@@ -527,25 +527,38 @@
   /* ---------------------------------------------------------------- S1 headline: lines rise 12px once, on load */
   function initHero() {
     var title = $('[data-hero-title]');
-    if (!title || !has('SplitText') || SHOT) return;
+    if (!title || !G || SHOT) return;
     S.mm.add('(prefers-reduced-motion: no-preference)', function () {
-      var split = null, alive = true, shown = false;
+      var split = null, alive = true, shown = false, rise = null;
       G.set(title, { autoAlpha: 0 });
       var reveal = function () { if (!shown) { shown = true; G.set(title, { autoAlpha: 1 }); } };
       var safety = setTimeout(reveal, 1500);
       Promise.race([S.fonts, wait(700)]).then(function () {
         if (!alive) return;
         try {
-          split = window.SplitText.create(title, { type: 'lines', linesClass: 'hp-line' });
-          reveal();
-          G.from(split.lines, {
-            y: 12, autoAlpha: 0, duration: 0.6, stagger: 0.08, ease: 'out',
-            onComplete: function () { if (split) { split.revert(); split = null; } }
-          });
+          // From 960px the headline is one line (its <br> is hidden in CSS). SplitText would still break at the <br>
+          // and show two lines until revert(), shifting the stage (review F-I2), so the whole title rises instead.
+          if (mqDesk.matches || !has('SplitText')) {
+            reveal();
+            rise = G.from(title, { y: 12, autoAlpha: 0, duration: 0.6, ease: 'out', clearProps: 'transform' });
+          } else {
+            split = window.SplitText.create(title, { type: 'lines', linesClass: 'hp-line' });
+            reveal();
+            G.from(split.lines, {
+              y: 12, autoAlpha: 0, duration: 0.6, stagger: 0.08, ease: 'out',
+              onComplete: function () { if (split) { split.revert(); split = null; } }
+            });
+          }
         } catch (err) { reveal(); }
         clearTimeout(safety);
       });
-      return function () { alive = false; clearTimeout(safety); if (split) { split.revert(); split = null; } reveal(); };
+      return function () {
+        alive = false;
+        clearTimeout(safety);
+        if (rise) { rise.progress(1); rise = null; }
+        if (split) { split.revert(); split = null; }
+        reveal();
+      };
     });
   }
 

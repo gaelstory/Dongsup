@@ -175,7 +175,7 @@
 		function showTab(key, user) {
 			closeAll(true);
 			st.tab = key;
-			Object.keys(roots).forEach(function (k) { roots[k].hidden = k !== key; if (k === key) api.tabs[k].setAttribute('aria-current', 'page'); else api.tabs[k].removeAttribute('aria-current'); });
+			Object.keys(roots).forEach(function (k) { roots[k].hidden = k !== key; if (k === key) api.tabs[k].setAttribute('aria-current', 'true'); else api.tabs[k].removeAttribute('aria-current'); });
 			if (key === 'form') renderForm();
 			if (key === 'done') renderDone();
 			if (user) hintNext();

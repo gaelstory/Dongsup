@@ -1,5 +1,4 @@
-/* 손덜 데모 field-app (PLAN-v2.md 5.7). Tokens only, selectors under .dm-field-app. Brief: one filled primary per
-   screen; text ink / ink-2 / ink-3; press .97; pushed screens 400ms in (drawer curve), 250ms out; status in words. */
+/* 손덜 데모 field-app (PLAN-v2.md 5.7). Tokens only, selectors under .dm-field-app. */
 
 .dm-field-app { position: relative; height: 100%; min-height: 0; }
 .dm-field-app__phonecol { position: relative; height: 100%; min-height: 0; }
@@ -202,3 +201,4 @@
   .dm-field-app__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .dm-field-app__table tbody tr:nth-child(n+3), .dm-field-app__onote, .dm-field-app__restart { display: none; }
 }
+.dm-field-app .dk-tabbar__item[aria-current="true"] { color: var(--brand); font-weight: 600; }

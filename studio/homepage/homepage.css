@@ -28,6 +28,8 @@
   .pg-homepage .hp-hero { padding-top: var(--sp-7); }
   .pg-homepage .hp-hero__title { font-size: calc(var(--fs-display) * .77); line-height: var(--lh-display); }   /* shell request: a smaller display step */
   .pg-homepage .hp-hero__title br { display: none; }
+  /* three lines in the fallback font and in IBM Plex alike, so the font swap does not move the stage (review F-I2, CLS) */
+  .pg-homepage .hp-hero__lead { max-width: var(--measure-narrow); }
   .pg-homepage .hp-hero__actions { margin-top: var(--sp-6); }
   .pg-homepage .hp-hero__note { flex: 0 1 auto; }
   .pg-homepage .hp-hero__stage { margin-top: var(--sp-6); }

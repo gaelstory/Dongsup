@@ -231,7 +231,7 @@
 			closeAll(true);
 			api.tab = key;
 			Object.keys(roots).forEach(function (k) { roots[k].hidden = k !== key; });
-			Object.keys(api.tabs).forEach(function (k) { if (k === key) api.tabs[k].setAttribute('aria-current', 'page'); else api.tabs[k].removeAttribute('aria-current'); });
+			Object.keys(api.tabs).forEach(function (k) { if (k === key) api.tabs[k].setAttribute('aria-current', 'true'); else api.tabs[k].removeAttribute('aria-current'); });
 			renders[key]();
 			if (user) c.ctx.next();
 		}
