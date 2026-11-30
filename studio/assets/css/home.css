@@ -150,7 +150,11 @@ html.js .pg-home__heroctl { display: flex; }
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
-@container board (max-height: 280px) { .board__rows { --rows: 1; } }
+@container board (max-height: 300px) {   /* phones, and the still frame with its pile under the board */
+  .board__rows { --rows: 1; }
+  .board__bars [data-stock="egg"] { display: none; }
+}
+@container board (max-height: 250px) { .board__rows--money { display: none; } }
 @container board (min-height: 430px) {
   .board__rows { --rows: 3; }
   .board__rows--ship { --rows: 2; }
@@ -163,6 +167,13 @@ html.js .pg-home__heroctl { display: flex; }
   .board__card[data-card="ship"], .board__card[data-card="todo"] { display: flex; }
   .board__flag { top: var(--sp-3); right: var(--sp-4); }
 }
+/* short screens (1280x800, 1366x768): the board is about 340px tall, so its spacing tightens and every row stays whole */
+@media (min-width: 768px) and (max-height: 860px) {
+  .board { padding: var(--sp-3); gap: var(--sp-2); }
+  .board__grid { gap: var(--sp-2); }
+  .board__card { padding: var(--sp-2) var(--sp-4); gap: var(--sp-1); }
+  .board__flag { top: var(--sp-2); }
+}
 @media (max-width: 767px) {
   .board__bars [data-stock="tofu"] { display: none; }
   .board__card { padding-inline: var(--sp-2); }
@@ -174,7 +185,7 @@ html.js .pg-home__heroctl { display: flex; }
   .board__wide { display: none; }
   .board__narrow { display: inline; }
 }
-@container board (max-width: 310px) {   /* 320-360px phones: the flag under the title, fewer rows */
+@container board (max-width: 290px) {   /* 320-360px phones (content width): the flag under the title, fewer rows */
   .board__flag { position: static; align-self: flex-start; }
   .board__bars [data-stock="egg"], .board__rows--money { display: none; }
 }
@@ -252,15 +263,14 @@ html.js .pg-home__heroctl { display: flex; }
 @media (min-width: 768px) {
   .pg-home__view:not(.is-live):not(.is-now) .board { margin-right: 0; width: min(calc(100% - 200px), 960px); }
 }
-/* wide screens: the assembled board uses most of the stage (about 1,120px at 1440) */
-@media (min-width: 1200px) {
-  .board, html.js .pg-home__view:not(.is-still) .board { width: min(100%, 1120px); }
-  .pg-home__view:not(.is-live):not(.is-now) .board { width: min(calc(100% - 200px), 1120px); }
-}
 @media (max-width: 767px) {
   .pg-home__view:not(.is-live):not(.is-now) .board { bottom: 64px; }
   .pile-label { left: 0; top: auto; bottom: 22px; }
   .frag[data-pile] { left: var(--pmx); top: auto; bottom: 0; transform: rotate(var(--pr, 0deg)) scale(.36); transform-origin: 50% 100%; }
+}
+@media (max-width: 379px) {   /* small phones: the still board keeps the whole view (the 지금 segment still shows the pieces) */
+  .pg-home__view:not(.is-live):not(.is-now) .board { bottom: 0; }
+  .pg-home__view:not(.is-live):not(.is-now) .frag[data-pile], .pg-home__view:not(.is-live):not(.is-now) .pile-label { display: none; }
 }
 
 /* scattered "지금": set before the first paint when motion is allowed, or by the 지금 segment */
@@ -279,6 +289,11 @@ html.js .pg-home__heroctl { display: flex; }
 @media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
   html.js .pg-home__view:not(.is-still) .frag { display: none; }
   html.js .pg-home__view:not(.is-still) .frag[data-m] { display: block; left: var(--mx); top: var(--my); transform: rotate(var(--mr)) scale(.85); }
+}
+/* wide screens: the assembled board uses most of the stage (about 1,120px at 1440) */
+@media (min-width: 1200px) {
+  .board, html.js .pg-home__view:not(.is-still) .board { width: min(100%, 1120px); }
+  .pg-home__view:not(.is-live):not(.is-now) .board { width: min(calc(100% - 200px), 1120px); }
 }
 .pg-home__view.is-fading > .board, .pg-home__view.is-fading > .frag, .pg-home__view.is-fading > .pile-label { opacity: 0; }
 .pg-home__note { max-width: none; }
