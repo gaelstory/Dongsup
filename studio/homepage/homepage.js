@@ -68,7 +68,9 @@
     var cap = $('[data-stage-caption]', unit);
     var nav = $('[data-stage-nav]', unit);
     var toggle = $('[data-stage-toggle]', unit);
+    var floor = $('[data-floor]', unit);
     var strip = $('[data-strip]');
+    var title = $('[data-hero-title]');
 
     var slides = $$('.hp-card').map(function (c) {
       var slug = c.getAttribute('data-slug');
@@ -122,7 +124,7 @@
       return Promise.race([r.ready, wait(ms || 1500).then(function () { return 'timeout'; })]);
     }
     function arrived(s) {
-      if (slides[cur] !== s) return;
+      if (slides[cur] !== s || tl) return;
       if (built) built.fronts.forEach(function (f) { paint(f, look(s)); });
       else showOnBase(s, false);
     }
@@ -132,6 +134,10 @@
       if (!strip) return;
       var list = doc.createElement('ul');
       list.className = 'hp-strip__list';
+      var tag = doc.createElement('li');
+      tag.className = 'hp-strip__tag';
+      tag.innerHTML = '<span class="tag-ex">예시</span>';
+      list.appendChild(tag);
       slides.forEach(function (s, i) {
         var li = doc.createElement('li');
         var b = doc.createElement('button');
@@ -147,7 +153,7 @@
         img.addEventListener('error', function () { img.hidden = true; });
         img.src = THUMBS + s.slug + '-720.jpg';
         b.appendChild(img);
-        b.addEventListener('click', function () { goTo(i, true); });
+        b.addEventListener('click', function () { request(i, true); });
         li.appendChild(b);
         list.appendChild(li);
         s.btn = b;
@@ -168,21 +174,23 @@
       markStrip(cur, false);
     }
     function rove(i) { slides.forEach(function (s, k) { if (s.btn) s.btn.tabIndex = k === i ? 0 : -1; }); }
+    // the strip never moves by itself: it only scrolls to the chosen thumbnail when the visitor chose it (PLAN 4.2)
     function markStrip(i, scroll) {
       slides.forEach(function (s, k) {
         if (!s.btn) return;
         if (k === i) s.btn.setAttribute('aria-current', 'true'); else s.btn.removeAttribute('aria-current');
       });
+      if (!strip) return;
       if (!strip.contains(doc.activeElement)) rove(i);
       var b = slides[i].btn;
-      if (!scroll || !b || !strip || strip.scrollWidth <= strip.clientWidth + 1) return;
+      if (!scroll || !b || strip.scrollWidth <= strip.clientWidth + 1) return;
       var left = b.offsetLeft, w = b.offsetWidth, sl = strip.scrollLeft, sw = strip.clientWidth;
       if (left >= sl && left + w <= sl + sw) return;
       strip.scrollTo({ left: Math.max(0, left - (sw - w) / 2), behavior: reduced() ? 'auto' : 'smooth' });
     }
 
-    /* caption, link, address */
-    function setMeta(s, i) {
+    /* caption, link, address: they answer at once, the picture follows */
+    function setMeta(s, i, user) {
       view.setAttribute('href', s.href);
       view.setAttribute('aria-label', s.name + ' 컨셉 시안 열어 보기');
       cap.innerHTML = '시안 <span class="num">' + String(i + 1).padStart(2, '0') + '</span> / ' + L + ', <strong>' + esc(s.name) + '</strong>, ' + esc(s.kind);
@@ -192,10 +200,10 @@
       } else {
         urlEl.textContent = text;
       }
-      markStrip(i, true);
+      markStrip(i, !!user);
     }
 
-    /* slats */
+    /* slats, and the floor lines under the window */
     function setSize() { stage.style.setProperty('--sh', view.clientHeight + 'px'); }
     if ('ResizeObserver' in window) new ResizeObserver(setSize).observe(view);
     setSize();
@@ -205,7 +213,7 @@
       wrap.className = 'hp-slats';
       wrap.setAttribute('aria-hidden', 'true');
       stage.style.setProperty('--n', n);
-      var B = { wrap: wrap, n: n, lifts: [], flips: [], fronts: [], backs: [], fShades: [], bShades: [], gloss: [] };
+      var B = { wrap: wrap, n: n, lifts: [], flips: [], fronts: [], backs: [], fShades: [], bShades: [], gloss: [], bGloss: [], floor: [] };
       for (var i = 0; i < n; i++) {
         var slat = doc.createElement('span');
         slat.className = 'hp-slat';
@@ -219,14 +227,21 @@
         front.innerHTML = '<span class="hp-face__gloss"></span><span class="hp-face__shade"></span>';
         var back = doc.createElement('span');
         back.className = 'hp-face hp-face--back';
-        back.innerHTML = '<span class="hp-face__shade"></span>';
+        back.innerHTML = '<span class="hp-face__gloss"></span><span class="hp-face__shade"></span>';
         flip.append(front, back);
         lift.appendChild(flip);
         slat.appendChild(lift);
         wrap.appendChild(slat);
         B.lifts.push(lift); B.flips.push(flip); B.fronts.push(front); B.backs.push(back);
-        B.fShades.push($('.hp-face__shade', front)); B.bShades.push($('.hp-face__shade', back)); B.gloss.push($('.hp-face__gloss', front));
+        B.fShades.push($('.hp-face__shade', front)); B.bShades.push($('.hp-face__shade', back));
+        B.gloss.push($('.hp-face__gloss', front)); B.bGloss.push($('.hp-face__gloss', back));
         paint(front, look(slides[cur]));
+        if (floor) {
+          var line = doc.createElement('span');
+          line.style.transform = 'scaleX(' + (0.94 + i * 0.06 / n).toFixed(3) + ')';   // nearer lines a little wider
+          floor.appendChild(line);
+          B.floor.push(line);
+        }
       }
       view.appendChild(wrap);
       stage.classList.add('is-built');
@@ -235,6 +250,7 @@
     function teardown() {
       if (!built) return;
       built.wrap.remove();
+      if (floor) floor.textContent = '';
       built = null;
       stage.classList.remove('is-built');
       showOnBase(slides[cur], false);
@@ -251,35 +267,49 @@
       else cleanup();
     }
 
-    /* the flip */
-    var tl = null, seq = 0, lastY = null, liftPaused = false;
+    /* the flip. One wanted target: rapid clicks add up, and a running flip hurries (timeScale) instead of jumping. */
+    var tl = null, want = null, wantDir = 1, waiting = false, lastY = null, liftPaused = false;
     function pointerIndex(n) {
       if (lastY == null) return 0;
       var h = view.clientHeight / n;
       return Math.max(0, Math.min(n - 1, Math.floor(lastY / h)));
     }
-    function go(dir, user) { goTo((cur + dir + L) % L, user, dir); }
-    function goTo(target, user, dir) {
-      if (target === cur && !tl) { if (user) startTimer(); return; }
-      if (!dir) dir = target > cur ? 1 : -1;
-      var token = ++seq;
-      if (tl) tl.progress(1);
+    function go(dir, user) {
+      var from = want != null ? want : cur;
+      request((from + dir + L) % L, user, dir);
+    }
+    function request(target, user, dir) {
+      if (user) {
+        cap.setAttribute('aria-live', 'polite');
+        if (firstPending) { firstPending = false; settleMark(); }
+      }
+      if (target === cur && want == null && !tl && !waiting) { if (user) startTimer(); return; }
+      want = target;
+      wantDir = dir || (target > cur ? 1 : -1);
       killTimer();
-      if (user) cap.setAttribute('aria-live', 'polite');
-      markStrip(target, true);
+      setMeta(slides[target], target, user);
+      pump(user);
+    }
+    function pump(user) {
+      if (tl) { tl.timeScale(3); return; }
+      if (waiting) return;
+      if (want == null || want === cur) { want = null; after(); return; }
+      var target = want, dir = wantDir;
+      waiting = true;
       // a click answers quickly; autoplay can wait up to 2s more for the real screenshot
       ensure(slides[target], user ? 1200 : 3500).then(function () {
-        if (token !== seq) return;
+        waiting = false;
+        if (!alive) return;
+        if (want !== target) { pump(true); return; }
         flipTo(target, dir);
       });
     }
     function flipTo(target, dir) {
       var s = slides[target];
-      setMeta(s, target);
       if (!built || !G) {
         showOnBase(s, true);
         cur = target;
-        after();
+        pump(false);
         return;
       }
       var B = built;
@@ -292,43 +322,66 @@
         onComplete: function () {
           B.fronts.forEach(function (f) { paint(f, look(s)); });
           G.set(B.flips, { rotationX: 0 });
-          G.set(B.fShades.concat(B.bShades), { opacity: 0 });
+          G.set(B.fShades.concat(B.bShades, B.bGloss, B.floor), { opacity: 0 });
           cur = target;
           tl = null;
           liftPaused = false;
-          after();
+          pump(false);
         }
       });
       tl.to(B.flips, { rotationX: dir > 0 ? -180 : 180, duration: 0.7, ease: 'inOut', stagger: st }, 0)
         .to(B.fShades, { opacity: 0.55, duration: 0.35, ease: 'none', stagger: st }, 0)
-        .fromTo(B.bShades, { opacity: 0.55 }, { opacity: 0, duration: 0.35, ease: 'none', stagger: st, immediateRender: false }, 0.35);
+        .fromTo(B.bShades, { opacity: 0.55 }, { opacity: 0, duration: 0.35, ease: 'none', stagger: st, immediateRender: false }, 0.35)
+        // light catches each slat once as its new face comes up
+        .to(B.bGloss, { opacity: 0.25, duration: 0.175, ease: 'out', stagger: st }, 0.35)
+        .to(B.bGloss, { opacity: 0, duration: 0.175, ease: 'none', stagger: st }, 0.525);
+      if (B.floor.length) {
+        // each slat's shadow crosses the floor under the window in the same order
+        tl.to(B.floor, { opacity: 0.6, duration: 0.3, ease: 'out', stagger: st }, 0.1)
+          .to(B.floor, { opacity: 0, duration: 0.35, ease: 'none', stagger: st }, 0.4);
+      }
     }
     function after() {
       startTimer();
       ensure(slides[(cur + 1) % L]);
     }
 
-    /* autoplay: the address bar fills while each mockup is up; it stops for any reason in `reasons` */
+    /* autoplay: the address line fills while each mockup is up; it stops for any reason in `reasons`.
+       The first turn (2.2s, PLAN 4.2) also runs under a resting mouse: hover only holds it from the second turn on. */
     var reasons = new Set();
-    var timer = null, first = true;
+    var timer = null, first = true, firstPending = true, alive = true;
+    function holding() {
+      var h = false;
+      reasons.forEach(function (r) { if (!(r === 'hover' && firstPending)) h = true; });
+      return h;
+    }
     function setHl(v) { if (hl) { if (G) G.to(hl, { scaleX: v, duration: 0.3, ease: 'out', overwrite: true }); else hl.style.transform = 'scaleX(' + v + ')'; } }
+    function settleMark() { if (title && G) G.to(title, { '--mk': 1, duration: 0.3, ease: 'out', overwrite: 'auto' }); }
     function blocked() { return !G || reasons.has('reduce') || reasons.has('user') || reasons.has('shot'); }
     function killTimer() { if (timer) { timer.kill(); timer = null; } }
     function startTimer() {
       killTimer();
-      if (blocked()) { setHl(1); syncLive(); return; }
-      G.set(hl, { scaleX: 0 });
+      if (blocked()) {
+        setHl(1);
+        if (first) { first = false; firstPending = false; settleMark(); }
+        syncLive();
+        return;
+      }
       var d = first ? FIRST : CYCLE;
+      var isFirst = first;
       first = false;
-      timer = G.to(hl, { scaleX: 1, duration: d, ease: 'none', onComplete: function () { timer = null; go(1, false); } });
-      if (reasons.size) timer.pause();
+      timer = G.timeline({ onComplete: function () { timer = null; firstPending = false; go(1, false); } });
+      timer.fromTo(hl, { scaleX: 0 }, { scaleX: 1, duration: d, ease: 'none' }, 0);
+      // idea 1 of the review: a brand line runs under "월 5만 원" and hands straight into the first flip
+      if (isFirst && title) timer.fromTo(title, { '--mk': 0 }, { '--mk': 1, duration: 0.4, ease: 'out' }, d - 0.4);
+      if (holding()) timer.pause();
       syncLive();
     }
-    function syncLive() { cap.setAttribute('aria-live', reasons.size === 0 && timer ? 'off' : 'polite'); }
-    function pause(r) { reasons.add(r); if (timer) timer.pause(); syncLive(); }
+    function syncLive() { cap.setAttribute('aria-live', timer && !holding() ? 'off' : 'polite'); }
+    function pause(r) { reasons.add(r); if (timer && holding()) timer.pause(); syncLive(); }
     function resume(r) {
       reasons.delete(r);
-      if (!reasons.size && timer) timer.resume();
+      if (timer && !holding()) timer.resume();
       syncLive();
     }
 
@@ -341,12 +394,13 @@
         reasons.add('user');
         killTimer();
         setHl(1);
+        if (firstPending) { firstPending = false; settleMark(); }
         S.loop.release(owner);
       } else {
         reasons.delete('user');
         reasons.add('loop');
         S.loop.claim(owner);
-        if (!tl) startTimer();
+        if (!tl && !waiting) startTimer();
       }
       syncLive();
     }, { pauseLabel: '자동 넘김 멈춤', playLabel: '자동 넘김 시작' });
@@ -354,8 +408,9 @@
     $('[data-stage-prev]', unit).addEventListener('click', function () { go(-1, true); });
     $('[data-stage-next]', unit).addEventListener('click', function () { go(1, true); });
 
-    stage.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') pause('hover'); });
-    stage.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') resume('hover'); });
+    // hover holds autoplay only over the window itself, not the whole stage band
+    win.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') pause('hover'); });
+    win.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') resume('hover'); });
     unit.addEventListener('focusin', function (e) {
       var fv = false;
       try { fv = e.target.matches(':focus-visible'); } catch (err) { fv = true; }
@@ -363,20 +418,22 @@
     });
     unit.addEventListener('focusout', function (e) { if (!unit.contains(e.relatedTarget)) resume('focus'); });
 
-    /* pointer: the window leans up to 3 degrees toward the pointer, and the slats near it part like a blind */
+    /* pointer: the window leans up to 3 degrees toward the pointer (measured on the window), slats near it part like a blind */
     var liftTo = [], glossTo = [], tiltX = null, tiltY = null, liftRaf = 0, px = 0, py = 0, liftOn = false;
     function resetLift(fast) {
       liftTo.forEach(function (f) { f(0); });
       glossTo.forEach(function (f) { f(0); });
       if (fast && built) G.set(built.gloss, { opacity: 0 });
     }
+    var clamp1 = function (v) { return Math.max(-1, Math.min(1, v)); };
     function liftFrame() {
       liftRaf = 0;
       if (!liftOn) return;
-      var a = area.getBoundingClientRect();
       if (tiltX) {
-        tiltX(Math.max(-1, Math.min(1, ((px - a.left) / a.width) * 2 - 1)) * 3);
-        tiltY(Math.max(-1, Math.min(1, ((py - a.top) / a.height) * 2 - 1)) * -3);
+        var a = area.getBoundingClientRect();
+        var wl = a.left + win.offsetLeft, wt = a.top + win.offsetTop;
+        tiltX(clamp1(((px - wl) / win.offsetWidth) * 2 - 1) * 3);
+        tiltY(clamp1(((py - wt) / win.offsetHeight) * 2 - 1) * -3);
       }
       if (!built || liftPaused) return;
       var rect = view.getBoundingClientRect();
@@ -409,6 +466,7 @@
     function setup() {
       var c = { reduce: reduced(), desk: mqTablet.matches, fine: mqFine.matches };
       var observer = null;
+      alive = true;
       if (SHOT) reasons.add('shot');
       if (c.reduce || !G) {
         reasons.add('reduce');
@@ -416,6 +474,8 @@
         killTimer();
         S.loop.release(owner);
         if (hl) hl.style.transform = 'scaleX(1)';
+        if (title && G) G.set(title, { '--mk': 1 });
+        firstPending = false;
         return function () { reasons.delete('reduce'); };
       }
       toggle.hidden = !!SHOT;
@@ -443,7 +503,10 @@
       if (!pb || !pb.paused) S.loop.claim(owner);
       startTimer();
       return function () {
-        if (tl) tl.progress(1);
+        alive = false;
+        if (tl) { var t = tl; tl = null; t.progress(1); }
+        want = null;
+        waiting = false;
         killTimer();
         if (observer) observer.kill();
         area.removeEventListener('pointermove', onMove);
@@ -642,69 +705,35 @@
     initSamples(wrap, table);
   }
 
-  // The sample names show their mockup: a small preview above the name on desktop, two thumbnails under the chosen plan on phones.
+  // Each sample name shows its mockup underneath, at every width (a hover preview covered the row above; this works on touch too).
   function initSamples(wrap, table) {
-    var links = $$('.hp-pkg__samples a', table);
     var slugOf = function (a) { var m = /work\/([^/]+)\//.exec(a.getAttribute('href') || ''); return m ? m[1] : ''; };
-    var thumb = function (holder, slug, name) {
-      holder.insertAdjacentHTML('afterbegin', '<span class="tag-ex">예시</span>');
-      paint(holder, { slug: slug, name: name, status: 'unknown' });
-      var img = doc.createElement('img');
-      img.className = 'hp-img';
-      img.alt = '';
-      img.decoding = 'async';
-      img.loading = 'lazy';
-      img.addEventListener('error', function () { img.hidden = true; });
-      img.src = THUMBS + slug + '-720.jpg';
-      holder.appendChild(img);
-    };
     $$('.hp-pkg__samples td', table).forEach(function (td) {
       var row = doc.createElement('span');
       row.className = 'hp-samples';
       row.setAttribute('aria-hidden', 'true');
       $$('a', td).forEach(function (a) {
+        var slug = slugOf(a);
+        if (!slug) return;
         var t = doc.createElement('a');
         t.className = 'hp-sample';
         t.href = a.getAttribute('href');
         t.tabIndex = -1;
-        thumb(t, slugOf(a), a.textContent);
+        t.insertAdjacentHTML('afterbegin', '<span class="tag-ex">예시</span>');
+        paint(t, { slug: slug, name: a.textContent, status: 'unknown' });
+        var img = doc.createElement('img');
+        img.className = 'hp-img';
+        img.alt = '';
+        img.decoding = 'async';
+        img.loading = 'lazy';
+        img.addEventListener('error', function () { img.hidden = true; });
+        img.src = THUMBS + slug + '-720.jpg';
+        t.appendChild(img);
         row.appendChild(t);
       });
       td.appendChild(row);
     });
-
-    var peek = doc.createElement('span');
-    peek.className = 'hp-peek';
-    peek.setAttribute('aria-hidden', 'true');
-    peek.innerHTML = '<span class="hp-peek__shot"></span>';
-    wrap.appendChild(peek);
-    var holder = $('.hp-peek__shot', peek);
-    function show(a) {
-      if (!mqDesk.matches) return;
-      var slug = slugOf(a);
-      if (!slug) return;
-      if (holder._slug !== slug) {
-        holder.textContent = '';
-        thumb(holder, slug, a.textContent);
-        holder.querySelector('img').loading = 'eager';
-        holder._slug = slug;
-      }
-      var wr = wrap.getBoundingClientRect(), r = a.getBoundingClientRect();
-      peek.style.left = Math.round(r.left - wr.left) + 'px';
-      peek.style.top = Math.round(r.top - wr.top - 12) + 'px';
-      peek.classList.add('is-on');
-    }
-    function hide() { peek.classList.remove('is-on'); }
-    links.forEach(function (a) {
-      a.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') show(a); });
-      a.addEventListener('pointerleave', hide);
-      a.addEventListener('focus', function () {
-        var fv = true;
-        try { fv = a.matches(':focus-visible'); } catch (err) { /* older browsers */ }
-        if (fv) show(a);
-      });
-      a.addEventListener('blur', hide);
-    });
+    refresh();
   }
 
   /* ---------------------------------------------------------------- copy that only makes sense with a KakaoTalk channel */

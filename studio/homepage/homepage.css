@@ -12,27 +12,51 @@
 /* ============================================================ S1 hero */
 .pg-homepage .hp-hero { padding-top: var(--sp-6); }
 .pg-homepage .hp-hero__copy { display: grid; justify-items: start; }
-.pg-homepage .hp-hero__title { line-height: var(--lh-h2); }   /* the comma ending line 1 clears the line below */
+.pg-homepage .hp-hero__title { line-height: var(--lh-h2); }   /* two lines on phones: the comma ending line 1 clears the line below */
 .pg-homepage .hp-hero__lead { margin-top: var(--sp-5); }
 .pg-homepage .hp-hero__actions { margin-top: var(--sp-7); }
-.pg-homepage .hp-hero__link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
-.pg-homepage .hp-hero__note { margin-top: var(--sp-2); }
+.pg-homepage .hp-hero__link { display: inline-flex; align-items: center; min-height: 48px; font-weight: 500; }
+.pg-homepage .hp-hero__note { flex: 1 1 100%; }
 .pg-homepage .hp-hero__stage { margin-top: var(--sp-7); }
 @media (max-width: 767px) {
-  .pg-homepage .hp-hero__actions { width: 100%; row-gap: var(--sp-1); }
-  .pg-homepage .hp-hero__cta { width: 100%; }
+  .pg-homepage .hp-hero__actions { width: 100%; row-gap: 0; }
+  .pg-homepage .hp-hero__cta { width: 100%; margin-bottom: var(--sp-1); }
   .pg-homepage .hp-hero__link { width: 100%; justify-content: center; }
 }
+/* desktop: one line of headline, the note beside the buttons, so most of the window is in the first screen */
 @media (min-width: 960px) {
-  .pg-homepage .hp-hero { padding-top: var(--sp-9); }
-  .pg-homepage .hp-hero__lead { margin-top: var(--sp-6); }
+  .pg-homepage .hp-hero { padding-top: var(--sp-7); }
+  .pg-homepage .hp-hero__title { font-size: calc(var(--fs-display) * .77); line-height: var(--lh-display); }   /* shell request: a smaller display step */
+  .pg-homepage .hp-hero__title br { display: none; }
+  .pg-homepage .hp-hero__actions { margin-top: var(--sp-6); }
+  .pg-homepage .hp-hero__note { flex: 0 1 auto; }
+  .pg-homepage .hp-hero__stage { margin-top: var(--sp-6); }
+  .pg-homepage .hp-stage { padding-top: var(--sp-6); }
+}
+
+/* the price gets a brand line drawn under it just before the first mockup turns over (homepage.js) */
+.pg-homepage .hp-mark { position: relative; white-space: nowrap; }
+.pg-homepage .hp-mark::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: .02em;
+  height: .08em;
+  background: var(--brand);
+  transform: scaleX(var(--mk, 1));
+  transform-origin: 0 50%;
+  pointer-events: none;
 }
 
 /* ---------- the light stage: a browser window with the mockup, blinds turning over (v1 initStage) */
-.pg-homepage .hp-stage { gap: var(--sp-4); }
+.pg-homepage .hp-stage { --win-w: 1000px; gap: var(--sp-4); }
+@media (min-width: 960px) {   /* on short screens the window shrinks with the viewport so it still fits */
+  .pg-homepage .hp-stage { --win-w: min(1000px, max(560px, calc((100svh - 300px) * 1.6))); }
+}
 .pg-homepage .hp-stage__view { perspective: 1600px; }
 .pg-homepage .hp-win,
-.pg-homepage .hp-stage__bar { width: 100%; max-width: 1000px; margin-inline: auto; }
+.pg-homepage .hp-stage__bar { width: 100%; max-width: var(--win-w); margin-inline: auto; }
 .pg-homepage .hp-win {
   position: relative;
   border-radius: var(--r-md);
@@ -151,6 +175,20 @@
   background: linear-gradient(180deg, var(--surface) 0%, transparent 38%, var(--ink) 100%);
 }
 
+/* the floor under the window: one faint line per slat, lit in the order the slats turn */
+.pg-homepage .hp-floor {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, var(--win-w));
+  height: var(--sp-4);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.pg-homepage .hp-floor > span { flex: 1 1 0; border-top: var(--bw) solid var(--line-strong); opacity: 0; }
+
 /* caption and controls under the window */
 .pg-homepage .hp-stage__bar { flex-wrap: nowrap; align-items: center; }
 .pg-homepage .hp-stage__now { display: block; min-width: 0; color: var(--ink-2); font-variant-numeric: tabular-nums; }
@@ -176,7 +214,8 @@
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
 }
-.pg-homepage .hp-strip__list { display: flex; gap: var(--sp-2); width: max-content; margin: 0; padding: 0; list-style: none; }
+.pg-homepage .hp-strip__list { display: flex; align-items: center; gap: var(--sp-2); width: max-content; margin: 0; padding: 0; list-style: none; }
+.pg-homepage .hp-strip__tag { display: flex; align-items: center; padding-right: var(--sp-1); }
 .pg-homepage .hp-strip__btn {
   position: relative;
   display: block;
@@ -214,6 +253,9 @@
 
 /* ============================================================ S2 portfolio */
 .pg-homepage .hp-filter { margin-bottom: var(--sp-8); }
+@media (max-width: 767px) {   /* the strip runs to the screen edge so the next filter peeks in (and the shell's edge fade shows) */
+  .pg-homepage .hp-filter { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
+}
 .pg-homepage .hp-count { margin-left: var(--sp-1); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
 .pg-homepage .hp-grid {
@@ -284,8 +326,8 @@
   grid-area: ask;
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  margin-top: calc(-1 * var(--sp-2));
+  min-height: 48px;
+  margin-top: calc(-1 * var(--sp-3));
   font-size: var(--fs-small);
   font-weight: 500;
   white-space: nowrap;
@@ -320,7 +362,7 @@
 .pg-homepage .hp-promises > li { display: grid; gap: var(--sp-3); padding-block: var(--sp-7); border-bottom: var(--bw) solid var(--line); }
 .pg-homepage .hp-promises p { color: var(--ink-2); max-width: var(--measure); }
 .pg-homepage .hp-promise__more { margin-top: var(--sp-6); }
-.pg-homepage .hp-promise__more .link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 500; }
+.pg-homepage .hp-promise__more .link { display: inline-flex; align-items: center; min-height: 48px; font-weight: 500; }
 
 /* ============================================================ S4 process: six steps, numbers light up as you read */
 .pg-homepage .hp-process__visual { display: none; }
@@ -434,29 +476,12 @@
 .pg-homepage .hp-vat { display: block; margin-top: var(--sp-2); color: var(--c-text-3); font-family: var(--f-body); font-size: var(--fs-small); font-weight: 400; line-height: var(--lh-small); letter-spacing: 0; }
 .pg-homepage .hp-pkg__price td { vertical-align: bottom; }
 .pg-homepage .hp-pkg__price th { vertical-align: middle; }
-.pg-homepage .hp-pkg__samples a { display: inline-block; padding-block: var(--sp-1); color: var(--on-stage); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.pg-homepage .hp-pkg__samples a { display: inline-block; padding-block: var(--sp-3); color: var(--on-stage); text-decoration: underline; text-decoration-thickness: var(--bw-control); text-underline-offset: 4px; }
 .pg-homepage .hp-pkg__cta td { padding-bottom: var(--sp-6); }
-.pg-homepage .hp-samples { display: none; }
+/* each sample name shows its mockup under it (no hover preview: nothing gets covered, and touch sees it too) */
+.pg-homepage .hp-samples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); margin-top: var(--sp-2); }
 
-/* desktop: a preview of the sample above its name */
-.pg-homepage .hp-peek {
-  position: absolute;
-  z-index: 5;
-  width: 192px;
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(calc(-100% + 8px)) scale(.97);
-  transform-origin: 0 100%;
-  transition: opacity var(--t-exit) var(--ease-out), transform var(--t-exit) var(--ease-out), visibility 0s linear var(--t-exit);
-}
-.pg-homepage .hp-peek.is-on {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(-100%);
-  transition: opacity var(--t-fast) var(--ease-out), transform var(--t-fast) var(--ease-out), visibility 0s;
-}
-.pg-homepage .hp-peek__shot, .pg-homepage .hp-sample {
+.pg-homepage .hp-sample {
   position: relative;
   display: block;
   aspect-ratio: 16 / 10;
@@ -465,9 +490,9 @@
   background: var(--stage-2);
   box-shadow: var(--sh-on-stage);
 }
-.pg-homepage .hp-peek .tag-ex, .pg-homepage .hp-sample .tag-ex { position: absolute; top: var(--sp-1); left: var(--sp-1); z-index: 1; }
-.pg-homepage .hp-peek .hp-poster, .pg-homepage .hp-sample .hp-poster { background-color: var(--stage-2); }
-.pg-homepage .hp-peek .hp-poster__name, .pg-homepage .hp-sample .hp-poster__name { color: var(--on-stage-2); font-size: var(--fs-small); }
+.pg-homepage .hp-sample .tag-ex { position: absolute; top: var(--sp-1); left: var(--sp-1); z-index: 1; }
+.pg-homepage .hp-sample .hp-poster { background-color: var(--stage-2); }
+.pg-homepage .hp-sample .hp-poster__name { color: var(--on-stage-2); font-size: var(--fs-small); }
 
 @media (max-width: 959px) {
   .pg-homepage .hp-pkg__table { display: flex; flex-direction: column; table-layout: auto; }
@@ -504,8 +529,6 @@
   .pg-homepage .hp-pkg.is-tabbed .hp-pkg__table thead th { padding-top: 0; }
   .pg-homepage .hp-pkg.is-tabbed .hp-pkg__name { display: none; }
   .pg-homepage .hp-pkg.is-tabbed .hp-pkg__pick { margin: 0 0 var(--sp-2); }
-  .pg-homepage .hp-pkg.is-tabbed .hp-samples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); margin-top: var(--sp-3); }
-  .pg-homepage .hp-peek { display: none; }
 }
 
 .pg-homepage .hp-pricing__more { display: grid; row-gap: var(--sp-10); margin-top: var(--sp-11); }
@@ -574,6 +597,10 @@
 .pg-homepage .hp-next__text p { color: var(--ink-2); max-width: var(--measure); }
 .pg-homepage .hp-next__text .link { text-decoration-thickness: var(--bw-control); text-underline-offset: 4px; }
 .pg-homepage .hp-next__note { margin-top: var(--sp-5); }
+.pg-homepage .hp-next__text .hp-next__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-2); margin-top: var(--sp-1); color: var(--ink); }
+.pg-homepage .hp-next__amt { font-weight: 600; font-variant-numeric: tabular-nums; }
+.pg-homepage .hp-next__vat { color: var(--ink-3); font-size: var(--fs-small); line-height: var(--lh-small); }
+.pg-homepage .hp-next__text .hp-next__scope { color: var(--ink-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 .pg-homepage .na-card { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.5; stroke-linejoin: round; }
 .pg-homepage .na-line { fill: none; stroke: var(--line-strong); stroke-width: 2; stroke-linecap: round; }
 .pg-homepage .na-btn { fill: var(--brand); }
