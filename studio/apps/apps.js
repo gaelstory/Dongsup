@@ -144,7 +144,7 @@
       },
       screens: [
         { name: '재고 조회', line: '품목을 찾아 수량을 바로 봅니다', tab: 0, parts: [
-          ['head', 'title', big('재고', '8품목'), 'head'],
+          ['head', 'title', big('재고 조회', '8품목'), 'head'],
           ['search', null, input('품목 검색', 'search')],
           ['r1', 'r1', item('PVC 파이프 25mm', '본사 창고', '<span class="pg-apps-ui__qty">240개</span>')],
           ['r2', 'r2', item('엘보 25mm', '본사 창고', '<span class="pg-apps-ui__qty">1,120개</span>')],
