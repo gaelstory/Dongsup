@@ -22,10 +22,10 @@
   grid-template-rows: 184px minmax(0, 1fr);
   grid-template-areas: "paper" "res";
 }
-.is-full .dm-statement-scan__grid { flex: none; grid-template-rows: 240px auto; }
+.dm-statement-scan.is-full .dm-statement-scan__grid { flex: none; grid-template-rows: 240px auto; }
 @container dk (min-width: 560px) {
   .dm-statement-scan__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "paper res" "paper ask"; }
-  .is-full .dm-statement-scan__grid { height: 540px; grid-template-rows: minmax(0, 1fr) auto; }
+  .dm-statement-scan.is-full .dm-statement-scan__grid { height: 540px; grid-template-rows: minmax(0, 1fr) auto; }
 }
 
 /* ---------------------------------------------------------------- the desk and the paper */

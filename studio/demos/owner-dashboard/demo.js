@@ -96,6 +96,7 @@
       var recv = RECV.map(function (r) { return Object.assign({}, r); });
       var sorted = false;
       var introDone = false;
+      var seenQ = false;
 
       var el = dk.el('div', { class: 'dm-owner-dashboard' + (full ? ' is-full' : '') });
       root.appendChild(el);
@@ -320,17 +321,19 @@
         var rrecv = dk.el('p', { class: 'dm-owner-dashboard__rline' }, ['받을 돈 ' + S.dk.won(RECV.reduce(function (s, r) { return s + r.won; }, 0)) + ', 기한 지난 곳 ' + late.length + '곳 ' + S.dk.won(late.reduce(function (s, r) { return s + r.won; }, 0))]);
         var close = dk.el('button', { class: 'dk-btn', type: 'button', text: '닫기' });
         var pdf = dk.el('button', { class: 'dk-btn dk-btn--primary', type: 'button', text: 'PDF로 저장' });
+        var again = dk.el('button', { class: 'dk-btn', type: 'button', text: '처음부터 다시' });
+        dk.on(again, 'click', function () { dk.restart(); });
         var sheet = dk.el('article', { class: 'dm-owner-dashboard__a4' }, [
           dk.el('header', { class: 'dm-owner-dashboard__ahead' }, [dk.el('p', { class: 'dm-owner-dashboard__atitle', text: '11월 마감 보고서' }), dk.el('span', { class: 'tag-ex', text: '예시' })]),
           dk.el('p', { class: 'dk-muted dm-owner-dashboard__asub', text: '11월 1일부터 30일까지, 남은 돈은 매출의 17.7%' }),
           fig, rbars, rcost, rrecv
         ]);
         layer.appendChild(sheet);
-        layer.appendChild(dk.el('div', { class: 'dm-owner-dashboard__aact' }, [close, pdf]));
+        layer.appendChild(dk.el('div', { class: 'dm-owner-dashboard__aact' }, [close, again, pdf]));
         dk.on(close, 'click', function () { closeReport(); });
         dk.on(pdf, 'click', function () { dk.toast('실제 시스템에서는 이 보고서가 PDF 파일로 저장됩니다'); });
         dk.on(layer, 'keydown', function (e) { if (e.key === 'Escape') closeReport(); });
-        return { layer: layer, sheet: sheet, parts: [fig, rbars, rcost, rrecv], close: close, pdf: pdf };
+        return { layer: layer, sheet: sheet, parts: [fig, rbars, rcost, rrecv], close: close, pdf: pdf, again: again };
       }
       function openReport() {
         closed = true;
@@ -360,14 +363,16 @@
       // ------------------------------------------------------------ "다음에 누를 곳"
       var hintT = 0, hintOn = null;
       function pick() {
-        if (rep.layer.classList.contains('is-open')) return rep.close;
+        var r = recv.filter(function (x) { return x.late && !dunned[x.who]; })[0];
+        var items = seg.querySelectorAll('.seg__item');
+        if (rep.layer.classList.contains('is-open')) return r || !seenQ ? rep.close : rep.again;
         if (draftFor) return dSend;
         if (detailFor >= 0) return dBack;
         if (!closed) return closeBtn;
-        var r = recv.filter(function (x) { return x.late && !dunned[x.who]; })[0];
         if (r && r._btn) return r._btn;
-        if (per === 'month') return seg.querySelectorAll('.seg__item')[2];
-        return null;
+        if (!seenQ) return items[2];
+        if (per !== 'month') return items[1];
+        return closeBtn;   // the report holds [처음부터 다시]
       }
       function hint() {
         clearTimeout(hintT);
@@ -383,6 +388,7 @@
       // ------------------------------------------------------------ wiring
       S.seg(seg, function (v) {
         per = v;
+        if (v === 'q') seenQ = true;
         setFigures(f, P[per], P[per].label);
         cTitle.textContent = P[per].label + ' 매출';
         drawChart(true);

@@ -117,8 +117,9 @@
       var cDate = dk.el('span', { class: 'dm-reminder-flow__date' });
       var cTime = dk.el('span', { class: 'dm-reminder-flow__time' });
       var skip = dk.el('button', { class: 'dk-btn', type: 'button', text: '시간 넘기기' });
+      var said = dk.el('p', { class: 'visually-hidden', 'aria-live': 'polite' });   // one sentence per jump, not every tick
       var clockBox = dk.el('div', { class: 'dm-reminder-flow__clock', role: 'group', 'aria-label': '시계' }, [
-        clock.el, dk.el('p', { class: 'dm-reminder-flow__now', 'aria-live': 'polite' }, [cDate, cTime]), skip
+        clock.el, dk.el('p', { class: 'dm-reminder-flow__now' }, [cDate, cTime]), skip, said
       ]);
 
       // ---- sheet (window)
@@ -274,7 +275,12 @@
         setHands(clock, from);
         var o = { t: from };
         return new Promise(function (res) {
-          dk.to(o, { t: to, duration: to - from > 300 ? 1.2 : 0.8, ease: 'inOut', onUpdate: function () { setHands(clock, o.t); }, onComplete: function () { busy = false; drawClock(); res(); } });
+          var last = -1;
+          dk.to(o, { t: to, duration: to - from > 300 ? 1.2 : 0.8, ease: 'inOut', onUpdate: function () {
+            setHands(clock, o.t);
+            var half = Math.round(o.t / 30) * 30;   // the label follows the hands in half-hour steps
+            if (half !== last) { last = half; var c = clockText(half); cDate.textContent = c.date; cTime.textContent = c.time; }
+          }, onComplete: function () { busy = false; drawClock(); res(); } });
         });
       }
       function at(t) { var c = clockText(t); return c.date.replace(/ \(.\)$/, '') + ' ' + c.time; }
@@ -319,8 +325,11 @@
         var to = nextTime();
         if (to == null || busy) return;
         await moveClock(to, instant);
+        var before = rows.map(function (b) { return b.st; }).join();
         process(to, instant);
         drawClock();
+        var c = clockText(now), sent = rows.filter(function (b) { return b.st === 'sent'; }).length, call = rows.filter(function (b) { return b.st === 'none' || b.st === 'change'; }).length;
+        said.textContent = c.date + ' ' + c.time + '. ' + (before === rows.map(function (b) { return b.st; }).join() ? '' : '안내를 보낸 예약 ' + sent + '건, 전화해 볼 손님 ' + call + '명.');
         hint();
       }
 

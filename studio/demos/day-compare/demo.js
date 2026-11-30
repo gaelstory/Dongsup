@@ -184,8 +184,8 @@
       ]);
       var vn = 'dm-dc-v' + uid;
       var vseg = dk.html('<div class="seg seg--sm dm-day-compare__vseg" role="radiogroup" aria-label="지금과 다시 짜면">' +
-        '<label class="seg__item"><input type="radio" name="' + vn + '" value="0"' + (v < 50 ? ' checked' : '') + '><span>지금</span></label>' +
-        '<label class="seg__item"><input type="radio" name="' + vn + '" value="100"' + (v >= 50 ? ' checked' : '') + '><span>다시 짜면</span></label></div>');
+        '<label class="seg__item"><input type="radio" name="' + vn + '" value="0"' + (v <= 0 ? ' checked' : '') + '><span>지금</span></label>' +
+        '<label class="seg__item"><input type="radio" name="' + vn + '" value="100"' + (v >= 100 ? ' checked' : '') + '><span>다시 짜면</span></label></div>');
       body.appendChild(dk.el('div', { class: 'dm-day-compare__ctrl' }, [rwrap, vseg]));
 
       // full: assumptions, paragraph, the calculator link
@@ -235,9 +235,12 @@
           bd.el.classList.toggle('no-r', v > 86);
         }
       }
-      function vsegSync() {
+      function vsegSync() {   // checked only at the two ends, so either item can be pressed from a split
         var api = vseg._seg && vseg._seg.api;
-        if (api && api.value() !== (v >= 50 ? '100' : '0')) api.set(v >= 50 ? '100' : '0', true);
+        if (!api) return;
+        var want = v <= 0 ? '0' : v >= 100 ? '100' : null;
+        if (want == null) { Array.prototype.forEach.call(vseg.querySelectorAll('input'), function (i) { i.checked = false; }); api.refresh(); }
+        else if (api.value() !== want) api.set(want, true);
       }
 
       // labels that fit their block: full, short or none (measured, so it holds in any slot)
@@ -306,6 +309,7 @@
         var to = Number(val);
         if (dk.reduced || !G) {
           apply(to);
+          vsegSync();
           if (G && bd) dk.from(bd.el, { opacity: 0.4, duration: 0.15, ease: 'none' });
         } else {
           var o = { x: v };
@@ -313,6 +317,7 @@
         }
         hint();
       });
+      dk.on(range, 'change', vsegSync);
       if (scSeg) {
         S.seg(scSeg.querySelector('.seg'), function (k) {
           key = k;

@@ -64,7 +64,7 @@
 }
 @container dk (min-width: 900px) {
   .dm-owner-dashboard__fig { grid-template-columns: auto auto auto auto minmax(0, 1fr); grid-template-areas: "a op1 b op2 hero"; align-items: end; }
-  .is-full .dm-owner-dashboard__fig { padding: var(--sp-5); }
+  .dm-owner-dashboard.is-full .dm-owner-dashboard__fig { padding: var(--sp-5); }
   .dm-owner-dashboard__op2 { display: block; grid-area: op2; }
   .dm-owner-dashboard__op { padding-bottom: var(--sp-1); }
   .dm-owner-dashboard__fc { margin-bottom: 0 !important; padding-left: var(--sp-2); }
@@ -206,7 +206,7 @@
 .dm-owner-dashboard__rtable th, .dm-owner-dashboard__rtable td { padding: 2px 0; border-bottom: var(--bw) solid var(--line); text-align: left; font-weight: 400; }
 .dm-owner-dashboard__rtable .num { text-align: right; }
 .dm-owner-dashboard__rline { font-size: var(--fs-small); line-height: var(--lh-small); }
-.dm-owner-dashboard__aact { display: flex; gap: var(--sp-2); }
+.dm-owner-dashboard__aact { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
 .dm-owner-dashboard__aact .dk-btn:not(.dk-btn--primary) { border-color: transparent; }
 
 /* ---------------------------------------------------------------- poster */
