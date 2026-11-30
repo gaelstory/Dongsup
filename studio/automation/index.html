@@ -77,7 +77,7 @@
       <div class="wrap wrap--wide am-hero__stage">
         <div class="stage am-flow" data-flow>
           <div class="stage__bar">
-            <p class="stage__label"><span class="tag-ex">예시</span><span>가상의 식품 판매 회사</span></p>
+            <p class="stage__label"><span class="tag-ex">예시</span><span class="am-co">가상의 식품 판매 회사</span></p>
             <div class="stage__tools">
               <div class="seg seg--sm am-flow__seg" role="radiogroup" aria-label="보기">
                 <label class="seg__item"><input class="am-mode-manual" type="radio" name="am-mode" value="manual"><span>손으로 할 때</span></label>
@@ -88,6 +88,14 @@
               <button class="btn btn--ghost btn--icon btn--sm am-pause" type="button" hidden></button>
             </div>
           </div>
+
+          <ol class="am-prog" aria-hidden="true">
+            <li data-prog="order"><span>1</span></li>
+            <li data-prog="stock"><span>2</span></li>
+            <li data-prog="ship"><span>3</span></li>
+            <li data-prog="notice"><span>4</span></li>
+            <li data-prog="settle"><span>5</span></li>
+          </ol>
 
           <div class="stage__view am-view">
             <div class="am-map" role="group" aria-label="예시 업무 지도" aria-describedby="am-map-desc">
@@ -104,7 +112,6 @@
                     <li data-row="ch-C"><span>전화와 메신저</span><b data-v="ch-C">9</b></li>
                   </ul>
                   <p class="am-foot"><span>오늘</span><span class="am-fig"><b data-v="orders">42</b>건</span></p>
-                  <p class="am-queue" data-queue hidden>밀린 주문 <b data-v="queue">0</b>건</p>
                   <span class="am-tag" data-tag="order"><svg class="am-hand" viewBox="0 0 20 20" focusable="false"><path d="M7.5 9.5V4.2a1.2 1.2 0 0 1 2.4 0v4.6m0-.6V3.4a1.2 1.2 0 0 1 2.4 0v5.2m0-3.4a1.2 1.2 0 0 1 2.4 0v5.6c0 3.4-2.2 5.7-5.3 5.7-2.2 0-3.5-1-4.6-2.9l-1.7-3a1.2 1.2 0 0 1 2-1.3l1.6 1.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>엑셀에 옮겨 적기</span>
                 </div>
               </div>
@@ -130,8 +137,10 @@
                   <p class="am-head" aria-hidden="true"><span class="am-no">3</span><span class="am-name">출고</span><svg class="am-ok" viewBox="0 0 16 16" focusable="false"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="am-chip">사람 확인</span></p>
                   <p class="am-line" aria-hidden="true"><span>승인 대기</span><span class="am-fig am-fig--sm"><b data-v="waiting">0</b>건</span></p>
                   <p class="am-approved" aria-hidden="true"><svg viewBox="0 0 16 16" focusable="false"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>출고 승인됨</p>
-                  <button class="btn btn--ghost btn--sm am-approve" type="button" aria-disabled="true" hidden>출고 승인</button>
-                  <p class="am-line am-line--inv" aria-hidden="true"><span>송장</span><b class="am-inv" data-v="invoice">5512-0937-11</b></p>
+                  <button class="btn btn--ghost btn--sm am-approve" type="button" aria-disabled="true" aria-describedby="am-approve-hint" hidden><svg class="am-approve__ok" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="am-approve__t">출고 승인</span></button>
+                  <p class="visually-hidden" id="am-approve-hint">주문이 출고에 도착하면 누를 수 있습니다.</p>
+                  <p class="am-line am-line--inv" aria-hidden="true"><span>송장</span><b class="am-inv"><span data-v="inv-a">5512-0937-</span><span data-v="inv-b">11</span></b></p>
+                  <span class="am-coach" aria-hidden="true">여기만 사람이 누릅니다</span>
                   <span class="am-tag" data-tag="ship" aria-hidden="true"><svg class="am-hand" viewBox="0 0 20 20" focusable="false"><path d="M7.5 9.5V4.2a1.2 1.2 0 0 1 2.4 0v4.6m0-.6V3.4a1.2 1.2 0 0 1 2.4 0v5.2m0-3.4a1.2 1.2 0 0 1 2.4 0v5.6c0 3.4-2.2 5.7-5.3 5.7-2.2 0-3.5-1-4.6-2.9l-1.7-3a1.2 1.2 0 0 1 2-1.3l1.6 1.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>송장 번호 복사해 붙이기</span>
                 </div>
               </div>
@@ -148,7 +157,6 @@
                     <li><span>오픈마켓 B</span><i class="am-bar"><i data-bar="sales-B" style="--v:.64"></i></i></li>
                     <li><span>전화와 메신저</span><i class="am-bar"><i data-bar="sales-C" style="--v:.42"></i></i></li>
                   </ul>
-                  <span class="am-parcel am-parcel--still on-light">#1042<span class="am-parcel__more">&nbsp;사과즙 2박스</span></span>
                   <span class="am-tag" data-tag="settle"><svg class="am-hand" viewBox="0 0 20 20" focusable="false"><path d="M7.5 9.5V4.2a1.2 1.2 0 0 1 2.4 0v4.6m0-.6V3.4a1.2 1.2 0 0 1 2.4 0v5.2m0-3.4a1.2 1.2 0 0 1 2.4 0v5.6c0 3.4-2.2 5.7-5.3 5.7-2.2 0-3.5-1-4.6-2.9l-1.7-3a1.2 1.2 0 0 1 2-1.3l1.6 1.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>매출표에 더하기</span>
                 </div>
               </div>
@@ -176,17 +184,37 @@
                 </ul>
               </div>
 
+              <span class="am-parcel am-parcel--still on-light" aria-hidden="true">#1042<span class="am-parcel__more">&nbsp;사과즙 2박스</span></span>
+
               <!-- 계수기 -->
               <div class="am-count" aria-hidden="true">
                 <p class="am-count__label">사람 손이 간 횟수</p>
                 <p class="am-count__val">주문 1건에 <b class="am-count__n"><span class="am-only-auto">1</span><span class="am-only-manual" data-v="hands">5</span></b>번</p>
                 <p class="am-count__why am-only-auto">(출고 승인)</p>
+                <p class="am-count__queue" data-queue hidden>밀린 주문 <b data-v="queue">0</b>건</p>
                 <p class="am-count__note">예시 화면에서 센 횟수입니다. 실제 업무에서는 단계와 횟수가 다릅니다.</p>
               </div>
 
               <svg class="am-lines" aria-hidden="true" focusable="false"></svg>
               <div class="am-layer" aria-hidden="true"></div>
             </div>
+
+            <section class="am-receipt on-light" aria-labelledby="am-receipt-title" hidden>
+              <span class="tag-ex tag-ex--tab">예시</span>
+              <div class="am-receipt__head">
+                <h3 class="am-receipt__title" id="am-receipt-title">내 주문 영수증</h3>
+                <button class="am-receipt__close" type="button" aria-label="영수증 닫기"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5.5 5.5l9 9m0-9l-9 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+              </div>
+              <p class="am-receipt__what" data-r="what">배즙 3박스</p>
+              <ul class="am-receipt__list">
+                <li><span>재고</span><b data-r="stock">58 → 55박스</b></li>
+                <li><span>송장</span><b data-r="inv">5512-0938-01</b></li>
+                <li><span>고객 안내</span><b data-r="msg">문자 1통</b></li>
+                <li><span>매출</span><b data-r="sales">+96,000원</b></li>
+              </ul>
+              <p class="am-receipt__hands">사람 손이 간 횟수 <b data-r="hands">1</b>번</p>
+              <a class="btn btn--ghost btn--sm am-receipt__cta" href="../request/index.html" data-intent='{"services":["automation"]}'>이 흐름을 우리 회사 일로 만들기</a>
+            </section>
 
             <form class="am-composer on-stage" id="am-composer" aria-labelledby="am-composer-title" hidden novalidate>
               <p class="am-composer__title" id="am-composer-title">주문 넣어 보기</p>
@@ -205,7 +233,8 @@
             </form>
           </div>
         </div>
-        <p class="stage-note">한 건의 주문이 지나가는 길입니다. "주문 넣어 보기"를 누르면 방금 넣은 주문을 따라가 볼 수 있습니다.</p>
+        <p class="stage-note"><span class="am-ph">가상의 식품 판매 회사 예시입니다. </span>한 건의 주문이 지나가는 길입니다. "주문 넣어 보기"를 누르면 방금 넣은 주문을 따라가 볼 수 있습니다.</p>
+        <p class="stage-note am-ph">사람 손이 간 횟수: 예시 화면에서 센 횟수입니다. 실제 업무에서는 단계와 횟수가 다릅니다.</p>
       </div>
     </section>
 

@@ -780,8 +780,10 @@
       };
     }
     function reset(inst) {
+      var had = inst.root.contains(doc.activeElement);
       if (inst.handle && typeof inst.handle.reset === 'function') { try { inst.handle.reset(); } catch (err) { console.error('[손덜] demo reset ' + inst.slug, err); } return; }
-      mount(inst.slug, inst.el, inst.opts0);
+      var h = mount(inst.slug, inst.el, inst.opts0);
+      if (had && h) focusInto(h.root, true);
     }
     function mount(slug, el, extra) {
       var def = defs[slug];
@@ -828,8 +830,9 @@
       return api(inst);
     }
     // keyboard users keep their place: focus goes to the demo's first control, without scrolling the page
-    function focusInto(host) {
-      var f = host.querySelector('button:not([disabled]), a[href], input:not([disabled]):not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])');
+    function focusInto(host, primary) {
+      var f = (primary && host.querySelector('[data-dk-primary]:not([disabled]), .dk-btn--primary:not([disabled])')) ||
+        host.querySelector('button:not([disabled]), a[href], input:not([disabled]):not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])');
       if (!f) { host.setAttribute('tabindex', '-1'); f = host; }
       try { f.focus({ preventScroll: true }); } catch (err) { f.focus(); }
     }

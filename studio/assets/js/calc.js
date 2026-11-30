@@ -155,8 +155,12 @@
     var id = o.id || 'calc0-';
     var rootPath = o.root || '';
     var lines = formulaLines(v, r);
-    var html = '<form class="calc__inputs" data-calc-form novalidate aria-label="계산에 넣을 숫자">' +
-      V.inputs.map(function (k) { return field(k, v, id); }).join('') + '</form>' +
+    var formulaBlock = '<div class="calc__block"><h3 class="calc__block-title">계산식</h3><ol class="calc__lines" data-calc-formula>' +
+      V.formula.map(function (i) { return '<li>' + lines[i][0] + '<br><span>' + lines[i][1] + '</span></li>'; }).join('') + '</ol></div>';
+    var form = '<form class="calc__inputs" data-calc-form novalidate aria-label="계산에 넣을 숫자">' +
+      V.inputs.map(function (k) { return field(k, v, id); }).join('') + '</form>';
+    // compact: the formula sits under its three inputs, so the two columns stay even
+    var html = (variant === 'compact' ? '<div class="calc__side">' + form + formulaBlock + '</div>' : form) +
       '<div class="calc__out">' +
       '<div class="calc__result" data-calc-result>' +
       '<p class="calc__head"><span class="tag-ex">예시</span><span>넣으신 숫자와 가정으로 계산한 값입니다</span></p>' +
@@ -165,8 +169,7 @@
       '<p class="calc__theme"><strong>손이 덜 가면, 더 많은 일을 할 수 있습니다.</strong> 이 시간에 무엇을 하실지는 사장님이 정합니다.</p>' +
       '<a class="btn btn--on-stage btn--lg" href="' + rootPath + 'request/index.html" data-calc-cta data-intent=\'' + attr(intentJSON(variant, o.service, v, r)) + '\'>계산 결과 담아 무료 진단 신청</a>' +
       '</div>' +
-      '<div class="calc__block"><h3 class="calc__block-title">계산식</h3><ol class="calc__lines" data-calc-formula>' +
-      V.formula.map(function (i) { return '<li>' + lines[i][0] + '<br><span>' + lines[i][1] + '</span></li>'; }).join('') + '</ol></div>' +
+      (variant === 'compact' ? '' : formulaBlock) +
       '<div class="calc__block"><h3 class="calc__block-title">이 계산이 가정한 것</h3><ol class="calc__lines">' +
       V.assume.map(function (i) { return '<li>' + ASSUME[i] + '</li>'; }).join('') + '</ol></div>';
     if (V.cost) {
@@ -174,7 +177,7 @@
         '<div class="calc__cost-inputs">' + field('cost', v, id) + field('monthly', v, id) + '</div>' +
         '<p class="calc__rule">달수 = 올림(제작비 ÷ (돈으로 친 값 − 운영 월 요금))</p>' +
         '<p class="calc__verdict" data-calc-verdict>' + verdict(r) + '</p>' +
-        '<p class="note">제작비와 운영 요금은 범위에 따라 달라지며, 정확한 금액은 견적서에 적습니다.</p>' +
+        '<p class="note">제작비와 운영 요금은 범위에 따라 달라지며, 정확한 금액은 견적서에 적습니다. 금액은 부가세 별도입니다.</p>' +
         '</div></details>';
     } else {
       html += '<a class="btn btn--quiet calc__more" href="' + rootPath + 'index.html#calc">자세히 계산하기</a>';

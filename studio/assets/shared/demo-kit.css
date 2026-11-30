@@ -61,7 +61,7 @@
 }
 .dk-win__title { color: var(--ink-2); font-size: var(--fs-small); }
 .dk-app__tools, .dk-win__tools { display: flex; align-items: center; gap: var(--sp-2); flex: none; }
-.dk-app__body, .dk-win__body { position: relative; flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.dk-app__body, .dk-win__body { position: relative; flex: 1 1 auto; min-height: 0; overflow: auto; }
 
 /* ============================================================ phone (5.1) */
 .dk-phone {
@@ -102,7 +102,6 @@
   padding-top: 44px;                 /* status area under the pill */
   border-radius: calc(var(--r-phone) - var(--dk-bezel));
   overflow: hidden;
-  overflow: clip;
 }
 .dk-phone__screen--bare { height: 100%; }
 .dk-phone__screen > .demo-root { flex: 1 1 auto; height: auto; min-height: 0; display: flex; flex-direction: column; }
@@ -110,18 +109,23 @@
   position: absolute;
   top: 10px;
   left: 50%;
-  width: 84px;
+  width: min(84px, 34%);
   height: 24px;
-  margin-left: -42px;
+  transform: translateX(-50%);
   border-radius: var(--r-pill);
   background: var(--ink);
   z-index: 3;
 }
-.dk-phone__tag { position: absolute; top: 11px; left: var(--sp-4); z-index: 3; }
+.dk-phone__tag { position: absolute; top: 11px; left: var(--sp-3); z-index: 3; }
+/* status-row slot on the right: dk.auto puts its pause button here inside a phone */
+.dk-phone__tools { position: absolute; top: 6px; right: var(--sp-3); z-index: 3; display: flex; gap: var(--sp-1); }
+.dk-phone__tools .dk-btn { min-height: 32px; width: 32px; padding: 0; border-radius: 50%; font-size: var(--fs-small); }
+.dk-phone__tools .dk-btn svg { width: 16px; height: 16px; }
+.dk-phone__tools .dk-btn::after { content: ""; position: absolute; inset: -8px; }   /* 48px touch area */
 /* fit: the phone takes the height it is given (a mini slot), keeping its width */
 .dk-phone--fit { height: calc(100% - 2 * var(--dk-bezel)); max-height: calc(var(--dk-screen-w) * 19.5 / 9); display: flex; }
 .dk-phone--fit .dk-phone__screen { aspect-ratio: auto; flex: 1 1 auto; width: 100%; }
-.dk-phone__view { position: relative; flex: 1 1 auto; min-height: 0; padding: var(--sp-2) var(--sp-4) var(--sp-4); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.dk-phone__view { position: relative; flex: 1 1 auto; min-height: 0; padding: var(--sp-2) var(--sp-4) var(--sp-4); overflow-y: auto; scrollbar-width: none; }
 .dk-phone__view::-webkit-scrollbar { display: none; }
 .dk-phone__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 44px; padding: 0 var(--sp-4); font-weight: 600; }
 .dk-tabbar {
@@ -153,7 +157,7 @@
 .dk-tabbar__item[aria-current="page"], .dk-tabbar__item[aria-selected="true"] { color: var(--brand); font-weight: 600; }
 
 /* ============================================================ table (5.1) */
-.dk-table-wrap { max-width: 100%; overflow: auto; overscroll-behavior: contain; }
+.dk-table-wrap { max-width: 100%; overflow: auto; }
 .dk-table {
   width: 100%;
   border-collapse: collapse;
@@ -312,11 +316,13 @@
 }
 .dk-toast:empty { padding: 0; }
 .dk-toast.is-on { opacity: 1; transform: translate(-50%, 0); transition-duration: var(--t-menu); }
+.dk-toast--top { top: 52px; bottom: auto; transform: translate(-50%, -12px); }
+.dk-toast--top.is-on { transform: translate(-50%, 0); }
 
 .dk-hint {
   position: absolute;
-  top: -5px;
-  right: -5px;
+  top: 6px;
+  right: 8px;
   z-index: 4;
   width: 12px;
   height: 12px;
@@ -401,7 +407,7 @@ button.dk-list__item { cursor: pointer; transition: background-color var(--t-fas
   padding: var(--sp-4);
   border-radius: var(--r-lg) var(--r-lg) 0 0;
   background: var(--surface);
-  box-shadow: var(--sh-lg);
+  box-shadow: var(--sh-sheet);
   transform: translateY(105%);
   visibility: hidden;
   transition: transform var(--t-menu) var(--ease-out), visibility 0s linear var(--t-menu);
@@ -505,7 +511,7 @@ button.dk-list__item { cursor: pointer; transition: background-color var(--t-fas
   .dk-drawer.is-open { opacity: 1; }
   .dk-slide { transform: none; opacity: 0; }
   .dk-slide.is-open { opacity: 1; }
-  .dk-toast, .dk-toast.is-on { transform: translate(-50%, 0); }
+  .dk-toast, .dk-toast.is-on, .dk-toast--top, .dk-toast--top.is-on { transform: translate(-50%, 0); }
   .dk-hint::after { animation: none !important; transform: scale(1.9); opacity: .45; }   /* a still ring, no pulse */
   .dk-row--new { animation: none !important; }
 }

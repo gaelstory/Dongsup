@@ -106,7 +106,8 @@
     }
     var screen = dk.el('div', { class: 'dk-phone__screen' }, [
       dk.el('span', { class: 'dk-phone__island', 'aria-hidden': 'true' }),
-      o.tag === false ? null : dk.el('span', { class: 'tag-ex dk-phone__tag', text: '예시' })
+      o.tag === false ? null : dk.el('span', { class: 'tag-ex dk-phone__tag', text: '예시' }),
+      dk.el('span', { class: 'dk-phone__tools' })
     ]);
     var phone = dk.el('div', { class: 'dk-phone' + (o.fit === false ? '' : ' dk-phone--fit') + (o.class ? ' ' + o.class : '') }, [screen]);
     if (o.width) phone.style.setProperty('--dk-screen-w', typeof o.width === 'number' ? o.width + 'px' : o.width);
@@ -253,11 +254,20 @@
     return t;
   }
   // dk.toast(root, text) or, from a scoped kit, dk.toast(text)
-  dk.toast = function (a, b) {
+  dk.toast = function (a, b, c) {
     var root = typeof a === 'string' ? this && this.root : a;
     var text = typeof a === 'string' ? a : b;
+    var o = (typeof a === 'string' ? b : c) || {};
+    if (o.host) root = o.host;
     if (!root) return;
     var t = toastIn(root);
+    t.classList.toggle('dk-toast--top', !!o.top);
+    t.style.bottom = '';
+    var bar = !o.top && root.querySelector('.dk-tabbar');
+    if (bar && bar.getClientRects().length) {
+      var rr = root.getBoundingClientRect(), br = bar.getBoundingClientRect();
+      if (br.top > rr.top) t.style.bottom = Math.round(rr.bottom - br.top + 12) + 'px';
+    }
     clearTimeout(t._t);
     clearTimeout(t._c);
     t.textContent = text || '';
@@ -282,6 +292,21 @@
     return dot;
   };
   function $$within(root, sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); }
+  dk.focus = function (el) {
+    if (!el) return;
+    try { el.focus({ preventScroll: true }); } catch (err) { el.focus(); }
+    var sc = el.parentElement;
+    while (sc && sc !== document.body) {
+      var oy = getComputedStyle(sc).overflowY;
+      if ((oy === 'auto' || oy === 'scroll') && sc.scrollHeight > sc.clientHeight) {
+        var r = el.getBoundingClientRect(), b = sc.getBoundingClientRect();
+        if (r.top < b.top) sc.scrollTop -= b.top - r.top + 8;
+        else if (r.bottom > b.bottom) sc.scrollTop += r.bottom - b.bottom + 8;
+        break;
+      }
+      sc = sc.parentElement;
+    }
+  };
 
   // dk.count(el, to, { from, dur, steps, format }): rolls a number, writing the text only `steps` times
   function counter(self, el, to, o) {
@@ -362,7 +387,7 @@
       return fn;
     };
     k.count = function (el, to, o) { return counter(k, el, to, o); };
-    k.toast = function (a, b) { return dk.toast.call(k, typeof a === 'string' ? a : b); };
+    k.toast = function (a, b, c) { return typeof a === 'string' ? dk.toast.call(k, a, b) : dk.toast.call(k, b, c); };
     k.hint = function (el) { return dk.hint.call(k, el); };
     k.phone = function (r, o) { o = o || {}; if (o.frame == null) o.frame = opts.frame !== false; return dk.phone(r, o); };
     k.emit = function (type, detail) { if (opts.onEvent) { try { opts.onEvent({ type: type, detail: detail, slug: opts.slug }); } catch (e) { /* page handler */ } } };
@@ -388,10 +413,12 @@
       ctl.stop = function () { stop('manual'); };
       if (k.reduced || !G || dead) { Promise.resolve().then(function () { stop('reduced'); }); return ctl; }
 
-      btn = dk.el('button', { class: 'dk-btn dk-btn--icon dk-pause', type: 'button' });
-      var host = o.controls || root.querySelector('.dk-app__tools, .dk-win__tools');
-      if (host) host.appendChild(btn); else { btn.classList.add('dk-pause--float'); root.appendChild(btn); }
-      S.pauseButton(btn, function (p) { if (p) k.pause('user'); else k.resume('user'); });
+      if (o.pause !== false && opts.pause !== false) {
+        btn = dk.el('button', { class: 'dk-btn dk-btn--icon dk-pause', type: 'button' });
+        var host = o.controls || root.querySelector('.dk-app__tools, .dk-win__tools, .dk-phone__tools');
+        if (host) host.appendChild(btn); else { btn.classList.add('dk-pause--float'); root.appendChild(btn); }
+        S.pauseButton(btn, function (p) { if (p) k.pause('user'); else k.resume('user'); });
+      }
 
       var take = function (e) {
         if (ctl.stopped || (btn && btn.contains(e.target))) return;
