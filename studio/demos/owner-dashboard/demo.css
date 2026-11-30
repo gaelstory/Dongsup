@@ -6,6 +6,7 @@
 
 .dm-owner-dashboard { height: 100%; min-height: 0; }
 .dm-owner-dashboard.is-full { height: clamp(600px, calc(100svh - 200px), 800px); }
+@container dk (max-width: 559px) { .dm-owner-dashboard.is-full { height: clamp(560px, calc(100svh - 240px), 800px); } }   /* phone: the app's foot stays in the first screen (P2) */
 .dm-owner-dashboard .dk-app__bar { display: grid; grid-template-columns: minmax(0, 1fr) 44px auto; grid-template-areas: "title pause tag" "tools tools tools"; row-gap: var(--sp-2); padding-block: var(--sp-2); }
 .dm-owner-dashboard__pause { grid-area: pause; display: flex; width: 44px; height: 44px; }   /* reserved: nothing moves when the pause button leaves */
 .dm-owner-dashboard .dk-app__title { grid-area: title; }
@@ -145,6 +146,17 @@
   .dm-owner-dashboard__rst { justify-content: flex-end; }
 }
 .dm-owner-dashboard__rsum { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--sp-3); color: var(--ink); font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; }
+/* mini (P1): the equation, the chart and three rows of 받을 돈 fit the slot; costs and today stay on the full screen */
+.dm-owner-dashboard.is-mini .dm-owner-dashboard__costs, .dm-owner-dashboard.is-mini .dm-owner-dashboard__today, .dm-owner-dashboard.is-mini .dm-owner-dashboard__rsum { display: none; }
+.dm-owner-dashboard.is-mini .dm-owner-dashboard__recv { overflow: hidden; }
+@container dk (max-width: 559px) {   /* a phone-wide mini: the equation and the three rows, the chart waits for the full screen */
+  .dm-owner-dashboard.is-mini .dm-owner-dashboard__grid { grid-template-areas: "fig" "recv"; }
+  .dm-owner-dashboard.is-mini .dm-owner-dashboard__chart { display: none; }
+  .dm-owner-dashboard.is-mini .dm-owner-dashboard__recvs { gap: var(--sp-2); }
+  .dm-owner-dashboard.is-mini .dm-owner-dashboard__fc { margin-bottom: var(--sp-1) !important; }
+  .dm-owner-dashboard.is-mini .dm-owner-dashboard__fig, .dm-owner-dashboard.is-mini .dm-owner-dashboard__card { padding: var(--sp-3); }
+}
+@container dk (min-width: 560px) { .dm-owner-dashboard.is-mini .dm-owner-dashboard__grid { grid-template-areas: "fig fig" "chart recv"; } }
 .dm-owner-dashboard__draft { display: grid; gap: var(--sp-3); }
 .dm-owner-dashboard__dhead { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
 .dm-owner-dashboard__x { border-color: transparent; }

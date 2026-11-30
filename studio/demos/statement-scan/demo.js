@@ -551,6 +551,13 @@
           sc = sc.parentElement;
         }
       }
+      function inPage(x) {   // full screen (P2): after a press, a hint that lands off the screen comes back into view
+        if (!root.contains(document.activeElement)) return;
+        setTimeout(function () {
+          var r = x.getBoundingClientRect();
+          if (r.height && (r.bottom > window.innerHeight || r.top < 0)) x.scrollIntoView({ block: 'nearest', behavior: dk.reduced ? 'auto' : 'smooth' });
+        }, 350);
+      }
       function hint() {
         clearTimeout(hintT);
         hintT = setTimeout(function () {
@@ -559,6 +566,7 @@
           if (tg === hintOn && tg && tg.querySelector('.dk-hint')) return;
           hintOn = tg;
           dk.hint(tg);
+          if (tg && full) inPage(tg);
           if (tg) reveal(tg);
         }, 0);
       }

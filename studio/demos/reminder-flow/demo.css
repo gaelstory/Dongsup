@@ -16,6 +16,7 @@
   gap: var(--sp-3);
 }
 .dm-reminder-flow.is-full .dm-reminder-flow__grid { height: 620px; }
+@container dk (max-width: 559px) { .dm-reminder-flow.is-full .dm-reminder-flow__grid { height: min(620px, var(--dk-full-h, 620px)); } }   /* the sheet's buttons stay in the first screen (P2) */
 @container dk (min-width: 560px) {
   .dm-reminder-flow__grid { grid-template-columns: minmax(0, 1fr) 212px; grid-template-areas: "clock clock" "sheet phone"; gap: var(--sp-4); }
 }
@@ -46,6 +47,7 @@
 /* ---------------------------------------------------------------- sheet */
 .dm-reminder-flow__grid > .dk-win { grid-area: sheet; }
 .dm-reminder-flow .dk-win__bar { min-height: calc(44px + 2 * var(--sp-2)); }
+.dm-reminder-flow .dk-btn[aria-disabled="true"] { border-color: transparent; background: var(--surface-2); color: var(--ink-3); cursor: not-allowed; }   /* the clock is moving */
 .dm-reminder-flow .dk-win__body { display: flex; flex-direction: column; overflow: hidden; }
 .dm-reminder-flow__box { flex: 1 1 auto; min-height: 0; overflow: auto; container: rfbox / inline-size; }
 .dm-reminder-flow__box:focus-visible { outline: var(--bw-focus) solid var(--focus); outline-offset: -2px; }
@@ -127,14 +129,17 @@
   transition: transform var(--t-menu) var(--ease-out), visibility 0s linear var(--t-menu);
 }
 .dm-reminder-flow.is-peek .dm-reminder-flow__phone { transform: none; visibility: visible; transition: transform var(--t-panel) var(--ease-drawer), visibility 0s; }
-.dm-reminder-flow__phone .dk-phone--fit { height: auto; min-height: calc(100% + 120px); }
+.dm-reminder-flow__phone .dk-phone--fit { height: calc(100% + 120px); min-height: 0; }   /* runs past the edge; its view scrolls */
 @container dk (min-width: 560px) {
   .dm-reminder-flow__phone { position: relative; inset: auto !important; z-index: auto; height: auto; padding: 0; overflow: visible; border-radius: 0; background: none; transform: none; visibility: visible; transition: none; }
   .dm-reminder-flow__phone .dk-phone--fit { height: calc(100% - 2 * var(--dk-bezel)); min-height: 0; }
 }
 @container dk (min-width: 820px) { .dm-reminder-flow__phone { --dk-screen-w: 236px; } }
 .dm-reminder-flow__phone .dk-phone__tag { left: var(--sp-2); }
-@container dk (max-width: 559px) { .dm-reminder-flow__phone .dm-reminder-flow__phead { display: none; } }   /* the highlighted row names the customer */
+@container dk (max-width: 559px) {
+  .dm-reminder-flow__phone .dm-reminder-flow__phead { display: none; }   /* the highlighted row names the customer */
+  .dm-reminder-flow__phone .dk-phone__view { padding-bottom: calc(120px + var(--dk-bezel) + var(--sp-3)); }   /* the replies stop above the edge (P4) */
+}
 .dm-reminder-flow__phead { flex: none; padding-top: var(--sp-1); border-bottom: var(--bw) solid var(--line); }
 .dm-reminder-flow__pname { display: grid; line-height: var(--lh-small); }
 .dm-reminder-flow__pname .dk-list__sub { font-weight: 400; }

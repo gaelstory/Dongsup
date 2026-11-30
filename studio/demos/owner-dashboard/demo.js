@@ -101,7 +101,7 @@
       var introDone = false;
       var seenQ = false;
 
-      var el = dk.el('div', { class: 'dm-owner-dashboard' + (full ? ' is-full' : '') });
+      var el = dk.el('div', { class: 'dm-owner-dashboard' + (full ? ' is-full' : ' is-mini') });   // mini: the equation, the chart and three rows of 받을 돈 (P1)
       root.appendChild(el);
       var a = dk.app(el, { title: '사장님 현황' });
       var nm = 'dm-od-p' + uid;
@@ -256,19 +256,29 @@
           r._btn = act && act.tagName === 'BUTTON' ? act : null;
           recvList.appendChild(r._li);
         });
+        clipRecv();
         var tot = recv.reduce(function (s, r) { return s + r.won; }, 0), late = recv.filter(function (r) { return r.late; });
         recvSum.textContent = '';
         recvSum.appendChild(dk.el('span', null, ['합계 ', dk.el('b', { text: S.dk.won(tot) })]));
         recvSum.appendChild(dk.el('span', { class: 'dk-muted', text: '기한 지난 곳 ' + late.length + '곳, ' + S.dk.won(late.reduce(function (s, r) { return s + r.won; }, 0)) }));
       }
+      function clipRecv() {   // mini: the list shows its first three rows; the fourth waits under the edge
+        if (full) return 0;
+        var h = 0;
+        Array.prototype.slice.call(recvList.children, 0, 3).forEach(function (li) { h += li.offsetHeight; });
+        recvList.style.maxHeight = h ? h + 1 + 'px' : '';
+        return h + 1;
+      }
       function sortRecv(animate) {
         if (sorted) return;
         sorted = true;
+        var h0 = recvList.offsetHeight;
         var before = {};
         recv.forEach(function (r) { before[r.who] = r._li.getBoundingClientRect().top; });
         recv.sort(function (x, y) { if (y.late !== x.late) return y.late - x.late; return Number(x.due.replace(/\D/g, '')) - Number(y.due.replace(/\D/g, '')); });
         drawRecv();
         if (animate && G && !dk.reduced) {
+          if (!full) dk.fromTo(recvList, { maxHeight: h0 }, { maxHeight: recvList.offsetHeight, duration: 0.5, ease: 'inOut' });
           recv.forEach(function (r) {
             var d = before[r.who] - r._li.getBoundingClientRect().top;
             if (d) dk.from(r._li, { y: d, duration: 0.5, ease: 'inOut' });
@@ -483,7 +493,7 @@
       // a total from its card flies into its place in the equation (same scale on both axes)
       function flyTotal(from, to) {
         var b = a.body.getBoundingClientRect(), s = from.getBoundingClientRect(), d = to.getBoundingClientRect();
-        if (!s.width || !d.width) return;
+        if (!s.width || !d.width) { dk.to(to.parentNode, { opacity: 1, duration: 0.3, ease: 'out', onComplete: function () { to.parentNode.style.opacity = ''; } }); return; }   // its card is folded away in this mini
         var g = dk.el('span', { class: 'dm-owner-dashboard__ghost', 'aria-hidden': 'true', text: to.textContent });
         var cs = getComputedStyle(to);
         g.style.font = cs.font;
@@ -527,7 +537,9 @@
         setTimeout(function () { if (dk.alive && !root.contains(document.activeElement)) closeBtn.focus({ preventScroll: true }); }, 0);
       }
 
-      return { destroy: function () { clearTimeout(hintT); } };
+      var ro = !full && window.ResizeObserver ? new ResizeObserver(function () { clipRecv(); }) : null;
+      if (ro) ro.observe(recvSec);
+      return { destroy: function () { clearTimeout(hintT); if (ro) ro.disconnect(); } };
     }
   });
 })();

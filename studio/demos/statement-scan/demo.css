@@ -25,6 +25,10 @@
 .dm-statement-scan.is-narrow.is-q .dm-statement-scan__grid { grid-template-rows: 120px auto minmax(0, 1fr); }
 .dm-statement-scan.is-full .dm-statement-scan__grid { flex: none; grid-template-rows: 240px auto auto; }
 .dm-statement-scan.is-full.is-narrow.is-q .dm-statement-scan__grid { grid-template-rows: 140px auto auto; }
+/* narrow full screen (P2): the working part is one screen high so [확인하고 저장] is in the first screen; the table scrolls inside */
+/*   (the bar, the statement tabs and the footer take about 230px of the screen-high budget) */
+.dm-statement-scan.is-full.is-narrow .dm-statement-scan__grid { height: max(380px, calc(var(--dk-full-h, 620px) - 232px)); grid-template-rows: 210px auto minmax(0, 1fr); }
+.dm-statement-scan.is-full.is-narrow.is-q .dm-statement-scan__grid { grid-template-rows: 120px auto minmax(0, 1fr); }
 @container dk (min-width: 560px) {
   .dm-statement-scan__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "paper res" "paper ask"; }
   .dm-statement-scan.is-full .dm-statement-scan__grid { height: 540px; grid-template-rows: minmax(0, 1fr) auto; }

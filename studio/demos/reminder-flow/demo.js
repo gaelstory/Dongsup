@@ -210,7 +210,8 @@
         var c = clockText(now);
         cDate.textContent = c.date;
         cTime.textContent = c.time;
-        skip.disabled = nextTime() == null || busy;
+        skip.disabled = nextTime() == null;
+        if (busy) skip.setAttribute('aria-disabled', 'true'); else skip.removeAttribute('aria-disabled');   // keeps keyboard focus while the hands move (P2)
       }
       function onCall() { dk.toast('실제 화면에서는 눌러서 바로 전화를 겁니다'); }
       function rowState(b) {
@@ -295,6 +296,7 @@
           var gtop = grid.getBoundingClientRect().top;
           phoneCol.style.top = Math.round(Math.min(r.bottom - gtop + 8, grid.clientHeight - 300)) + 'px';
         }
+        if (up) view.scrollTop = view.scrollHeight;
         phoneBtn.setAttribute('aria-expanded', up ? 'true' : 'false');
         phoneBtn.setAttribute('aria-label', up ? '손님 휴대폰 닫기' : '손님 휴대폰 보기');
       }
@@ -313,7 +315,7 @@
         now = to;
         if (instant || dk.reduced || !G) { drawClock(); return Promise.resolve(); }
         busy = true;
-        skip.disabled = true;
+        skip.setAttribute('aria-disabled', 'true');
         setHands(clock, from);
         var o = { t: from };
         return new Promise(function (res) {
@@ -366,12 +368,14 @@
       async function advance(instant) {
         var to = nextTime();
         if (to == null || busy) return;
+        var had = document.activeElement === skip;
         await moveClock(to, instant);
         var before = rows.map(function (b) { return b.st; }).join();
         process(to, instant);
         drawClock();
         var c = clockText(now), sent = rows.filter(function (b) { return b.st === 'sent'; }).length, call = rows.filter(function (b) { return b.st === 'none' || b.st === 'change'; }).length;
         said.textContent = c.date + ' ' + c.time + '. ' + (before === rows.map(function (b) { return b.st; }).join() ? '' : '안내를 보낸 예약 ' + sent + '건, 전화해 볼 손님 ' + call + '명.');
+        if (had && skip.disabled) { var nx = pickHint(); if (nx) nx.focus({ preventScroll: true }); }   // no next event: the keyboard goes where the hint goes
         hint();
       }
 
@@ -429,9 +433,16 @@
         if (busy) return null;
         if (phoneWho && phoneWho.st === 'sent' && phoneWho.reply !== 'ok') return narrow() && !el.classList.contains('is-peek') ? phoneBtn : yes;
         if (!mine.length && !add.disabled) return add;
-        if (!skip.disabled) return skip;
+        if (!skip.disabled && !busy) return skip;
         if (!add.disabled) return add;
         return again;
+      }
+      function inPage(x) {   // full screen (P2): after a press, a hint that lands off the screen comes back into view
+        if (!root.contains(document.activeElement)) return;
+        setTimeout(function () {
+          var r = x.getBoundingClientRect();
+          if (r.height && (r.bottom > window.innerHeight || r.top < 0)) x.scrollIntoView({ block: 'nearest', behavior: dk.reduced ? 'auto' : 'smooth' });
+        }, 350);
       }
       function hint() {
         clearTimeout(hintT);
@@ -441,6 +452,7 @@
           if (tg === hintOn && tg && tg.querySelector('.dk-hint')) return;
           hintOn = tg;
           dk.hint(tg);
+          if (tg && full) inPage(tg);
           if (tg && !p.screen.contains(tg)) { var sc = box.contains(tg) ? box : null; if (sc) { var r = tg.getBoundingClientRect(), bx = sc.getBoundingClientRect(); if (r.bottom > bx.bottom) sc.scrollTop += r.bottom - bx.bottom + 8; } }
         }, 0);
       }

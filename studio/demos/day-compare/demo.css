@@ -45,7 +45,9 @@
 
 /* ---------------------------------------------------------------- the board */
 .dm-day-compare__bhost { position: relative; flex: 1 1 auto; min-height: 150px; display: flex; }
-.dm-day-compare.is-full .dm-day-compare__bhost { flex: none; height: 340px; }
+.dm-day-compare.is-full .dm-day-compare__bhost { flex: none; height: clamp(260px, calc(100svh - 570px), 340px); }   /* the handle row ends inside 1440x900 (P3) */
+.dm-day-compare.is-full:not(.is-vert) .dm-day-compare__note { order: 1; }   /* wide: the 2.9 sentence sits right under the handle */
+.dm-day-compare.is-full:not(.is-vert) .dm-day-compare__more { order: 2; }
 
 .dm-day-compare__board { --names: 104px; --band: 24px; flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: var(--names) minmax(0, 1fr); }
 .dm-day-compare__names { display: grid; grid-template-rows: var(--band) repeat(5, minmax(0, 1fr)); }
