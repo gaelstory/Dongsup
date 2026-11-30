@@ -382,6 +382,7 @@
       $$('.seg__item', el).forEach(function (item) {
         var s = doc.createElement('span');
         s.className = item.className;
+        if (item.hidden) s.hidden = true;     // e.g. the 카카오톡 option when no channel URL is set
         var label = item.cloneNode(true);
         $$('input', label).forEach(function (i) { i.remove(); });
         while (label.firstChild) s.appendChild(label.firstChild);

@@ -1,0 +1,243 @@
+/* 손덜 데모 stock-app (PLAN-v2.md 5.8): lays out kit parts. Tokens only; every selector starts with .dm-stock-app.
+   Constraint brief: one filled primary per screen ([출고 요청], [요청 보내기]); stock numbers tabular and right-aligned;
+   부족 is a warn chip with words; pushed screen 400ms in on the drawer curve, sheet the same, both 250ms out. */
+
+/* ============================================================ frame and layout */
+.dm-stock-app { position: relative; height: 100%; min-height: 0; }
+.dm-stock-app__phonecol { position: relative; height: 100%; min-height: 0; }
+.dm-stock-app--bare { display: flex; flex-direction: column; flex: 1 1 auto; }
+.dm-stock-app--bare .dm-stock-app__phonecol { flex: 1 1 auto; height: auto; }
+.dm-stock-app--poster { height: 100%; overflow: hidden; overflow: clip; }
+.dm-stock-app--poster .dm-stock-app__phonecol { position: absolute; top: var(--sp-6); left: 50%; height: auto; transform-origin: 50% 0; }
+
+.dm-stock-app__app { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; background: var(--surface); overflow: hidden; overflow: clip; }
+.dm-stock-app__stack { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; overflow: clip; }
+.dm-stock-app__screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--surface); }
+.dm-stock-app__stack > .dm-stock-app__screen:not(.dk-slide) { transition: transform var(--t-menu) var(--ease-out); }
+.dm-stock-app__screen.is-under { transform: translateX(-24%); transition: transform var(--t-panel) var(--ease-drawer), visibility 0s; }
+.dm-stock-app .dk-slide { z-index: 2; box-shadow: var(--sh-lg); }
+.dm-stock-app .is-drag { transition: none !important; }
+.dm-stock-app__edge { position: absolute; top: 52px; bottom: 0; left: 0; z-index: 3; width: 20px; touch-action: none; cursor: grab; }
+.dm-stock-app__app > .dk-toast { top: var(--sp-2); bottom: auto; z-index: 11; transform: translate(-50%, -12px); }
+.dm-stock-app__app > .dk-toast.is-on { transform: translate(-50%, 0); }
+
+.dm-stock-app__status { position: absolute; top: 0; right: var(--sp-2); z-index: 4; display: flex; align-items: center; height: 44px; }
+.dm-stock-app__status--up { top: -44px; }
+.dm-stock-app__status--in { top: var(--sp-1); }
+.dm-stock-app__status .dk-btn { width: 44px; min-height: 44px; border-color: transparent; background: transparent; color: var(--ink); }
+.dm-stock-app__status .dk-btn::before { content: ""; position: absolute; inset: 6px; border-radius: var(--r-pill); background: var(--surface-2); }
+.dm-stock-app__status .dk-btn svg { position: relative; width: 16px; height: 16px; }
+
+/* ============================================================ heads, views */
+.dm-stock-app__i { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dm-stock-app__lhead { flex: none; padding: var(--sp-2) var(--sp-4) var(--sp-2); }
+.dm-stock-app__ltitle { font-family: var(--f-display); font-size: var(--fs-h3); font-weight: 700; line-height: var(--lh-h3); letter-spacing: -0.01em; }
+.dm-stock-app__sub { color: var(--ink-3); font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; }
+.dm-stock-app__nav { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; flex: none; min-height: 52px; padding: 0 var(--sp-2); border-bottom: var(--bw) solid var(--line); }
+.dm-stock-app__back { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--sp-2) 0 0; border: 0; background: none; color: var(--brand); font-size: var(--fs-ui); font-weight: 500; -webkit-tap-highlight-color: transparent; transition: transform var(--t-press) var(--ease-out); }
+.dm-stock-app__back svg { width: 24px; height: 24px; }
+.dm-stock-app__back:active { transform: scale(.97); }
+.dm-stock-app__ntitle { min-width: 0; overflow: hidden; font-size: var(--fs-ui); font-weight: 600; line-height: var(--lh-ui); text-align: center; white-space: nowrap; text-overflow: ellipsis; }
+.dm-stock-app__ntitle:focus { outline: none; }
+.dm-stock-app__view { flex: 1 1 auto; }
+.dm-stock-app__foot { flex: none; padding: var(--sp-3) var(--sp-4); border-top: var(--bw) solid var(--line); background: var(--surface); }
+.dm-stock-app__sec { margin: var(--sp-5) 0 var(--sp-2); color: var(--ink-2); font-size: var(--fs-small); font-weight: 600; line-height: var(--lh-small); }
+
+/* search row */
+.dm-stock-app__searchrow { display: flex; gap: var(--sp-2); flex: none; padding: 0 var(--sp-4) var(--sp-2); }
+.dm-stock-app__qwrap { position: relative; flex: 1 1 auto; min-width: 0; }
+.dm-stock-app__qwrap svg { position: absolute; top: 50%; left: var(--sp-3); width: 18px; height: 18px; margin-top: -9px; color: var(--ink-3); pointer-events: none; }
+.dm-stock-app__q { padding-left: 38px; border-radius: var(--r-pill); background: var(--surface-2); border-color: transparent; }
+.dm-stock-app__q::-webkit-search-cancel-button { -webkit-appearance: none; }
+.dm-stock-app__q.is-typing, .dm-stock-app__q.is-pressed { border-color: var(--brand); background: var(--surface); }
+.dm-stock-app__searchrow .dk-btn--icon { border-radius: var(--r-pill); }
+
+/* list */
+.dm-stock-app__row { width: calc(100% + 2 * var(--sp-4)); margin-inline: calc(-1 * var(--sp-4)); padding-inline: var(--sp-4); gap: var(--sp-3); }
+.dm-stock-app__row:active, .dm-stock-app__row.is-pressed { background: var(--surface-2); }
+.dm-stock-app__row:focus-visible { outline-offset: -2px; }
+.dm-stock-app__qty { display: grid; justify-items: end; gap: 2px; flex: none; }
+.dm-stock-app__qty-n { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dm-stock-app__empty { display: grid; justify-items: start; gap: var(--sp-3); padding: var(--sp-6) 0; color: var(--ink-2); }
+
+/* ============================================================ 품목 상세 */
+.dm-stock-app__hero { display: grid; gap: var(--sp-1); padding: var(--sp-3) 0 var(--sp-1); }
+.dm-stock-app__figrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-2); }
+.dm-stock-app__fig { color: var(--ink); }
+.dm-stock-app__unit { color: var(--ink-2); font-weight: 600; }
+.dm-stock-app__chips { display: inline-flex; gap: var(--sp-1); align-self: center; }
+.dm-stock-app__pending { color: var(--brand-deep); font-size: var(--fs-small); font-weight: 500; }
+.dm-stock-app__wh .dk-hbar { grid-template-columns: 4.5em minmax(0, 1fr) auto; font-size: var(--fs-small); }
+.dm-stock-app__wh .dk-hbar__value { font-weight: 600; }
+.dm-stock-app__info { display: grid; margin-top: var(--sp-4); border-top: var(--bw) solid var(--line); }
+.dm-stock-app__info > div { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: var(--sp-3); padding: var(--sp-2) 0; border-bottom: var(--bw) solid var(--line); }
+.dm-stock-app__info dt { color: var(--ink-3); font-size: var(--fs-small); line-height: var(--lh-ui); }
+.dm-stock-app__info dd { color: var(--ink); font-size: var(--fs-small); font-weight: 500; line-height: var(--lh-ui); font-variant-numeric: tabular-nums; }
+.dm-stock-app__out { min-height: 52px; }
+.dm-stock-app__out.is-fresh { animation: dm-stock-app-fresh 1.4s var(--ease-out) both; }
+@keyframes dm-stock-app-fresh {
+  0% { opacity: 0; transform: translateY(-8px); background-color: var(--brand-tint); }
+  25% { opacity: 1; transform: none; background-color: var(--brand-tint); }
+  100% { background-color: transparent; }
+}
+
+/* ============================================================ 내 요청 */
+.dm-stock-app__reqs { display: grid; gap: var(--sp-3); padding-top: var(--sp-1); }
+.dm-stock-app__req { display: grid; gap: var(--sp-1); padding: var(--sp-3); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh-sm); }
+.dm-stock-app__req.is-fresh { animation: dm-stock-app-fresh 1.4s var(--ease-out) both; }
+.dm-stock-app__req-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.dm-stock-app__req-t { min-width: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dm-stock-app__req-s { color: var(--ink-3); font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; }
+.dm-stock-app__track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-1); margin: var(--sp-2) 0 0; padding: 0; list-style: none; }
+.dm-stock-app__track li { padding-top: var(--sp-2); border-top: var(--bw-focus) solid var(--line); color: var(--ink-3); font-size: var(--fs-small); line-height: var(--lh-small); transition: border-color var(--t-menu) var(--ease-out); }
+.dm-stock-app__track li.is-on { border-top-color: var(--brand); color: var(--ink); font-weight: 500; }
+.dm-stock-app__end { display: grid; justify-items: start; gap: var(--sp-2); padding: var(--sp-4) 0 var(--sp-2); color: var(--ink-2); font-size: var(--fs-small); }
+.dm-stock-app__badge {
+  position: absolute;
+  top: var(--sp-1);
+  left: calc(50% + 6px);
+  min-width: 20px;
+  padding: 0 var(--sp-1);
+  border-radius: var(--r-pill);
+  background: var(--danger);
+  color: var(--on-brand);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: var(--lh-small);
+  text-align: center;
+}
+.dm-stock-app .dk-tabbar__item { position: relative; }
+
+/* ============================================================ sheet */
+.dm-stock-app__scrim { position: absolute; inset: 0; z-index: 6; background: var(--scrim); opacity: 0; visibility: hidden; transition: opacity var(--t-menu) var(--ease-out), visibility 0s linear var(--t-menu); }
+.dm-stock-app__scrim.is-on { opacity: 1; visibility: visible; transition: opacity var(--t-panel) var(--ease-out), visibility 0s; }
+.dm-stock-app__sheet { display: flex; flex-direction: column; max-height: 94%; padding: 0; }
+.dm-stock-app__grab { display: block; flex: none; height: 24px; cursor: grab; touch-action: none; }
+.dm-stock-app__grab::before { content: ""; display: block; width: 40px; height: 5px; margin: var(--sp-2) auto 0; border-radius: var(--r-pill); background: var(--line); }
+.dm-stock-app__sbody { flex: 1 1 auto; min-height: 0; padding: 0 var(--sp-4) var(--sp-2); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.dm-stock-app__sbody::-webkit-scrollbar { display: none; }
+.dm-stock-app__shead { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-2); }
+.dm-stock-app__stitle { font-size: var(--fs-ui); font-weight: 600; line-height: var(--lh-ui); }
+.dm-stock-app__close { border-color: transparent; background: var(--surface-2); border-radius: var(--r-pill); }
+.dm-stock-app__sbody .dm-stock-app__sec { margin-top: var(--sp-4); }
+.dm-stock-app__sfoot { flex: none; padding: var(--sp-2) var(--sp-4) var(--sp-4); }
+.dm-stock-app__sheet.is-drag { transition: none !important; }
+.dm-stock-app__opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
+.dm-stock-app__opt {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-height: 44px;
+  padding: var(--sp-1) var(--sp-2);
+  border: var(--bw-control) solid var(--line-strong);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: var(--lh-small);
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--t-press) var(--ease-out), background-color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+}
+.dm-stock-app__opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.dm-stock-app__opt-s { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.dm-stock-app__opt:has(input:checked) { border-color: var(--brand); background: var(--brand-tint); color: var(--brand-deep); font-weight: 600; }
+.dm-stock-app__opt:has(input:checked) .dm-stock-app__opt-s { color: var(--brand-deep); }
+.dm-stock-app__opt:has(input:focus-visible) { outline: var(--bw-focus) solid var(--c-focus); outline-offset: 2px; }
+.dm-stock-app__opt:active, .dm-stock-app__opt.is-pressed { transform: scale(.97); }
+.dm-stock-app__stepper { display: flex; align-items: center; gap: var(--sp-2); }
+.dm-stock-app__stepper > .dk-btn { flex: none; }
+.dm-stock-app__qtywrap { position: relative; flex: 1 1 auto; }
+.dm-stock-app__qtywrap span { position: absolute; top: 50%; right: var(--sp-3); margin-top: -0.7em; color: var(--ink-3); line-height: var(--lh-ui); pointer-events: none; }
+.dm-stock-app__qtyin { padding-right: 36px; font-weight: 600; text-align: center; }
+.dm-stock-app__qtyin.is-typing, .dm-stock-app__qtyin.is-pressed { border-color: var(--brand); }
+.dm-stock-app__qtyin[aria-invalid="true"] { border-color: var(--danger); }
+.dm-stock-app__sbody .dk-error { min-height: 1.55em; margin-top: var(--sp-2); }
+.dm-stock-app .dk-btn.is-pressed { transform: scale(.97); }
+.dm-stock-app .dk-btn--primary.is-pressed { background: var(--brand-deep); }
+
+/* notification banner */
+.dm-stock-app__banner {
+  position: absolute;
+  top: var(--sp-2);
+  left: var(--sp-2);
+  right: var(--sp-2);
+  z-index: 10;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--sh-lg);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  transform: translateY(calc(-100% - var(--sp-6)));
+  visibility: hidden;
+  transition: transform var(--t-menu) var(--ease-out), visibility 0s linear var(--t-menu);
+}
+.dm-stock-app__banner.is-on { transform: none; visibility: visible; transition: transform var(--t-panel) var(--ease-drawer), visibility 0s; }
+.dm-stock-app__banner-i { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--brand); color: var(--on-brand); }
+.dm-stock-app__banner-i svg { width: 18px; height: 18px; }
+.dm-stock-app__banner strong { display: block; color: var(--ink-3); font-weight: 600; }
+
+/* scanner */
+.dm-stock-app__cam { position: absolute; inset: 0; z-index: 9; display: none; overflow: hidden; color: var(--on-stage); }
+.dm-stock-app__cam.is-on { display: block; }
+.dm-stock-app__cam-bg { position: absolute; inset: 0; background: var(--stage); }
+.dm-stock-app__cam-label { position: absolute; top: 50%; left: 50%; width: 76%; transform: translate(-50%, -50%); }
+.dm-stock-app__cam-label svg { display: block; width: 100%; height: auto; }
+.dm-stock-app__cam-frame { position: absolute; top: 50%; left: 50%; width: 84%; height: 140px; margin: -70px 0 0 -42%; border: var(--bw-focus) solid var(--on-stage); border-radius: var(--r-sm); transition: border-color var(--t-fast) var(--ease-out); }
+.dm-stock-app__cam.is-found .dm-stock-app__cam-frame { border-color: var(--ok-on-stage); }
+.dm-stock-app__cam-line { position: absolute; top: 50%; left: 12%; right: 12%; height: 2px; margin-top: -70px; background: var(--brand-on-stage); opacity: 0; }
+.dm-stock-app__cam.is-found .dm-stock-app__cam-line { opacity: 0 !important; }
+.dm-stock-app__cam-t { position: absolute; left: var(--sp-4); right: var(--sp-4); bottom: var(--sp-8); color: var(--on-stage); font-size: var(--fs-small); font-weight: 500; text-align: center; }
+.dm-stock-app .l-paper { fill: var(--v-paper); }
+.dm-stock-app .l-bars { fill: none; stroke: var(--ink); stroke-width: 2; }
+.dm-stock-app .l-text { fill: var(--ink); font-family: var(--f-body); font-size: 11px; font-weight: 600; }
+
+/* autoplay finger */
+.dm-stock-app__touch { position: absolute; top: 0; left: 0; z-index: 12; width: 40px; height: 40px; border: var(--bw-focus) solid var(--brand); border-radius: 50%; box-shadow: 0 0 0 4px var(--brand-tint); opacity: 0; pointer-events: none; }
+
+/* ============================================================ pair and full: phone + warehouse window */
+.dm-stock-app--pair, .dm-stock-app--full { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); height: auto; }
+.dm-stock-app--pair .dm-stock-app__phonecol, .dm-stock-app--full .dm-stock-app__phonecol { height: 600px; }
+.dm-stock-app__link { display: none; }
+.dm-stock-app__deskcol { min-width: 0; }
+.dm-stock-app__obody { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-4); }
+.dm-stock-app__twrap { border: var(--bw) solid var(--line); border-radius: var(--r-sm); }
+.dm-stock-app__table td { white-space: nowrap; }
+.dm-stock-app__act { min-height: 36px; padding: 0 var(--sp-3); }
+.dm-stock-app__onote { color: var(--ink-3); font-size: var(--fs-small); line-height: var(--lh-small); max-width: var(--measure); }
+.dm-stock-app__restart { min-height: 32px; padding: 0 var(--sp-3); }
+.dm-stock-app__c-p { display: none; }
+@container dk (min-width: 560px) { .dm-stock-app__c-p { display: table-cell; } }
+@container dk (min-width: 760px) {
+  .dm-stock-app--pair, .dm-stock-app--full { grid-template-columns: auto 64px minmax(0, 1fr); gap: 0; align-items: stretch; height: 100%; }
+  .dm-stock-app--full { height: 680px; }
+  .dm-stock-app--pair .dm-stock-app__phonecol, .dm-stock-app--full .dm-stock-app__phonecol { height: 100%; }
+  .dm-stock-app__link { position: relative; display: block; align-self: center; height: 0; margin: 0 var(--sp-2); border-top: var(--bw-focus) dashed var(--c-line-strong); }
+  .dm-stock-app__link-dot { position: absolute; top: -7px; left: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--c-link); opacity: 0; }
+  .dm-stock-app__deskcol { display: flex; flex-direction: column; justify-content: center; height: 100%; }
+  .dm-stock-app__deskcol .dk-win { height: auto; max-height: 100%; }
+  .dm-stock-app__c-p { display: none; }
+}
+@container dk (min-width: 960px) { .dm-stock-app__c-p { display: table-cell; } }
+
+/* ============================================================ hover, reduced motion */
+@media (hover: hover) and (pointer: fine) {
+  .dm-stock-app__opt:hover { border-color: var(--ink); }
+  .dm-stock-app__opt:has(input:checked):hover { border-color: var(--brand); }
+  .dm-stock-app__back:hover { color: var(--brand-deep); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-stock-app__app > .dk-toast { transform: translate(-50%, 0); }
+  .dm-stock-app__screen.is-under { transform: none; }
+  .dm-stock-app__out.is-fresh, .dm-stock-app__req.is-fresh { animation: none; }
+  .dm-stock-app__banner { transform: none; opacity: 0; transition: opacity 150ms linear, visibility 0s linear 150ms !important; }
+  .dm-stock-app__banner.is-on { opacity: 1; transition: opacity 150ms linear, visibility 0s !important; }
+  .dm-stock-app__scrim { transition-property: opacity, visibility !important; transition-duration: 150ms !important; }
+}

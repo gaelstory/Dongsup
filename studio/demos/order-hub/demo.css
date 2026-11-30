@@ -1,0 +1,223 @@
+/* order-hub (PLAN-v2.md 5.2): layout of kit parts only, every value from the site tokens.
+   Container widths (the .demo-root is container "dk"):
+     < 560   sources strip, table as two-line rows, stock 2 x 2
+     560-999 sources strip, table, stock strip of four
+     >= 1000 sources | table | stock, side by side
+   The table box is its own container ("ohbox"): it shows 2-line rows under 520px, six columns, then all eight at 700px. */
+
+.dm-order-hub { height: 100%; min-height: 0; }
+.dm-order-hub.is-full { height: 680px; }
+@container dk (max-width: 999px) { .dm-order-hub.is-full { height: 780px; } }
+.dm-order-hub .dk-app__body { display: flex; flex-direction: column; overflow: hidden; }
+.dm-order-hub .dk-app__bar { min-height: calc(44px + 2 * var(--sp-2)); }   /* no jump when the lap's pause button leaves */
+
+.dm-order-hub__grid {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas: "src" "stock" "main";
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-3) var(--sp-3);
+}
+@container dk (min-width: 560px) { .dm-order-hub__grid { padding: var(--sp-4) var(--sp-4) var(--sp-3); } }
+@container dk (min-width: 1000px) {
+  .dm-order-hub__grid {
+    grid-template-columns: 156px minmax(0, 1fr) 208px;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "src main stock";
+    gap: var(--sp-5);
+    padding: var(--sp-5);
+  }
+}
+.dm-order-hub__h { color: var(--ink); font-size: var(--fs-small); font-weight: 600; line-height: var(--lh-small); }
+
+/* ---------------------------------------------------------------- sources */
+.dm-order-hub__srcs { grid-area: src; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
+.dm-order-hub__srcs > .dm-order-hub__h { display: none; }
+.dm-order-hub__s {
+  display: grid;
+  align-content: center;
+  gap: 0 var(--sp-2);
+  min-height: 44px;
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+.dm-order-hub__s svg { display: none; width: 18px; height: 18px; color: var(--ink-2); }
+.dm-order-hub__sname { min-width: 0; color: var(--ink-2); word-break: keep-all; }
+.dm-order-hub__scount { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@container dk (min-width: 560px) {
+  .dm-order-hub__s { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding: var(--sp-2) var(--sp-3); }
+  .dm-order-hub__s svg { display: block; }
+  .dm-order-hub__sname { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
+@container dk (min-width: 1000px) {
+  .dm-order-hub__srcs { grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--sp-3); }
+  .dm-order-hub__srcs > .dm-order-hub__h { display: block; }
+  .dm-order-hub__s { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon name" "icon count"; row-gap: 0; min-height: 64px; padding: var(--sp-3); }
+  .dm-order-hub__s svg { grid-area: icon; width: 20px; height: 20px; }
+  .dm-order-hub__sname { grid-area: name; }
+  .dm-order-hub__scount { grid-area: count; }
+}
+
+/* ---------------------------------------------------------------- table */
+.dm-order-hub__main { grid-area: main; display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; min-height: 0; }
+.dm-order-hub__tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.dm-order-hub__sum { margin-left: auto; color: var(--ink-2); font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; }
+.dm-order-hub__box {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-sm);
+  container: ohbox / inline-size;
+}
+.dm-order-hub__box:focus-visible { outline: var(--bw-focus) solid var(--focus); outline-offset: 2px; }
+.dm-order-hub__table th, .dm-order-hub__table td { padding: 0 var(--sp-2); }
+.dm-order-hub__table th:first-child, .dm-order-hub__table td:first-child { padding-left: var(--sp-3); }
+.dm-order-hub__table th:last-child, .dm-order-hub__table td:last-child { padding-right: var(--sp-3); }
+.dm-order-hub__table tbody tr:last-child td { border-bottom: 0; }
+.dm-order-hub__table .c-time, .dm-order-hub__table .c-src, .dm-order-hub__table .c-inv { color: var(--ink-2); }
+.dm-order-hub__table .c-qty, .dm-order-hub__table .c-inv { display: none; }
+.dm-order-hub__table .c-qi { color: var(--ink-2); }
+@container ohbox (min-width: 620px) { .dm-order-hub__table .c-inv { display: table-cell; } }
+@container ohbox (min-width: 820px) {
+  .dm-order-hub__table .c-qty { display: table-cell; }
+  .dm-order-hub__table .c-qi { display: none; }
+}
+/* two-line rows for narrow boxes */
+@container ohbox (max-width: 519px) {
+  .dm-order-hub__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .dm-order-hub__table, .dm-order-hub__table tbody { display: block; }
+  .dm-order-hub__table tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "who item st" "src time amt";
+    align-items: center;
+    gap: 0 var(--sp-2);
+    padding: var(--sp-2) var(--sp-3);
+    border-bottom: var(--bw) solid var(--line);
+  }
+  .dm-order-hub__table tbody tr:last-child { border-bottom: 0; }
+  .dm-order-hub__table td { display: block; height: auto; padding: 0 !important; border: 0; }
+  .dm-order-hub__table .c-who { grid-area: who; font-weight: 600; }
+  .dm-order-hub__table .c-item { grid-area: item; overflow: hidden; text-overflow: ellipsis; }
+  .dm-order-hub__table .c-st { grid-area: st; justify-self: end; }
+  .dm-order-hub__table .c-src { grid-area: src; }
+  .dm-order-hub__table .c-time { grid-area: time; }
+  .dm-order-hub__table .c-amt { grid-area: amt; }
+}
+.dm-order-hub__who {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+@media (hover: hover) and (pointer: fine) { .dm-order-hub__who:hover { text-decoration-color: currentColor; } }
+
+/* ---------------------------------------------------------------- stock */
+.dm-order-hub__stock { grid-area: stock; min-width: 0; }
+.dm-order-hub__stockh { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+.dm-order-hub__legend { color: var(--ink-3); font-size: var(--fs-small); line-height: var(--lh-small); }
+.dm-order-hub__skus { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-2) var(--sp-3); }
+.dm-order-hub__sku { display: grid; gap: var(--sp-1); min-width: 0; }
+.dm-order-hub__skutop { display: flex; flex-direction: column; font-size: var(--fs-small); line-height: var(--lh-small); }
+@container dk (min-width: 560px) { .dm-order-hub__skutop { flex-direction: row; align-items: baseline; justify-content: space-between; gap: var(--sp-2); } }
+.dm-order-hub__skuname { color: var(--ink-2); white-space: nowrap; }
+.dm-order-hub__skuval { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dm-order-hub__bar { position: relative; display: block; height: 8px; margin-block: var(--sp-1); border-radius: var(--r-xs); background: var(--surface-2); }
+.dm-order-hub__fill { position: absolute; inset: 0; border-radius: inherit; background: var(--brand); transform-origin: 0 50%; }
+.dm-order-hub__fill.is-low { background: var(--warn); }
+.dm-order-hub__mark { position: absolute; top: calc(-1 * var(--sp-1)); bottom: calc(-1 * var(--sp-1)); width: var(--bw-focus); margin-left: -1px; border-radius: var(--r-xs); background: var(--ink); }
+.dm-order-hub__skunote { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-2); min-height: 0; }
+.dm-order-hub__sub { color: var(--ink-3); font-size: var(--fs-small); line-height: var(--lh-small); }
+.dm-order-hub__flag { display: inline-flex; align-items: flex-start; gap: var(--sp-1); font-size: var(--fs-small); font-weight: 600; line-height: var(--lh-small); }
+.dm-order-hub__flag svg { flex: none; width: 14px; height: 14px; margin-top: 3px; }
+.dm-order-hub__flag.is-warn { color: var(--warn); }
+.dm-order-hub__flag.is-ok { color: var(--ok); }
+.dm-order-hub__skunote > .dm-order-hub__sub:only-child { display: none; }
+@container dk (min-width: 560px) {
+  .dm-order-hub__skus { gap: var(--sp-2) var(--sp-4); }
+  .dm-order-hub__skunote { min-height: 22px; }
+  .dm-order-hub__skunote > .dm-order-hub__sub:only-child { display: inline; }
+}
+@container dk (min-width: 1000px) {
+  .dm-order-hub__stock { position: relative; }
+  .dm-order-hub__skus { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
+}
+
+/* ---------------------------------------------------------------- buttons, drawer, detail */
+.dm-order-hub__foot { display: flex; gap: var(--sp-2); flex: none; padding: var(--sp-3); border-top: var(--bw) solid var(--line); }
+.dm-order-hub__add { flex: 1 1 auto; }
+.dm-order-hub__again { flex: none; width: 44px; padding: 0; }
+.dm-order-hub__againtx { display: none; }
+@container dk (min-width: 560px) {
+  .dm-order-hub__foot { padding: var(--sp-3) var(--sp-4); }
+  .dm-order-hub__add { flex: 0 1 auto; }
+  .dm-order-hub__again { width: auto; padding: 0 var(--sp-4); }
+  .dm-order-hub__againtx { display: inline; }
+}
+.dm-order-hub__again svg { width: 18px; height: 18px; }
+.dm-order-hub__drawer { display: grid; gap: var(--sp-3); padding: var(--sp-5) var(--sp-4) var(--sp-4); box-shadow: var(--sh-md); }
+@container dk (min-width: 1000px) {
+  .dm-order-hub__drawer { left: auto; right: var(--sp-5); bottom: var(--sp-5); width: 440px; border-radius: var(--r-md); }
+}
+.dm-order-hub__dtitle { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); color: var(--ink); font-size: var(--fs-ui); font-weight: 600; line-height: var(--lh-ui); }
+.dm-order-hub__dtext { color: var(--ink-2); font-size: var(--fs-small); line-height: var(--lh-small); max-width: var(--measure); }
+.dm-order-hub__qty { color: var(--ink); font-weight: 600; }
+.dm-order-hub__qin { display: inline-block; width: 6em; min-height: 40px; margin: 0 var(--sp-1); vertical-align: middle; }
+.dm-order-hub__dact { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); }
+.dm-order-hub__detail { gap: var(--sp-4); padding: var(--sp-4); overflow: auto; overscroll-behavior: contain; border-radius: var(--r-sm); box-shadow: var(--sh-md); }
+.dm-order-hub__detail .dm-order-hub__dact { margin-top: auto; justify-content: flex-start; }
+.dm-order-hub__dl { display: grid; gap: var(--sp-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+.dm-order-hub__dl > div { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: var(--sp-3); }
+.dm-order-hub__dl dt { color: var(--ink-3); }
+.dm-order-hub__dl dd { color: var(--ink); font-variant-numeric: tabular-nums; }
+.dm-order-hub__fly {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: var(--lh-small);
+  white-space: nowrap;
+  box-shadow: var(--sh-md);
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* ---------------------------------------------------------------- poster (데모 모음) */
+.dm-order-hub--poster { position: relative; height: 100%; padding: var(--sp-4) var(--sp-4) 0; }
+.dm-order-hub--poster .dk-app { height: auto; }
+.dm-order-hub--poster .dk-app__body { overflow: hidden; }
+.dm-order-hub--poster .dm-order-hub__box { border: 0; border-radius: 0; }
+.dm-order-hub__peek {
+  position: absolute;
+  right: var(--sp-3);
+  bottom: var(--sp-3);
+  display: grid;
+  gap: var(--sp-1);
+  width: min(300px, 78%);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--sh-lg);
+}

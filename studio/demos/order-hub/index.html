@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>손덜 데모 주문 모음</title>
+  <meta name="description" content="가상의 데이터로 만든 체험 화면입니다. 여러 곳에서 들어온 주문이 한 표에 모이고, 재고와 발주까지 이어지는 모습을 봅니다.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0B1220">
+  <meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="손덜">
+  <meta property="og:title" content="손덜 데모 주문 모음"><meta property="og:description" content="가상의 데이터로 만든 체험 화면입니다. 여러 곳에서 들어온 주문이 한 표에 모이고, 재고와 발주까지 이어지는 모습을 봅니다.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='1' y='3' width='24' height='24' rx='6' fill='%230C1420'/%3E%3Crect x='6' y='13' width='14' height='4' rx='2' fill='%23FFFFFF'/%3E%3Ccircle cx='23' cy='5' r='4' fill='%23F4E84A' stroke='%23FFFFFF' stroke-width='1.5'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <link rel="stylesheet" href="../../assets/shared/demo-kit.css">
+  <link rel="stylesheet" href="demo.css">
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="../../assets/js/config.js" defer></script>
+  <script src="../../assets/vendor/gsap/gsap.min.js" defer></script>
+  <script src="../../assets/js/site.js" defer></script>
+  <script src="../../assets/shared/demo-kit.js" defer></script>
+  <script src="demo.js" defer></script>
+</head>
+<body data-page="demo" class="dk-page">
+  <header class="dk-top">
+    <a class="dk-top__back" href="../index.html" data-dk-back><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span data-cfg="name">손덜</span>로 돌아가기</span></a>
+    <h1 class="dk-top__name">주문이 알아서 모이는 화면</h1>
+    <a class="btn btn--on-stage dk-top__cta" href="../../request/index.html" data-intent='{"demo":"order-hub","services":["automation"]}'>이런 화면 만들기 상담</a>
+  </header>
+  <p class="dk-notice">예시 데이터로 만든 체험용 화면입니다. 실제 회사나 고객의 정보가 아닙니다.</p>
+  <main id="main" tabindex="-1" class="dk-main">
+    <div class="stage dk-stage">
+      <div class="demo-slot" data-demo="order-hub" data-mode="full">
+        <div class="demo-slot__fallback"><strong>주문이 알아서 모이는 화면</strong><p>여러 곳에서 들어온 주문이 한 표에 모이고, 재고와 발주까지 이어지는 모습. 이 체험 화면은 자바스크립트로 그립니다. 스크립트를 켜면 직접 눌러 볼 수 있습니다.</p></div>
+      </div>
+    </div>
+    <div class="dk-about">
+      <section><h2>이 화면에서 볼 것</h2><ul>
+        <li>쇼핑몰 A, 오픈마켓 B, 전화와 메신저로 들어온 주문이 한 표의 맨 위에 쌓입니다.</li>
+        <li>주문이 들어올 때마다 재고 숫자가 줄고, 송장 번호가 채워집니다.</li>
+        <li>도라지청이 기준 수량 아래로 내려가면 발주서 초안이 올라오고, 승인해야 발주가 나갑니다.</li>
+      </ul></section>
+      <section><h2>실제로 만들 때 달라지는 것</h2><ul>
+        <li>실제 판매 채널과 잇는 방법은 채널 정책을 확인한 뒤 정합니다.</li>
+        <li>발주 수량 기준은 회사 규칙에 맞춥니다.</li>
+      </ul></section>
+    </div>
+    <nav class="dk-more" aria-labelledby="more-title" data-dk-more><h2 id="more-title">다른 데모</h2><ul>
+      <li><a href="../statement-scan/index.html"><span>거래명세서 사진을 표로</span><span>열어 보기</span></a></li>
+      <li><a href="../reminder-flow/index.html"><span>예약 안내가 알아서 나가는 흐름</span><span>열어 보기</span></a></li>
+      <li><a href="../owner-dashboard/index.html"><span>사장님 현황 화면</span><span>열어 보기</span></a></li>
+    </ul></nav>
+  </main>
+</body>
+</html>
