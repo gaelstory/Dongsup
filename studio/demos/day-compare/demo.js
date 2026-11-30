@@ -123,7 +123,9 @@
       return dk.el('li', null, [dk.el('span', { class: 'dm-day-compare__sw ' + KIND[k][0], 'aria-hidden': 'true' }), KIND[k][1]]);
     }).concat([dk.el('li', { class: 'dm-day-compare__blank', text: '빈칸은 원래 하던 다른 업무' })]));
     var el = dk.el('div', { class: 'dm-day-compare__figs' }, [p.el, t.el, dk.el('span', { class: 'tag-ex dm-day-compare__tag', text: '예시' }), legend]);
-    return { el: el, p: p, t: t };
+    var below = legend.cloneNode(true);   // narrow: the key sits under the board so the board starts higher
+    below.classList.add('dm-day-compare__legend--below');
+    return { el: el, p: p, t: t, below: below };
   }
   function setFigs(f, sc) {
     var s = stats(sc);
@@ -187,6 +189,7 @@
       body.appendChild(boardHost);
       var notes = dk.el('p', { class: 'dm-day-compare__nums' });
       body.appendChild(notes);
+      body.appendChild(f.below);
 
       // controls: the range (wide), the segment (narrow, reduced motion)
       var rid = 'dm-dc-r' + uid;

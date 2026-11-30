@@ -215,7 +215,7 @@
   scrollbar-color: var(--line-strong) transparent;
 }
 .pg-homepage .hp-strip__list { display: flex; align-items: center; gap: var(--sp-2); width: max-content; margin: 0; padding: 0; list-style: none; }
-.pg-homepage .hp-strip__tag { display: flex; align-items: center; padding-right: var(--sp-1); }
+.pg-homepage .hp-strip__tag { display: flex; align-items: center; padding-right: var(--sp-1); scroll-snap-align: start; }   /* the strip start stays a snap point */
 .pg-homepage .hp-strip__btn {
   position: relative;
   display: block;

@@ -2,7 +2,7 @@
    Each item: a 16:10 poster (the demo's own poster() through the kit, or a plain drawing when the demo is not
    registered or scripts are off), the name, the problem in one line and "열어 보기". 3 / 2 / 1 columns. */
 
-.pg-demos__hero { padding-bottom: var(--sp-10); }
+.pg-demos__hero { padding-block: var(--sp-10) var(--sp-8); }   /* the posters are the page: their first row shows in the first screen (P-18) */
 .pg-demos__lead { margin-top: var(--sp-5); }
 .pg-demos__group { padding-bottom: var(--sp-11); }
 .pg-demos__h2 { margin-bottom: var(--head-gap); }
@@ -10,7 +10,15 @@
 
 .pg-demos__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-9) var(--sp-6); margin: 0; padding: 0; list-style: none; }
 @media (min-width: 768px) { .pg-demos__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 960px) { .pg-demos__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-10) var(--sp-7); } }
+/* first group: 주문 and 현황 large, three below (P-20); second group: four across on wide screens */
+@media (min-width: 768px) and (max-width: 959px) { .pg-demos__grid--lead > :last-child { grid-column: 1 / -1; } }
+@media (min-width: 960px) {
+  .pg-demos__grid { gap: var(--sp-10) var(--sp-7); }
+  .pg-demos__grid--lead { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .pg-demos__grid--lead > * { grid-column: span 2; }
+  .pg-demos__grid--lead > :nth-child(-n+2) { grid-column: span 3; }
+}
+@media (min-width: 1200px) { .pg-demos__grid--four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-10) var(--sp-6); } }
 
 .pg-demos__item { position: relative; display: grid; align-content: start; gap: var(--sp-2); }
 .pg-demos__poster {

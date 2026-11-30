@@ -1,7 +1,7 @@
 /* 손덜 데모 field-app: 현장 접수 앱 (PLAN-v2.md 5.7). Phone app (오늘, 새 접수, 완료, 상세, 완료 안내) and, in pair/full
 	 mode, the office table it feeds. All data invented (예시). opts: mode mini|pair|full, frame:false (use the host's phone
 	 screen), auto:false (no first lap), screen:'form' (open on 새 접수), prefill:true (새 접수 filled, no lap), pause:false
-	 (no own pause button: the host has one). Events: submit, status, sent. */
+	 (no own pause button: the host has one), seedJob (pair/full: one more job on top, see mount). Events: submit, status, sent. */
 (function () {
 	'use strict';
 	var S = window.Sondeol;
@@ -61,7 +61,7 @@
 	function createApp(c) {
 		var dk = c.dk, st = c.st, live = !!dk, kit = dk || K, name = P + '-' + (++uid), H = c.h || 'h3';
 		var on = function (t, type, fn) { if (live) dk.on(t, type, fn); };
-		// a click from the keyboard (detail 0) on a control that then disappears moves focus to the next step
+		// a keyboard click (detail 0) on a control that then goes away moves focus to the next step
 		var act = function (b, fn) {
 			on(b, 'click', function (e) {
 				var had = e.detail === 0 && doc.activeElement === b;
@@ -96,7 +96,7 @@
 		today.appendChild(largeHead('오늘 접수', todaySub, newBtn));
 		today.appendChild(todayView);
 		function row(j, done) {
-			var s = done ? (j.sent ? ['안내 보냄', 'ok'] : ['안내 전', 'idle']) : STATUS[j.status], sub = done ? matText(j.mats) : j.note;
+			var s = done ? (j.sent ? ['안내 보냄', 'ok'] : ['안내 전', 'idle']) : [j.label || STATUS[j.status][0], STATUS[j.status][1]], sub = done ? matText(j.mats) : j.note;
 			var b = el('button', { class: 'dk-list__item ' + cl('row'), type: 'button', dataset: { id: String(j.id) }, 'aria-label': j.time + ' ' + j.name + ', ' + sub + ', ' + s[0] }, [
 				sp('time', j.time), el('span', { class: 'dk-list__main' }, [el('span', { class: 'dk-list__title', text: j.name }), el('span', { class: 'dk-list__sub', text: sub })]), K.chip(s[0], s[1])
 			]);
@@ -386,11 +386,12 @@
 		/* ---------------- actions */
 		function setStatus(j, s) {
 			j.status = s;
+			j.label = null;
 			renderToday();
 			if (c.office) c.office.update(j);
 			if (live) dk.emit('status', { id: j.id, status: s });
 		}
-		// the toast sits just above the screen's bottom controls (tab bar, and the action bar when there is one)
+		// toast above the tab bar and the action bar (set after the kit places it)
 		function say(t) {
 			if (!live) return;
 			var f = top().querySelector('.' + cl('foot'));
@@ -521,7 +522,7 @@
 			[].forEach.call(app.querySelectorAll('.is-pressed, .is-typing'), function (n) { n.classList.remove('is-pressed', 'is-typing'); });
 		}
 
-		api.renderForm = renderForm; api.showTab = showTab; api.hintNext = hintNext; api.tap = tap; api.type = type; api.untouch = untouch;
+		api.showTab = showTab; api.hintNext = hintNext; api.tap = tap; api.type = type; api.untouch = untouch;
 		api.takePhoto = takePhoto; api.reveal = reveal; api.submit = submitForm;
 		api.el = { newBtn: newBtn, fName: fName, fAddr: fAddr, sym: symIn, camBtn: camBtn, submit: submit, formView: formView };
 		renderToday();
@@ -547,7 +548,7 @@
 			var s = STATUS[j.status];
 			return el('tr', { dataset: { id: String(j.id) } }, [
 				el('td', { class: cl('num'), text: j.time }), el('td', { text: j.name }), el('td', { class: cl('c-sym'), text: j.note }), el('td', { class: cl('c-tech'), text: j.tech }),
-				el('td', null, [K.chip(j.sent ? '완료, 안내 보냄' : s[0], s[1])]), el('td', { class: cl('c-photo') }, [sp(j.photo ? 'has' : 'none', j.photo ? '있음' : '없음')])
+				el('td', null, [K.chip(j.sent ? '완료, 안내 보냄' : j.label || s[0], s[1])]), el('td', { class: cl('c-photo') }, [sp(j.photo ? 'has' : 'none', j.photo ? '있음' : '없음')])
 			]);
 		}
 		function tally() {
@@ -620,8 +621,15 @@
 		var dk = opts.dk, mode = opts.mode === 'pair' || opts.mode === 'full' ? opts.mode : 'mini', bare = opts.frame === false;
 		if (bare) mode = 'mini';
 		var duo = mode !== 'mini', prefill = opts.prefill === true;
-		var st = { jobs: seed(), tab: prefill || duo || opts.screen === 'form' ? 'form' : 'today', made: 0, last: 0, busy: false,
+		var st = { jobs: seed(), tab: prefill || opts.screen === 'form' || duo && opts.auto !== false ? 'form' : 'today', made: 0, last: 0, busy: false,
 			form: prefill ? { name: NEW.name, addr: NEW.addr, sym: NEW.sym, photo: true } : { name: '', addr: '', sym: '', photo: false } };
+		// seedJob joins the list before anything is drawn, so table, counts and phone agree (any status words count as 접수)
+		var sj = duo && opts.seedJob;
+		if (sj) {
+			var sy = SYMS.filter(function (x) { return x.label === sj.symptom; })[0] || SYMS[3], k = { '작업 중': 'work', '완료': 'done' }[sj.status] || 'new';
+			st.jobs.unshift({ id: 99, time: sj.time || '방금', name: sj.name || NEW.name, addr: sj.addr || '', sym: sy.id, note: sj.symptom || sy.label, tech: sj.tech || sj.from || '-',
+				status: k, label: sj.status && sj.status !== STATUS[k][0] ? sj.status : null, photo: !!sj.photo, mats: [], tel: NEW.tel });
+		}
 		var min = 15 * 60 + 37, lapOn = true, slot = root.parentNode;
 		var clock = function () { min += 3; return Math.floor(min / 60) + ':' + ('0' + min % 60).slice(-2); };
 		var restart = function (b) { if (REF && doc.activeElement === b) REF.add(slot); dk.restart(); };

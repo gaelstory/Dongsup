@@ -1,7 +1,6 @@
 /* 손덜 데모 field-app (PLAN-v2.md 5.7). Tokens only, selectors under .dm-field-app. Brief: one filled primary per
    screen; text ink / ink-2 / ink-3; press .97; pushed screens 400ms in (drawer curve), 250ms out; status in words. */
 
-/* frame and layout */
 .dm-field-app { position: relative; height: 100%; min-height: 0; }
 .dm-field-app__phonecol { position: relative; height: 100%; min-height: 0; }
 .dm-field-app--bare { display: flex; flex-direction: column; flex: 1 1 auto; }
@@ -20,7 +19,6 @@
 .dm-field-app__edge { position: absolute; top: 52px; bottom: 0; left: 0; z-index: 3; width: 16px; touch-action: none; cursor: grab; }
 .dm-field-app__ghost { position: absolute; z-index: 20; margin: 0; border-radius: var(--r-sm); background: var(--surface); box-shadow: var(--sh-lg); pointer-events: none; }
 
-/* pause control in the phone's status row */
 .dm-field-app__status { position: absolute; top: 0; right: var(--sp-2); z-index: 4; display: flex; align-items: center; height: 44px; }
 .dm-field-app__status--up { top: -44px; }
 .dm-field-app__status--in { top: var(--sp-1); }
@@ -28,7 +26,6 @@
 .dm-field-app__status .dk-btn::before { content: ""; position: absolute; inset: 6px; border-radius: var(--r-pill); background: var(--surface-2); }
 .dm-field-app__status .dk-btn svg { position: relative; width: 16px; height: 16px; }
 
-/* heads, views, foot */
 .dm-field-app__i { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .dm-field-app__lhead { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-3); flex: none; padding: var(--sp-2) var(--sp-4) var(--sp-3); }
 .dm-field-app__lhead-t { min-width: 0; }
@@ -47,7 +44,6 @@
 .dm-field-app__pair-btn { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
 .dm-field-app__pair-btn .dk-btn { padding: 0 var(--sp-2); }
 
-/* lists */
 .dm-field-app__row { width: calc(100% + 2 * var(--sp-4)); margin-inline: calc(-1 * var(--sp-4)); padding-inline: var(--sp-4); gap: var(--sp-3); }
 .dm-field-app__row:active, .dm-field-app__row.is-pressed { background: var(--surface-2); }
 .dm-field-app__row:focus-visible { outline-offset: -2px; }
@@ -59,7 +55,6 @@
 }
 .dm-field-app__time { flex: none; width: 3em; color: var(--ink-2); font-size: var(--fs-small); font-weight: 600; font-variant-numeric: tabular-nums; }
 
-/* 새 접수 */
 .dm-field-app__field + .dm-field-app__field { margin-top: var(--sp-4); }
 .dm-field-app .dk-input.is-pressed, .dm-field-app .dk-input.is-typing { border-color: var(--brand); }
 .dm-field-app__opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
@@ -80,7 +75,6 @@
 .dm-field-app .dk-btn.is-pressed { transform: scale(.97); }
 .dm-field-app .dk-btn--primary.is-pressed { background: var(--brand-deep); }
 
-/* the photo drawing */
 .dm-field-app .a-wall { fill: var(--v-memo); }
 .dm-field-app .a-floor { fill: var(--surface-2); }
 .dm-field-app .a-box { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; }
@@ -103,10 +97,8 @@
 .dm-field-app__cam.is-shot .dm-field-app__cam-frame, .dm-field-app__cam.is-shot .dm-field-app__cam-shutter { opacity: 0; transition: opacity var(--t-exit) var(--ease-out); }
 .dm-field-app__cam-flash { position: absolute; inset: 0; background: var(--surface); opacity: 0; pointer-events: none; }
 
-/* the autoplay's finger */
 .dm-field-app__touch { position: absolute; top: 0; left: 0; z-index: 10; width: 40px; height: 40px; border: var(--bw-focus) solid var(--brand); border-radius: 50%; box-shadow: 0 0 0 4px var(--brand-tint); opacity: 0; pointer-events: none; }
 
-/* 상세 */
 .dm-field-app__steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: var(--sp-2) 0 var(--sp-4); padding: 0; list-style: none; }
 .dm-field-app__steps li { position: relative; display: grid; justify-items: center; gap: var(--sp-1); color: var(--ink-3); font-size: var(--fs-small); font-weight: 500; line-height: var(--lh-small); text-align: center; }
 .dm-field-app__steps li + li::before { content: ""; position: absolute; top: 11px; left: -50%; right: 50%; height: var(--bw-focus); background: var(--line); }
@@ -136,7 +128,6 @@
 .dm-field-app__mat-n { flex: 1 1 auto; }
 .dm-field-app__qty { color: var(--ink-3); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 
-/* signature */
 .dm-field-app__sign { position: relative; height: 120px; border: var(--bw-control) dashed var(--line-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); transition: border-color var(--t-fast) var(--ease-out); }
 .dm-field-app__sign canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; cursor: crosshair; touch-action: none; }
 .dm-field-app__sign-ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-3); font-size: var(--fs-small); pointer-events: none; }
@@ -148,7 +139,6 @@
 .dm-field-app__sign-tools .dk-btn { padding: 0 var(--sp-3); }
 .dm-field-app__sign-row + .dk-error, .dm-field-app__opts + .dk-error { margin-top: var(--sp-1); }
 
-/* 완료 안내 */
 .dm-field-app__msg { padding: var(--sp-3); border: var(--bw) solid var(--line); border-radius: var(--r-md); }
 .dm-field-app__sent { align-self: flex-end; color: var(--ok); font-size: var(--fs-small); font-weight: 600; }
 .dm-field-app__note { margin-top: var(--sp-3); color: var(--ink-3); font-size: var(--fs-small); line-height: var(--lh-small); }
@@ -188,7 +178,6 @@
   .dm-field-app__counts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
-/* hover, reduced motion */
 @media (hover: hover) and (pointer: fine) {
   .dm-field-app__opt:not(:has(input:checked)):hover { border-color: var(--ink); }
   .dm-field-app__mat:hover { background: var(--surface-2); }

@@ -394,10 +394,13 @@
       /* dragging: Draggable + inertia, only while the scene is "지금" */
       // made when the main thread is idle (creating 14 Draggables is the costly part of the setup)
       var drags = [], dragOn = false, idle = 0;
+      var made = 0;
       function makeDrags() {
         idle = 0;
-        if (!window.Draggable || drags.length) return;
-        drags = window.Draggable.create(active, {
+        if (!window.Draggable || made >= active.length) return;
+        var batch = active.slice(made, made + 4);     // four at a time, one idle slice each
+        made += batch.length;
+        drags = drags.concat(window.Draggable.create(batch, {
           type: 'x,y',
           bounds: view,
           inertia: !!window.InertiaPlugin,
@@ -418,8 +421,9 @@
           },
           onRelease: function () { if (!this.tween || !this.tween.isActive()) settle(this.target); },
           onThrowComplete: function () { settle(this.target); }
-        });
+        }));
         setDrag(dragOn);
+        if (made < active.length) idle = ric(makeDrags, { timeout: 700 });
       }
       var ric = window.requestIdleCallback || function (fn) { return setTimeout(fn, 200); };
       var cic = window.cancelIdleCallback || clearTimeout;
