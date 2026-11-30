@@ -9,7 +9,7 @@
   var $ = S.$, $$ = S.$$;
 
   var SERVICE = { total: '진단부터', homepage: '홈페이지', automation: '자동화 시스템', apps: '업무앱' };
-  var PAGE = { total: '종합솔루션 페이지', homepage: '홈페이지 페이지', automation: '자동화 시스템 페이지', apps: '업무앱 페이지', demo: '체험 데모' };
+  var PAGE = { total: '종합솔루션 페이지', homepage: '홈페이지 제작 페이지', automation: '자동화 시스템 페이지', apps: '업무앱 페이지' };
   var HP = { basic: '기본형(월 50,000원)', plus: '기능형(월 100,000원)', corp: '기업형(별도 견적)' };
   var DEMO = {
     'order-hub': '주문이 알아서 모이는 화면', 'statement-scan': '거래명세서 사진을 표로', 'reminder-flow': '예약 안내가 알아서 나가는 흐름',
@@ -70,7 +70,6 @@
     if (ch >= 0xAC00 && ch <= 0xD7A3) return (ch - 0xAC00) % 28;
     return /[136780lmnr]$/i.test(w) ? 1 : 0;
   }
-  var eul = function (w) { return w + (hasJong(w) ? '을' : '를'); };
   function withRo(word) {
     var j = hasJong(word);
     return word + (j === 0 || j === 8 ? '로' : '으로');
@@ -116,6 +115,7 @@
     var program = $('[data-program]', form);
     var carried = $('[data-carried]', form);
     var carriedText = $('[data-carried-text]', form);
+    var carriedList = $('[data-carried-list]', form);
     var reduced = function () { return S.reduced; };
     var behavior = function () { return reduced() ? 'auto' : 'smooth'; };
     var endpoint = function () { return String(C.FORM_ENDPOINT || '').trim(); };
@@ -282,7 +282,8 @@
     function bandText(it) {
       var parts = [];
       var page = (carry.from || '').split('#')[0];
-      if (PAGE[page] && page !== 'request') parts.push(PAGE[page] + '에서 오셨습니다.');
+      if (page === 'demo') parts.push('체험 데모를 보고 오셨습니다.');
+      else if (PAGE[page] && page !== 'request') parts.push(PAGE[page] + '에서 오셨습니다.');
       var picks = [];
       var sv = (it.services || []).filter(function (s) { return SERVICE[s]; });
       var named = sv.filter(function (s) { return s !== 'total'; });
@@ -298,17 +299,26 @@
       var extras = [];
       if (carry.calc) extras.push('계산 결과(' + calcShort(carry.calc) + ')');
       if (carry.demo && DEMO[carry.demo]) extras.push('보신 데모(' + DEMO[carry.demo] + ')');
-      var p = picks.join(', '), x = extras.join('와 ');
-      if (p && x) parts.push(eul(p) + ' 골랐고, ' + eul(x) + ' 함께 보냅니다.');
-      else if (p) parts.push(eul(p) + ' 미리 골라 두었습니다.');
-      else if (x) parts.push(eul(x) + ' 함께 보냅니다.');
-      if (parts.length < 2 && !x && !p && sv.indexOf('total') >= 0) parts.push('진단부터 받고 싶다고 미리 골라 두었습니다.');
-      return parts.join(' ');
+      var items = picks.concat(extras);
+      if (!items.length && sv.indexOf('total') >= 0) items.push('진단부터 받기');
+      if (items.length) parts.push(extras.length ? '고르신 내용을 담았고, 신청서와 함께 보냅니다.' : '고르신 내용을 미리 담아 두었습니다.');
+      return { text: parts.join(' '), items: items };
     }
+    // the receipt: one line, then each carried item ticks on 120ms apart (CSS transition only)
     function showBand(it) {
-      var text = bandText(it);
-      carried.hidden = !text;
-      carriedText.textContent = text;
+      var b = bandText(it);
+      carried.hidden = !b.text;
+      carriedText.textContent = b.text;
+      carriedList.textContent = '';
+      carriedList.classList.remove('is-on');
+      carriedList.hidden = !b.items.length;
+      b.items.forEach(function (t, i) {
+        var li = document.createElement('li');
+        li.textContent = t;
+        li.style.transitionDelay = (reduced() ? 0 : 120 * (i + 1)) + 'ms';
+        carriedList.appendChild(li);
+      });
+      if (!carried.hidden) requestAnimationFrame(function () { requestAnimationFrame(function () { carriedList.classList.add('is-on'); }); });
     }
     $('[data-carried-clear]', form).addEventListener('click', function () {
       prefilled.forEach(function (i) {
@@ -320,6 +330,7 @@
       prefilled = [];
       carry = { from: '', calc: null, demo: '' };
       S.intent.clear();
+      try { history.replaceState(null, '', location.pathname); } catch (err) { /* file:// or a sandbox */ }
       carried.hidden = true;
       syncSections();
       updLiked();
@@ -478,11 +489,11 @@
       var where = kakao ? '이메일이나 카카오톡으로' : '이메일로';
       var promise = C.replyPromise || '영업일 기준 24시간 안에';
       result.textContent = '';
-      var title = el('h2', 'rq__rtitle', type === 'A' ? '신청서를 잘 받았습니다' : (failed ? '신청서를 직접 보내 주세요' : '신청서가 완성되었습니다. 아직 보내지지 않았습니다'));
+      var title = el('h2', 'rq__rtitle', type === 'A' ? '신청서를 잘 받았습니다' : (failed ? '신청서를 직접 보내 주세요' : '신청서가 완성되었습니다. 이제 보내 주세요'));
       title.tabIndex = -1;
       var body = el('p', 'rq__rbody', type === 'A'
         ? promise + ' ' + withRo(data.replyBy) + ' 연락드리겠습니다. 급하시면 아래 연락처로 바로 말씀해 주세요.'
-        : '아래 버튼으로 메일 앱을 열거나, 신청서를 복사해 ' + where + ' 보내 주세요. 받는 대로 확인하고 ' + promise + ' 연락드립니다.');
+        : '아직 저희에게 전달되지 않았습니다. 아래 버튼으로 메일 앱을 열고 보내기까지 누르시면 끝납니다. 받는 대로 확인하고 ' + promise + ' 연락드립니다.');
       var pre = el('pre', 'rq__text', text);
       var copyBtn = el('button', type === 'A' ? 'btn btn--ghost' : 'btn btn--ghost', '복사하기');
       copyBtn.type = 'button';
@@ -494,15 +505,17 @@
       result.append(title, body);
       if (type === 'B') {
         var send = el('div', 'rq__send');
+        var steps = el('ol', 'rq__steps');
+        steps.append(el('li', null, '[메일 앱으로 보내기]를 누르면 신청서가 담긴 메일이 열립니다.'), el('li', null, '메일 앱에서 보내기를 누르면 신청이 끝납니다.'));
         var row = el('p', 'rq__addr');
         var addr = el('span', null, email);
         var addrBtn = el('button', 'btn btn--quiet btn--sm', '주소 복사');
         addrBtn.type = 'button';
         addrBtn.addEventListener('click', function () { copyText(email, addr).then(function (ok) { flash(addrBtn, ok ? '복사했습니다' : '주소를 길게 눌러 복사해 주세요'); }); });
-        row.append('보낼 곳 ', addr, addrBtn);
+        row.append(addr, addrBtn);
         var short = compose(data, true);
         var actions = el('div', 'btn-row');
-        var mail = el('a', 'btn btn--primary', '메일 앱으로 보내기');
+        var mail = el('a', 'btn btn--primary btn--lg rq__mail', '메일 앱으로 보내기');
         mail.href = 'mailto:' + email + '?subject=' + encodeURIComponent('무료 진단 신청 (' + (data.name || '') + ')') + '&body=' +
           encodeURIComponent(fitEncoded(short.replace(/\n/g, '\r\n'), 1800, '\r\n\r\n(길어서 일부만 담겼습니다. 화면의 신청서를 복사해 붙여 넣어 주세요.)'));
         actions.appendChild(mail);
@@ -513,8 +526,9 @@
           actions.appendChild(sms);
         }
         actions.appendChild(copyBtn);
-        var how = el('p', 'rq__how', '메일이나 문자 앱에서 보내기까지 눌러야 전달됩니다. 앱이 열리지 않으면 신청서를 복사해 위 주소로 보내 주세요.');
-        send.append(row, actions, hint, how);
+        var how = el('p', 'rq__how', '앱이 열리지 않으면 [복사하기]로 신청서를 복사해 ' + where + ' 보내 주세요.');
+        row.prepend(el('span', 'rq__addr-k', '보낼 곳'));
+        send.append(steps, actions, hint, row, how);
         if (kakao) {
           var k = el('a', 'btn btn--ghost', '카카오톡으로 상담하기');
           k.href = kakao;

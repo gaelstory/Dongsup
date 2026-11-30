@@ -974,30 +974,22 @@
 
   /* ---------------------------------------------------------------- S3 phone and office, one pair */
   // field-app's pair mode draws the line and the dot. The page adds two things: the job submitted in the hero phone
-  // shows up at the top of the office table, and on phones the table is brought into view after [접수하기].
+  // is seeded at the top of the office table (field-app's seedJob: table, counts and phone agree), and on phones
+  // the table is brought into view after the visitor's own [접수하기].
   function initPair() {
     var stage = $('[data-pair]');
     if (!stage) return;
     var slot = $('.demo-slot', stage);
     var h = null;
     function tbody() { return h && h.root ? h.root.querySelector('.dk-table tbody') : null; }
-    function carry() {
-      var tb = tbody();
-      if (!tb || !heroJob || !tb.rows.length) return;
-      var old = tb.querySelector('tr[data-pg-job]');
-      if (old) tb.removeChild(old);
-      // a copy of the table's own first row keeps its column classes; only the words change
-      var tr = tb.rows[0].cloneNode(true);
-      tr.setAttribute('data-pg-job', '');
-      var vals = ['방금', heroJob.name, heroJob.sym, '배정 전', null, '있음'];
-      Array.prototype.forEach.call(tr.cells, function (td, i) {
-        var c = td.querySelector('.dk-chip');
-        if (c) { c.className = 'dk-chip dk-chip--info'; c.textContent = '위에서 접수'; return; }
-        if (vals[i] != null) td.textContent = vals[i];
-      });
-      tr.setAttribute('aria-label', '방금 위에서 접수하신 건: ' + heroJob.name + ', ' + heroJob.sym);
-      tb.insertBefore(tr, tb.firstChild);
-      if (!S.reduced) { tr.classList.add('dk-row--new'); setTimeout(function () { tr.classList.remove('dk-row--new'); }, 1300); }
+    function mount() {
+      var o = { mode: 'pair', onEvent: function (e) { if (e && e.type === 'submit') setTimeout(showRow, 900); } };
+      if (heroJob) {
+        // a job came down from the hero: no first lap here (its own 조우진 would make two), the phone opens on 오늘
+        o.auto = false;
+        o.seedJob = { time: '방금', name: heroJob.name, symptom: heroJob.sym, status: '배정 전', from: '위에서 접수', photo: true };
+      }
+      h = S.demos.mount('field-app', slot, o);
     }
     // only after the visitor's own press: the demo's first lap submits a job too, and must not move the page
     var pressed = false;
@@ -1009,13 +1001,9 @@
       var dock = parseFloat(getComputedStyle(doc.documentElement).getPropertyValue('--dock-offset')) || 0;
       if (r.bottom > window.innerHeight - dock - 8 || r.top < 110) tb.rows[0].scrollIntoView({ block: 'center', behavior: S.reduced ? 'auto' : 'smooth' });
     }
-    doc.addEventListener('pgapps:job', carry);
-    S.inView(stage, { margin: '300px 0px', once: true, enter: function () {
-      h = S.demos.mount('field-app', slot, { mode: 'pair', onEvent: function (e) {
-        if (e && e.type === 'submit') setTimeout(showRow, 900);
-      } });
-      carry();
-    } });
+    // remount only when a job was actually carried; a pair not mounted yet picks it up when it mounts
+    doc.addEventListener('pgapps:job', function () { if (h) mount(); });
+    S.inView(stage, { margin: '300px 0px', once: true, enter: mount });
   }
 
   /* ---------------------------------------------------------------- S5 scenario: day-compare, its handle follows the scroll */
