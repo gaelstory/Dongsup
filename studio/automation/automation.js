@@ -71,6 +71,12 @@
     var doneList = $('[data-done]', map);
     var queueEl = $('[data-queue]', map);
     var chip = $('[data-v="stock-chip"]', map);
+    var receipt = $('.am-receipt', stage);
+    var coach = $('.am-coach', map);
+    var approveText = $('.am-approve__t', approveBtn);
+    var approveOk = $('.am-approve__ok path', approveBtn);
+    var prog = {};
+    $$('[data-prog]', stage).forEach(function (el) { prog[el.getAttribute('data-prog')] = el; });
 
     var station = {}, panel = {}, ring = {}, tag = {};
     STATIONS.forEach(function (k) {
@@ -191,7 +197,8 @@
       Object.keys(ITEMS).forEach(function (k) { setV('stock-' + k, num(st.stock[k])); setBar('stock-' + k, st.stock[k] / ITEMS[k].cap); });
       renderLow();
       setV('waiting', num(st.waiting));
-      setV('invoice', st.invoice);
+      setV('inv-a', st.invoice.slice(0, -2));
+      setV('inv-b', st.invoice.slice(-2));
       setV('sales', num(st.sales));
       salesBars(true);
       $$('.is-mark', map).forEach(function (el) { el.classList.remove('is-mark'); });
@@ -237,6 +244,11 @@
     function hit(k) {
       if (!live || !world || !ring[k]) return;
       put(G.fromTo(ring[k], { opacity: 1 }, { opacity: 0, duration: 0.5, ease: 'out' }));
+      var dot = prog[k];
+      if (dot) {
+        dot.classList.add('is-on');
+        later(0.6, function () { dot.classList.toggle('is-on', false); });
+      }
     }
     function flashRow(key) {
       var row = R[key];
@@ -257,7 +269,8 @@
       var prev = st.stock[o.item];
       var next = Math.max(0, prev - o.qty);
       st.stock[o.item] = next;
-      if (next < LOW) st.draft = true;
+      if (next < LOW && mode === 'auto') st.draft = true;
+      if (o.mine) o.r = { from: prev, to: next };
       roll('stock-' + o.item, prev, next);
       bar('stock-' + o.item, next / ITEMS[o.item].cap);
       renderLow();
@@ -265,9 +278,10 @@
     }
     function stShip(o) {
       st.invoice = o.inv;
-      if (live && world && window.ScrambleTextPlugin) tw(V.invoice, { duration: 0.45, scrambleText: { text: o.inv, chars: '0123456789', speed: 0.6 } });
-      else setV('invoice', o.inv);
-      if (o.mine) mark(V.invoice);
+      setV('inv-a', o.inv.slice(0, -2));
+      if (live && world && window.ScrambleTextPlugin) tw(V['inv-b'], { duration: 0.45, scrambleText: { text: o.inv.slice(-2), chars: '0123456789', speed: 0.6 } });
+      else setV('inv-b', o.inv.slice(-2));
+      if (o.mine) { mark(V['inv-a']); mark(V['inv-b']); }
     }
     function stNotice(o) {
       var it = ITEMS[o.item];
@@ -297,15 +311,34 @@
     function setApprove(flash) {
       var ready = live && mode === 'auto' && approvals.length > 0;
       approveBtn.setAttribute('aria-disabled', ready ? 'false' : 'true');
+      if (ready) approveBtn.removeAttribute('aria-describedby'); else approveBtn.setAttribute('aria-describedby', 'am-approve-hint');
       approveBtn.classList.toggle('is-ready', ready);
       if (flash) {
-        approveBtn.textContent = '승인됨';
+        approveText.textContent = '승인됨';
         approveBtn.classList.add('is-done');
+        if (G && approveOk && window.DrawSVGPlugin && live) G.fromTo(approveOk, { drawSVG: '0% 0%' }, { drawSVG: '0% 100%', duration: 0.3, ease: 'out' });
         clearTimeout(approveTimer);
-        approveTimer = setTimeout(function () { approveBtn.textContent = '출고 승인'; approveBtn.classList.remove('is-done'); setApprove(); }, 700);
+        approveTimer = setTimeout(function () { approveText.textContent = '출고 승인'; approveBtn.classList.toggle('is-done', false); setApprove(); }, 900);
       } else if (!approveBtn.classList.contains('is-done')) {
-        approveBtn.textContent = '출고 승인';
+        approveText.textContent = '출고 승인';
       }
+    }
+    // the first order: the one place a person presses becomes the moment (other stations step back, one line points at it)
+    var moment = null;
+    function momentStart() {
+      if (!live || !world) return;
+      var others = STATIONS.filter(function (k) { return k !== 'ship'; }).map(function (k) { return station[k]; });
+      moment = { others: others };
+      put(G.to(others, { opacity: 0.6, duration: 0.25, ease: 'out' }));
+      if (coach) put(G.fromTo(coach, { autoAlpha: 0, y: 4 }, { autoAlpha: 1, y: 0, duration: 0.25, ease: 'out' }));
+    }
+    function momentEnd(byHand) {
+      if (!moment) return;
+      var m = moment;
+      moment = null;
+      if (byHand) put(G.fromTo(approveBtn, { scale: 0.97 }, { scale: 1, duration: 0.2, ease: 'out', clearProps: 'transform' }));
+      put(G.to(m.others, { opacity: 1, duration: 0.3, ease: 'out', clearProps: 'opacity' }));
+      if (coach) later(2.2, function () { tw(coach, { autoAlpha: 0, duration: 0.2, ease: 'out' }); });
     }
     function waitApproval(o, wait, done) {
       var a = { o: o, done: done, timer: null };
@@ -313,9 +346,10 @@
       st.waiting += 1;
       roll('waiting', st.waiting - 1, st.waiting);
       setApprove();
-      a.timer = later(wait, function () { approve(a); });
+      if (o.first) momentStart();
+      a.timer = later(wait, function () { approve(a, false); });
     }
-    function approve(a) {
+    function approve(a, byHand) {
       var i = approvals.indexOf(a);
       if (i < 0) return;
       approvals.splice(i, 1);
@@ -323,12 +357,13 @@
       st.waiting = Math.max(0, st.waiting - 1);
       roll('waiting', st.waiting + 1, st.waiting);
       setApprove(true);
+      momentEnd(byHand);
       a.done();
     }
     approveBtn.addEventListener('click', function () {
       if (approveBtn.getAttribute('aria-disabled') === 'true' || !live || !approvals.length) return;
       takeover();
-      approve(approvals[0]);
+      approve(approvals[0], true);
     });
 
     /* ---------------------------------------------------------------- geometry: docks on the panels' top edges */
@@ -372,14 +407,15 @@
         legs.l35 = path([D.ship, D.settle]);
         legs.l34 = path([D.ship, { x: gx, y: D.ship.y }, { x: gx, y: D.notice.y }, D.notice]);
       } else {
-        // phone: a serpentine down the right side; 출고 is entered from above, the branch leaves left, the main line right
+        // phone (rows 1 2 / 3 4 / 5): down the right edge from 재고 into 출고 from above; the branch leaves 출고 to the
+        // right (고객 안내), the main line to the left and down the left edge to 정산. No leg runs back over another.
         var pad = parseFloat(getComputedStyle(stage).paddingRight) || 16;
-        var ex = map.offsetWidth + pad / 2;
+        var ex = map.offsetWidth + pad / 2, lx = -pad / 2;
         var g1 = (Math.max(P.order.b, P.stock.b) + D.ship.y) / 2;
         var g2 = (Math.max(P.ship.b, P.notice.b) + D.settle.y) / 2;
         legs.l23 = path([D.stock, { x: ex, y: D.stock.y }, { x: ex, y: g1 }, { x: D.ship.x, y: g1 }, D.ship]);
         legs.l34 = path([D.ship, D.notice]);
-        legs.l35 = path([D.ship, { x: ex, y: D.ship.y }, { x: ex, y: g2 }, { x: D.settle.x, y: g2 }, D.settle]);
+        legs.l35 = path([D.ship, { x: lx, y: D.ship.y }, { x: lx, y: g2 }, { x: D.settle.x, y: g2 }, D.settle]);
       }
       var rows = {};
       ['A', 'B', 'C'].forEach(function (c) { var r = offsetIn(R['ch-' + c]); rows[c] = { x: r.l + r.w / 2, y: r.t + r.h / 2 }; });
@@ -401,7 +437,8 @@
       var g = measure();
       var s = [g.desk, g.wide, Math.round(g.w), Math.round(g.h)].concat(STATIONS.map(function (k) { return Math.round(g.D[k].x) + ',' + Math.round(g.D[k].y); })).join('|');
       if (!force && s === sig) return;
-      var moved = !geo || geo.desk !== g.desk || geo.wide !== g.wide || STATIONS.some(function (k) { return Math.abs(geo.D[k].x - g.D[k].x) + Math.abs(geo.D[k].y - g.D[k].y) > 12; });
+      // only a different layout starts the scene over; a small shift just redraws the rails (the next leg uses them)
+      var moved = !geo || geo.desk !== g.desk || geo.wide !== g.wide;
       geo = g;
       sig = s;
       drawLines();
@@ -485,7 +522,7 @@
             later(T.dwell, function () {
               travel(p, 'l23', function () {
                 hit('ship');
-                waitApproval(o, o.first ? 0.9 : T.approve, function () {
+                waitApproval(o, o.first ? 0.5 : T.approve, function () {
                   stShip(o);
                   var c = makeParcel(o, true);
                   G.set(c.el, { x: geo.D.ship.x, y: geo.D.ship.y, autoAlpha: 0 });
@@ -493,7 +530,13 @@
                   var joined = function () { left -= 1; if (!left) finish(); };
                   later(0.15, function () {
                     travel(c, 'l34', function () { hit('notice'); stNotice(o); dropParcel(c); joined(); }, true, true);
-                    travel(p, 'l35', function () { hit('settle'); stSettle(o); joined(); }, true);
+                    travel(p, 'l35', function () {
+                      hit('settle');
+                      stSettle(o);
+                      if (o.first && !hinted) hint();
+                      if (o.mine) showReceipt(o, p);
+                      joined();
+                    }, true);
                   });
                 });
               }, true);
@@ -507,7 +550,6 @@
           addDone(o);
           inFlight -= 1;
           if (o.mine) userDone(o);
-          if (!hinted) hint();
         });
       }
     }

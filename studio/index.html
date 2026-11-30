@@ -21,10 +21,6 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="assets/css/site.css">
   <link rel="stylesheet" href="assets/shared/demo-kit.css">
-  <link rel="stylesheet" href="demos/day-compare/demo.css">
-  <link rel="stylesheet" href="demos/order-hub/demo.css">
-  <link rel="stylesheet" href="demos/field-app/demo.css">
-  <link rel="stylesheet" href="demos/owner-dashboard/demo.css">
   <link rel="stylesheet" href="assets/css/home.css">
   <script>document.documentElement.classList.add('js');</script>
   <script src="assets/js/config.js" defer></script>
@@ -36,10 +32,6 @@
   <script src="assets/js/site.js" defer></script>
   <script src="assets/js/calc.js" defer></script>
   <script src="assets/shared/demo-kit.js" defer></script>
-  <script src="demos/day-compare/demo.js" defer></script>
-  <script src="demos/order-hub/demo.js" defer></script>
-  <script src="demos/field-app/demo.js" defer></script>
-  <script src="demos/owner-dashboard/demo.js" defer></script>
   <script src="assets/js/home.js" defer></script>
 </head>
 <body data-page="total">
@@ -64,16 +56,16 @@
 
     <!-- S1 첫 화면 -->
     <section class="pg-home__hero" id="top" aria-labelledby="hero-title">
-      <div class="wrap">
-        <h1 class="h-display pg-home__title" id="hero-title"><span class="pg-home__line">5명이 하던 일,</span> <span class="pg-home__line">2명이 해낼 수 있게</span></h1>
+      <div class="wrap pg-home__intro">
+        <h1 class="h-display pg-home__title" id="hero-title"><span class="pg-home__line">5명이 하던 일,</span> <span class="pg-home__line"><span class="pg-home__mark">2명이</span> 해낼 수 있게</span></h1>
         <p class="lead pg-home__lead">회사의 일을 먼저 들여다보고, 홈페이지부터 자동화 시스템, 업무앱까지 필요한 만큼 만들어 드립니다. 손이 덜 가면, 더 많은 일을 할 수 있습니다.</p>
-        <div class="btn-row pg-home__ctas">
+        <div class="pg-home__ctas">
           <a class="btn btn--primary btn--lg" href="request/index.html" data-intent='{"services":["total"]}'>무료 진단 신청</a>
           <a class="btn btn--quiet" href="#calc">직접 계산해 보기</a>
+          <p class="note pg-home__assume">줄어드는 정도는 회사마다 다릅니다. 아래 예시와 계산기는 가정을 모두 보여 드립니다.</p>
         </div>
-        <p class="note pg-home__assume">줄어드는 정도는 회사마다 다릅니다. 아래 예시와 계산기는 가정을 모두 보여 드립니다.</p>
       </div>
-      <div class="wrap wrap--wide">
+      <div class="wrap wrap--wide pg-home__stagewrap">
         <div class="stage pg-home__stage" data-hero>
           <div class="stage__bar">
             <p class="stage__label"><span class="tag-ex">예시</span><span data-hero-state>정리한 뒤: 화면 하나</span></p>
@@ -89,7 +81,7 @@
 
             <!-- 현황 화면: 예시 데이터 -->
             <div class="board fade" data-board aria-hidden="true">
-              <div class="board__head"><p class="board__name">오늘의 현황</p><p class="board__date">11월 26일</p></div>
+              <div class="board__head"><p class="board__name">오늘의 현황</p><p class="board__date" data-board-time>오전 9:12</p></div>
               <div class="board__grid">
                 <div class="board__card" data-card="order"><span class="board__flash"></span>
                   <p class="board__title">주문</p>
@@ -103,25 +95,30 @@
                 </div>
                 <div class="board__card" data-card="stock"><span class="board__flash"></span>
                   <p class="board__title">재고</p>
+                  <p class="chip chip--warn board__flag">대파 발주 필요</p>
                   <ul class="board__bars">
                     <li data-stock="onion"><span>양파</span><i class="board__bar"><i style="--v:.66"></i></i><b data-val>132kg</b></li>
                     <li data-stock="egg"><span>계란</span><i class="board__bar"><i style="--v:.58"></i></i><b data-val>46판</b></li>
                     <li data-stock="leek" class="is-low"><span>대파</span><i class="board__bar"><i style="--v:.22"></i></i><b data-val>9단</b></li>
                     <li data-stock="tofu"><span>두부</span><i class="board__bar"><i style="--v:.7"></i></i><b data-val>210모</b></li>
                   </ul>
-                  <p class="board__flag">대파 발주 필요</p>
                 </div>
                 <div class="board__card" data-card="ship"><span class="board__flash"></span>
                   <p class="board__title">출고</p>
                   <p class="board__pair"><span>출고 대기 <b data-wait>12</b></span><span>출고 완료 <b data-done>26</b></span></p>
                   <i class="board__bar board__bar--wide"><i data-ship-bar style="--v:.684"></i></i>
+                  <ul class="board__rows board__rows--ship">
+                    <li><span>08:55 대성식당</span><span>출고 완료</span></li>
+                    <li class="is-wait"><span>09:08 한솔분식</span><span>출고 대기</span></li>
+                  </ul>
                 </div>
                 <div class="board__card" data-card="money"><span class="board__flash"></span>
                   <p class="board__title">미수금</p>
-                  <p class="board__big">받을 돈 <b>3,420,000</b>원</p>
-                  <ul class="board__rows">
+                  <p class="board__big">받을 돈 <b data-money>3,420,000</b>원</p>
+                  <ul class="board__rows board__rows--money">
                     <li class="is-late"><span>한솔분식</span><span>12일 지남</span></li>
                     <li><span>미래급식</span><span>3일 지남</span></li>
+                    <li><span>대성식당</span><span>오늘 입금 예정</span></li>
                   </ul>
                 </div>
                 <div class="board__card" data-card="alert"><span class="board__flash"></span>
@@ -143,13 +140,13 @@
               </div>
             </div>
 
-            <!-- 흩어진 조각 14개 (그림, 예시) -->
+            <!-- 흩어진 조각 14개 (그림, 예시). data-m: 휴대폰에 남는 6개 -->
             <p class="pile-label fade" aria-hidden="true">이전</p>
             <div class="frag fade frag--sheet" data-frag="1" data-to="order" data-m data-pile style="--x:1%;--y:4%;--r:-6deg;--mx:0%;--my:0%;--mr:-6deg;--px:2%;--py:44%;--pr:-6deg;--pmx:12%" aria-hidden="true"><div class="frag__in"><div class="frag__paper">
               <p class="sheet__tab">주문_11월.xlsx</p>
               <div class="sheet"><span>거래처</span><span>품목</span><span>수량</span><span>대성식당</span><span>양파</span><span>20kg</span><span>한솔분식</span><span>계란</span><span>10판</span><span>미래급식</span><span>대파</span><span>12단</span></div>
             </div></div></div>
-            <div class="frag fade frag--sheet" data-frag="2" data-to="stock" data-m style="--x:60%;--y:2%;--r:5deg;--mx:47%;--my:1%;--mr:5deg" aria-hidden="true"><div class="frag__in"><div class="frag__paper">
+            <div class="frag fade frag--sheet" data-frag="2" data-to="stock" data-m style="--x:60%;--y:2%;--r:5deg;--mx:47%;--my:2%;--mr:5deg" aria-hidden="true"><div class="frag__in"><div class="frag__paper">
               <p class="sheet__tab">재고_최종_진짜최종.xlsx</p>
               <div class="sheet sheet--2"><span>품목</span><span>현재고</span><span>양파</span><span>132kg</span><span>계란</span><span>46판</span><span>대파</span><span class="sheet__neg">-4</span></div>
             </div></div></div>
@@ -157,23 +154,23 @@
               <p class="sheet__tab">거래처_연락처.xlsx</p>
               <div class="sheet"><span>상호</span><span>담당</span><span>전화</span><span>대성식당</span><span>실장</span><span>010-****-21</span><span>한솔분식</span><span>사장</span><span>010-****-08</span></div>
             </div></div></div>
-            <div class="frag fade frag--sheet" data-frag="4" data-to="money" data-m style="--x:76%;--y:44%;--r:7deg;--mx:50%;--my:57%;--mr:7deg" aria-hidden="true"><div class="frag__in"><div class="frag__paper">
+            <div class="frag fade frag--sheet" data-frag="4" data-to="money" style="--x:76%;--y:44%;--r:7deg" aria-hidden="true"><div class="frag__in"><div class="frag__paper">
               <p class="sheet__tab">정산_10월(수정).xlsx</p>
               <div class="sheet"><span>거래처</span><span>금액</span><span>입금</span><span>대성식당</span><span>840,000</span><span>확인</span><span>한솔분식</span><span>1,240,000</span><span></span><span>미래급식</span><span>880,000</span><span></span></div>
             </div></div></div>
-            <div class="frag fade frag--chat" data-frag="5" data-to="order" data-m data-pile style="--x:21%;--y:6%;--r:4deg;--mx:4%;--my:33%;--mr:4deg;--px:5%;--py:62%;--pr:3deg;--pmx:30%" aria-hidden="true"><div class="frag__in"><div class="frag__paper">사장님 대성식당 양파 20kg 추가요</div></div></div>
+            <div class="frag fade frag--chat" data-frag="5" data-to="order" data-row="대성식당|양파 20kg" data-m data-pile style="--x:21%;--y:6%;--r:4deg;--mx:2%;--my:37%;--mr:4deg;--px:5%;--py:62%;--pr:3deg;--pmx:30%" aria-hidden="true"><div class="frag__in"><div class="frag__paper">사장님 대성식당 양파 20kg 추가요</div></div></div>
             <div class="frag fade frag--chat frag--chat-w" data-frag="6" data-to="ship" style="--x:42%;--y:28%;--r:-5deg" aria-hidden="true"><div class="frag__in"><div class="frag__paper">어제 보낸 거 송장번호 좀 알려주세요</div></div></div>
-            <div class="frag fade frag--chat" data-frag="7" data-to="money" data-m style="--x:66%;--y:78%;--r:-4deg;--mx:40%;--my:36%;--mr:-4deg" aria-hidden="true"><div class="frag__in"><div class="frag__paper">이번 달 세금계산서 아직 안 왔어요</div></div></div>
-            <div class="frag fade frag--bill" data-frag="8" data-to="money" data-m data-pile style="--x:13%;--y:50%;--r:8deg;--mx:3%;--my:60%;--mr:8deg;--px:1%;--py:70%;--pr:-4deg;--pmx:50%" aria-hidden="true"><div class="frag__in"><div class="frag__paper">
+            <div class="frag fade frag--chat" data-frag="7" data-to="money" style="--x:66%;--y:78%;--r:-4deg" aria-hidden="true"><div class="frag__in"><div class="frag__paper">이번 달 세금계산서 아직 안 왔어요</div></div></div>
+            <div class="frag fade frag--bill" data-frag="8" data-to="money" data-m data-pile style="--x:13%;--y:50%;--r:8deg;--mx:52%;--my:38%;--mr:8deg;--px:1%;--py:70%;--pr:-4deg;--pmx:50%" aria-hidden="true"><div class="frag__in"><div class="frag__paper">
               <p class="bill__title">거래명세서</p>
               <p class="bill__line"><span>합계</span><span>1,284,000</span></p>
               <span class="bill__stamp"></span>
             </div></div></div>
             <div class="frag fade frag--memo" data-frag="9" data-to="stock" style="--x:51%;--y:66%;--r:-9deg" aria-hidden="true"><div class="frag__in"><div class="frag__paper"><p>발주: 대파 10단, 계란 30판</p></div></div></div>
-            <div class="frag fade frag--postit" data-frag="10" data-to="todo" data-mto="stock" data-m data-pile style="--x:86%;--y:6%;--r:6deg;--mx:70%;--my:27%;--mr:6deg;--px:9%;--py:50%;--pr:7deg;--pmx:70%" aria-hidden="true"><div class="frag__in"><div class="frag__paper">김대리 휴가. 발주 누가?</div></div></div>
+            <div class="frag fade frag--postit" data-frag="10" data-to="todo" data-mto="stock" data-m data-pile style="--x:86%;--y:6%;--r:6deg;--mx:64%;--my:66%;--mr:6deg;--px:9%;--py:50%;--pr:7deg;--pmx:70%" aria-hidden="true"><div class="frag__in"><div class="frag__paper">김대리 휴가. 발주 누가?</div></div></div>
             <div class="frag fade frag--postit frag--blue" data-frag="11" data-to="ship" style="--x:2%;--y:76%;--r:-7deg" aria-hidden="true"><div class="frag__in"><div class="frag__paper">금요일 배송 3건 확인</div></div></div>
             <div class="frag fade frag--note" data-frag="12" data-to="order" style="--x:44%;--y:2%;--r:3deg" aria-hidden="true"><div class="frag__in"><div class="frag__paper">오전 전화 주문 2건 (미입력)</div></div></div>
-            <div class="frag fade frag--sms" data-frag="13" data-to="alert" data-m style="--x:20%;--y:80%;--r:2deg;--mx:24%;--my:82%;--mr:2deg" aria-hidden="true"><div class="frag__in"><div class="frag__paper"><p class="sms__from">문자</p><p class="sms__text">[발송 실패] 010-****-12</p></div></div></div>
+            <div class="frag fade frag--sms" data-frag="13" data-to="alert" data-m style="--x:20%;--y:80%;--r:2deg;--mx:4%;--my:76%;--mr:2deg" aria-hidden="true"><div class="frag__in"><div class="frag__paper"><p class="sms__from">문자</p><p class="sms__text">[발송 실패] 010-****-12</p></div></div></div>
             <div class="frag fade frag--cal" data-frag="14" data-to="todo" style="--x:87%;--y:58%;--r:-5deg" aria-hidden="true"><div class="frag__in"><div class="frag__paper">
               <div class="cal"><i></i><i></i><i class="is-mark"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="is-mark"></i><i></i><i></i><i></i><i></i><i class="is-mark"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
               <p class="cal__note">입금 확인</p>
@@ -254,7 +251,7 @@
             <div class="svc__text">
               <h3 class="h3">홈페이지</h3>
               <p class="svc__desc">손님이 처음 만나는 화면. 템플릿에 끼워 넣지 않고 첫 화면부터 새로 디자인합니다.</p>
-              <p class="svc__price">제작비 0원, 월 50,000원부터 <span class="svc__vat">부가세 별도</span></p>
+              <p class="svc__price">제작비 0원, <span class="nw">월 50,000원부터</span> <span class="svc__vat">부가세 별도</span></p>
               <a class="link svc__link" href="homepage/index.html">홈페이지 보기</a>
             </div>
           </div>
@@ -280,7 +277,7 @@
             <div class="svc__text">
               <h3 class="h3">자동화 시스템</h3>
               <p class="svc__desc">주문, 재고, 출고, 정산, 고객 안내를 하나로 잇습니다. 사람은 옮겨 적는 대신 확인만 합니다.</p>
-              <p class="svc__price">소규모 500,000원부터, 대형은 별도 상담 <span class="svc__vat">부가세 별도</span></p>
+              <p class="svc__price"><span class="nw">소규모 500,000원부터,</span> <span class="nw">대형은 별도 상담</span> <span class="svc__vat">부가세 별도</span></p>
               <a class="link svc__link" href="automation/index.html">자동화 시스템 보기</a>
             </div>
           </div>
@@ -302,7 +299,7 @@
             <div class="svc__text">
               <h3 class="h3">업무앱</h3>
               <p class="svc__desc">현장 접수, 재고 조회, 결재 요청. 직원들이 휴대폰에서 바로 쓰는 우리 회사 앱입니다.</p>
-              <p class="svc__price">소규모 500,000원부터, 대형은 별도 상담 <span class="svc__vat">부가세 별도</span></p>
+              <p class="svc__price"><span class="nw">소규모 500,000원부터,</span> <span class="nw">대형은 별도 상담</span> <span class="svc__vat">부가세 별도</span></p>
               <a class="link svc__link" href="apps/index.html">업무앱 보기</a>
             </div>
           </div>
@@ -456,8 +453,8 @@
         <div class="col-4"><h2 class="h2" id="faq-title">자주 묻는 질문</h2></div>
         <div class="faq col-8">
           <details class="faq__item"><summary class="faq__q"><span>무엇을 만들어야 할지 모르겠는데 상담해도 되나요?</span><span class="faq__icon" aria-hidden="true"></span></summary><div class="faq__a"><div class="faq__a-in"><p>네. 지금 어떤 일을 어떻게 하고 계신지만 알려 주세요. 쓰시는 엑셀 파일이나 주문받는 카톡 화면을 보여 주시면 더 빠릅니다. <span data-cfg-num="diagnosisMinutes">30</span>분 정도 통화한 뒤, 줄일 수 있는 일과 예상 범위, 견적을 정리해 보내 드립니다. 여기까지 비용은 없습니다.</p></div></div></details>
-          <details class="faq__item"><summary class="faq__q"><span>홈페이지만 맡겨도 되나요?</span><span class="faq__icon" aria-hidden="true"></span></summary><div class="faq__a"><div class="faq__a-in"><p>됩니다. 홈페이지는 월 50,000원부터이고 제작비는 없습니다. 시스템이나 앱을 함께 하셔야 하는 조건은 없습니다.</p></div></div></details>
-          <details class="faq__item"><summary class="faq__q"><span>500,000원으로 정말 시스템이 만들어지나요?</span><span class="faq__icon" aria-hidden="true"></span></summary><div class="faq__a"><div class="faq__a-in"><p>업무 흐름 하나를 다루는 작은 시스템이 500,000원부터입니다. 그 안에 들어 있는 화면 수, 사용자 수, 연결 수는 자동화 시스템 페이지의 가격표에 적어 두었습니다. 그 범위를 넘으면 견적서에 추가 금액을 항목별로 적어 드립니다.</p></div></div></details>
+          <details class="faq__item"><summary class="faq__q"><span>홈페이지만 맡겨도 되나요?</span><span class="faq__icon" aria-hidden="true"></span></summary><div class="faq__a"><div class="faq__a-in"><p>됩니다. 홈페이지는 월 50,000원부터(부가세 별도)이고 제작비는 없습니다. 시스템이나 앱을 함께 하셔야 하는 조건은 없습니다.</p></div></div></details>
+          <details class="faq__item"><summary class="faq__q"><span>500,000원으로 정말 시스템이 만들어지나요?</span><span class="faq__icon" aria-hidden="true"></span></summary><div class="faq__a"><div class="faq__a-in"><p>업무 흐름 하나를 다루는 작은 시스템이 500,000원부터(부가세 별도)입니다. 그 안에 들어 있는 화면 수, 사용자 수, 연결 수는 자동화 시스템 페이지의 가격표에 적어 두었습니다. 그 범위를 넘으면 견적서에 추가 금액을 항목별로 적어 드립니다.</p></div></div></details>
           <details class="faq__item"><summary class="faq__q"><span>만든 뒤에 매달 드는 비용이 있나요?</span><span class="faq__icon" aria-hidden="true"></span></summary><div class="faq__a"><div class="faq__a-in"><p>시스템과 앱은 서버와 백업, 오류 대응을 위한 운영 월 요금이 따로 있습니다. 문자나 알림톡처럼 보낼 때마다 드는 비용은 쓰신 만큼 사장님 계정에서 나갑니다. 모두 견적서에 미리 적습니다.</p></div></div></details>
           <details class="faq__item"><summary class="faq__q"><span>실제 고객 사례를 볼 수 있나요?</span><span class="faq__icon" aria-hidden="true"></span></summary><div class="faq__a"><div class="faq__a-in"><p>새로 문을 연 곳이라 공개할 수 있는 고객 사례는 아직 없습니다. 그래서 가상의 데이터로 직접 눌러 볼 수 있는 체험 데모 9개와 홈페이지 시안 17개를 먼저 공개했습니다. 고객 사례는 고객의 동의를 받아, 측정한 숫자와 함께 올리겠습니다.</p></div></div></details>
           <details class="faq__item"><summary class="faq__q"><span>직원들이 컴퓨터를 잘 못 다뤄도 쓸 수 있나요?</span><span class="faq__icon" aria-hidden="true"></span></summary><div class="faq__a"><div class="faq__a-in"><p>처음 쓰는 분을 기준으로 화면을 만듭니다. 오픈할 때 사용법을 직접 알려 드리고, 한 장짜리 사용 설명서를 함께 드립니다.</p></div></div></details>

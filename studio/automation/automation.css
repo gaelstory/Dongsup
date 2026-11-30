@@ -1,61 +1,118 @@
 /* 손덜 자동화 시스템 page (PLAN-v2.md 4.3, builder B3). Layout only, on top of site.css tokens and components.
    Every selector starts with .pg-automation. No new colours, font sizes, radii or shadows.
    Hidden start states are set by automation.js after html.js; without scripts the map shows its still frame
-   (one order that went through all five stations), and the mode switch still works through :has(). */
+   (one order that went through all five stations), and the mode switch still works through :has().
+   The map rows have fixed heights at every width, so a dock (where a parcel stops) never moves while orders run. */
 
 /* ============================================================ S1 hero */
 .pg-automation .am-hero { padding-top: var(--sp-7); }
-.pg-automation .am-hero__row { display: grid; gap: var(--sp-7); margin-top: var(--sp-5); }
+.pg-automation .am-hero__row { display: grid; gap: var(--sp-5); margin-top: var(--sp-5); }
 .pg-automation .am-hero__act { display: grid; gap: var(--sp-3); justify-items: start; }
-.pg-automation .am-hero__stage { margin-top: var(--sp-7); }
+.pg-automation .am-hero__stage { margin-top: var(--sp-5); }
 @media (max-width: 767px) {
   .pg-automation .am-keep { white-space: nowrap; }
-}
-@media (max-width: 767px) {
   .pg-automation .am-hero__act { justify-items: stretch; }
-  .pg-automation .am-hero__act .btn-row { display: grid; justify-items: center; gap: var(--sp-2); }
-  .pg-automation .am-hero__act .btn--primary { width: 100%; }
+  .pg-automation .am-hero__act .btn-row { flex-wrap: nowrap; gap: var(--sp-4); }
+  .pg-automation .am-hero__act .btn--primary { flex: 1 1 auto; }
+  .pg-automation .am-hero__act .btn--quiet { flex: none; }
 }
 @media (min-width: 960px) {
-  .pg-automation .am-hero { padding-top: var(--sp-9); }
-  .pg-automation .am-hero__row { margin-top: var(--sp-6); }
+  /* title on top, then description and buttons side by side: the map sits in the first screen */
+  .pg-automation .am-hero { padding-top: var(--sp-8); }
+  .pg-automation .am-hero__row { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--sp-9); align-items: end; margin-top: var(--sp-6); }
+  .pg-automation .am-hero__stage { margin-top: var(--sp-6); }
 }
 
 /* ============================================================ S1 the process map: stage and bar */
 .pg-automation .am-view { position: relative; }
 .pg-automation .am-map > .visually-hidden { white-space: normal; }   /* keeps the hidden description inside its 1px box */
 .pg-automation .am-try svg { width: 18px; height: 18px; }
+.pg-automation .am-prog, .pg-automation .am-ph { display: none; }
 @media (min-width: 960px) {
   .pg-automation .am-flow { height: 600px; }
 }
 @media (max-width: 959px) {
-  /* phone bar: label + "주문 넣어 보기" on the first line, the full-width switch + pause on the second */
-  .pg-automation .am-flow .stage__bar {
+  /* phone: one bar line (예시 + switch), the progress rail, the map, then "주문 넣어 보기" where the thumb is */
+  .pg-automation .am-flow {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas: "label try try" "seg seg pause";
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "label seg seg"
+      "prog prog prog"
+      "view view view"
+      "try try pause";
     align-items: center;
-    gap: var(--sp-3) var(--sp-3);
+    gap: var(--sp-3);
   }
-  .pg-automation .am-flow .stage__tools { display: contents; }
+  .pg-automation .am-flow .stage__bar, .pg-automation .am-flow .stage__tools { display: contents; }
   .pg-automation .am-flow .stage__label { grid-area: label; }
-  .pg-automation .am-flow .am-try { grid-area: try; }
-  .pg-automation .am-flow .am-pause { grid-area: pause; }
-  .pg-automation .am-flow .am-stepper { grid-column: 1 / -1; justify-self: start; }
+  .pg-automation .am-co { display: none; }
+  .pg-automation span.am-ph { display: inline; }
+  .pg-automation p.am-ph { display: block; margin-top: var(--sp-1); }
   .pg-automation .am-flow__seg { grid-area: seg; display: flex; width: 100%; }
-  .pg-automation .am-flow__seg .seg__item { flex: 1 1 0; }
-  .pg-automation .am-flow:not(.is-live) .am-flow__seg { grid-column: 1 / -1; }
+  .pg-automation .am-flow__seg .seg__item { flex: 1 1 0; padding-inline: var(--sp-2); }
+  .pg-automation .am-flow .am-try { grid-area: try; --btn-h: 48px; width: 100%; }
+  .pg-automation .am-flow .am-pause, .pg-automation .am-flow .am-stepper { grid-area: pause; --btn-h: 48px; }
+  .pg-automation .am-flow .am-pause { width: 48px; }
+  .pg-automation .am-view { grid-area: view; align-self: stretch; }
+  .pg-automation .am-prog { grid-area: prog; }
 }
 
-/* ============================================================ the map grid */
+/* the phone progress rail: five numbered dots, the one a parcel just reached lights up */
+@media (max-width: 959px) {
+  .pg-automation .am-prog {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 28px;
+    margin: 0;
+    padding: 0 var(--sp-2);
+    list-style: none;
+  }
+  .pg-automation .am-prog::before {
+    content: "";
+    position: absolute;
+    left: var(--sp-5);
+    right: var(--sp-5);
+    top: 50%;
+    height: 2px;
+    margin-top: -1px;
+    background: var(--stage-line-strong);
+  }
+  .pg-automation .am-flow:has(.am-mode-manual:checked) .am-prog::before {
+    background: none;
+    border-top: 2px dashed var(--stage-line-strong);
+  }
+  .pg-automation .am-prog li { position: relative; z-index: 1; }
+  .pg-automation .am-prog span {
+    display: grid;
+    place-items: center;
+    width: var(--sp-6);
+    height: var(--sp-6);
+    border: var(--bw) solid var(--stage-line-strong);
+    border-radius: var(--r-pill);
+    background: var(--stage-2);
+    color: var(--on-stage-2);
+    font-size: var(--fs-small);
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    transition: background-color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+  }
+  .pg-automation .am-prog li.is-on span { border-color: var(--brand-on-stage); background: var(--brand-on-stage); color: var(--ink); }
+}
+
+/* ============================================================ the map grid (fixed rows: docks never move) */
 .pg-automation .am-map {
   position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 156px 176px 100px;
   grid-template-areas:
     "order stock"
-    "notice ship"
-    "count settle";
+    "ship notice"
+    "settle count";
   gap: var(--sp-6) var(--sp-3);
   padding-top: var(--sp-4);
 }
@@ -63,7 +120,7 @@
   .pg-automation .am-map {
     height: 100%;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: 220px minmax(0, 1fr);
     grid-template-areas:
       "order stock ship settle"
       "done done notice count";
@@ -83,13 +140,14 @@
     --am-colgap: var(--sp-6);
   }
 }
-.pg-automation .am-st { min-width: 0; transition: opacity var(--t-exit) var(--ease-out); }
+.pg-automation .am-st { min-width: 0; min-height: 0; transition: opacity var(--t-exit) var(--ease-out); }
 .pg-automation .am-st--order { grid-area: order; }
 .pg-automation .am-st--stock { grid-area: stock; }
 .pg-automation .am-st--ship { grid-area: ship; }
 .pg-automation .am-st--settle { grid-area: settle; }
 .pg-automation .am-st--notice { grid-area: notice; }
 .pg-automation .am-st.is-dim { opacity: .4; }
+.pg-automation .am-st.is-hush { opacity: .6; }
 
 /* ============================================================ panels (dark, on the stage) */
 .pg-automation .am-panel {
@@ -98,7 +156,7 @@
   flex-direction: column;
   gap: var(--sp-2);
   height: 100%;
-  padding: var(--sp-6) var(--sp-3) var(--sp-3);
+  padding: var(--sp-5) var(--sp-3) var(--sp-3);
   border-radius: var(--r-md);
   background: var(--stage-2);
   box-shadow: var(--sh-on-stage);
@@ -122,8 +180,6 @@
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  flex-wrap: wrap;
-  row-gap: var(--sp-1);
   min-height: 24px;
   font-size: var(--fs-small);
   font-weight: 600;
@@ -155,6 +211,7 @@
   padding: 0 var(--sp-2);
   border: var(--bw) solid var(--stage-line-strong);
   border-radius: var(--r-pill);
+  background: var(--stage-2);
   color: var(--on-stage-2);
   font-size: var(--fs-small);
   font-weight: 500;
@@ -168,6 +225,7 @@
 .pg-automation .am-list li { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2); }
 .pg-automation .am-list span { color: var(--on-stage-2); min-width: 0; }
 .pg-automation .am-list b { color: var(--on-stage); font-weight: 600; white-space: nowrap; }
+.pg-automation .am-list b span { color: inherit; }
 .pg-automation .am-list--ch li::before {           /* the channel row blinks when an order comes in */
   content: "";
   position: absolute;
@@ -203,6 +261,9 @@
 .pg-automation .am-list--sales li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
 .pg-automation .am-list--sales .am-bar { height: var(--sp-2); }
 .pg-automation .am-list--sales span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 960px) and (max-width: 1199px) {
+  .pg-automation .am-list--sales li { grid-template-columns: auto minmax(40px, 1fr); }
+}
 
 /* figures */
 .pg-automation .am-fig { color: var(--on-stage-2); white-space: nowrap; }
@@ -235,9 +296,31 @@
 .pg-automation .am-approve[aria-disabled="true"] { background: transparent; border-color: var(--stage-line); color: var(--on-stage-3); }
 .pg-automation .am-approve.is-ready { border-color: var(--brand-on-stage); color: var(--on-stage); }
 .pg-automation .am-approve.is-done { border-color: var(--ok-on-stage); color: var(--ok-on-stage); }
+.pg-automation .am-approve__ok { display: none; width: 18px; height: 18px; }
+.pg-automation .am-approve.is-done .am-approve__ok { display: block; }
 .pg-automation .am-approved { display: flex; align-items: center; gap: var(--sp-1); color: var(--ok-on-stage); font-weight: 500; }
 .pg-automation .am-approved svg, .pg-automation .am-sent svg { width: var(--sp-4); height: var(--sp-4); flex: none; }
 .pg-automation .am-flow.is-live .am-approved { display: none; }
+.pg-automation .am-coach {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(-1 * var(--sp-3));
+  z-index: 3;
+  display: none;
+  width: max-content;
+  max-width: calc(100% - var(--sp-2));
+  margin-inline: auto;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--brand-on-stage);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: var(--lh-small);
+  pointer-events: none;
+}
+.pg-automation .am-flow.is-live .am-coach { display: block; visibility: hidden; }
 
 /* changed by the visitor's own order: a marker underline for 0.6s */
 .pg-automation .am-panel [data-v], .pg-automation .am-bubble p {
@@ -249,7 +332,7 @@
 }
 .pg-automation .am-panel .is-mark, .pg-automation .am-bubble.is-mark p { text-decoration-color: var(--marker); }
 
-/* 고객 안내: a small phone screen with the message */
+/* 고객 안내: a small phone screen with the message (new ones at the bottom, older ones leave at the top) */
 .pg-automation .am-screen {
   display: flex;
   flex: 1 1 auto;
@@ -274,7 +357,7 @@
 }
 .pg-automation .am-sent { display: flex; align-items: center; gap: var(--sp-1); color: var(--ok-on-stage); font-weight: 500; }
 
-/* the static parcel of the still frame, sitting on the 정산 dock */
+/* parcels */
 .pg-automation .am-parcel {
   position: absolute;
   left: 0;
@@ -297,13 +380,14 @@
 }
 .pg-automation .am-parcel--mine { outline: var(--bw-focus) solid var(--marker); outline-offset: 0; }
 .pg-automation .am-parcel--copy { padding: 0 var(--sp-2); }
-.pg-automation .am-parcel--still { top: -14px; left: 50%; transform: translateX(-50%); }
+/* the still frame's parcel sits on the 정산 dock as its own grid item, so dimming a station never greys it */
+.pg-automation .am-parcel--still { position: relative; grid-area: settle; align-self: start; justify-self: center; margin-top: -14px; }
 .pg-automation .am-flow.is-live .am-parcel--still { display: none; }
 @media (max-width: 959px) {
   .pg-automation .am-parcel__more { display: none; }
 }
 
-/* 손으로 할 때: hand and task note */
+/* 손으로 할 때: hand and task note, hanging on the panel's bottom edge so the values stay readable */
 .pg-automation .am-tag {
   position: absolute;
   left: 0;
@@ -331,37 +415,20 @@
 }
 .pg-automation .am-hand { flex: none; width: var(--sp-4); height: var(--sp-4); }
 .pg-automation .am-flow:not(.is-live):has(.am-mode-manual:checked) .am-tag { display: inline-flex; }
-.pg-automation .am-flow.is-live .am-tag { display: inline-flex; top: var(--sp-9); bottom: auto; visibility: hidden; }
-@media (max-width: 959px) {
-  .pg-automation .am-flow.is-live .am-tag { top: calc(var(--sp-9) - var(--sp-1)); }
-}
-.pg-automation .am-queue {
-  position: absolute;
-  right: var(--sp-2);
-  bottom: calc(-1 * var(--sp-3));
-  z-index: 3;
-  padding: 0 var(--sp-2);
-  border-radius: var(--r-pill);
-  background: var(--warn-on-stage);
-  color: var(--ink);
-  font-size: var(--fs-small);
-  font-weight: 600;
-  line-height: var(--lh-small);
-  white-space: nowrap;
-}
+.pg-automation .am-flow.is-live .am-tag { display: inline-flex; visibility: hidden; }
 
 /* only one of each pair shows, following the switch (works without scripts) */
 .pg-automation .am-only-manual { display: none; }
 .pg-automation .am-flow:has(.am-mode-manual:checked) .am-only-manual { display: inline; }
 .pg-automation .am-flow:has(.am-mode-manual:checked) .am-only-auto { display: none; }
 
-/* 처리 끝난 주문 (desktop) */
+/* 처리 끝난 주문 (desktop), right under the stations */
 .pg-automation .am-done { display: none; }
 @media (min-width: 960px) {
   .pg-automation .am-done {
     grid-area: done;
     display: grid;
-    align-content: end;
+    align-content: start;
     gap: var(--sp-2);
     min-width: 0;
     max-width: 420px;
@@ -397,24 +464,33 @@
   font-variant-numeric: tabular-nums;
 }
 .pg-automation .am-count__why { color: var(--on-stage-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+.pg-automation .am-count__queue { justify-self: start; padding: 0 var(--sp-2); border-radius: var(--r-pill); background: var(--warn-on-stage); color: var(--ink); font-size: var(--fs-small); font-weight: 600; line-height: var(--lh-small); white-space: nowrap; }
 .pg-automation .am-count__note { margin-top: var(--sp-2); color: var(--on-stage-3); font-size: var(--fs-small); line-height: var(--lh-small); max-width: var(--measure-narrow); }
-@media (min-width: 960px) {
-  .pg-automation .am-count { align-content: end; }
-}
 @media (min-width: 1200px) {
   .pg-automation .am-count { grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--sp-7); }
   .pg-automation .am-count > :not(.am-count__note) { grid-column: 1; }
-  .pg-automation .am-count__note { grid-column: 2; grid-row: 1 / span 3; align-self: end; margin: 0; }
+  .pg-automation .am-count__note { grid-column: 2; grid-row: 1 / span 4; align-self: start; margin: 0; }
 }
 
-/* phone: compact panels (the map is two columns there) */
+/* phone: compact panels whose heights never change (one bubble, figures in the head line) */
 @media (max-width: 959px) {
-  .pg-automation .am-panel { padding-top: var(--sp-5); }
   .pg-automation .am-foot { position: absolute; top: var(--sp-5); right: var(--sp-3); margin: 0; padding: 0; border: 0; }
   .pg-automation .am-foot > span:first-child { display: none; }
   .pg-automation .am-foot .am-fig b, .pg-automation .am-line .am-fig b { font-size: var(--fs-ui); line-height: var(--lh-ui); }
-  .pg-automation .am-list--sales { display: none; }
-  .pg-automation .am-screen { padding: 0; border: 0; background: transparent; }
+  .pg-automation .am-line--wait, .pg-automation .am-st--settle .am-kicker { position: absolute; top: var(--sp-5); right: var(--sp-3); line-height: var(--lh-ui); }
+  .pg-automation .am-st--ship .am-chip { display: none; }
+  .pg-automation .am-st--stock .am-chip { position: absolute; right: var(--sp-2); bottom: calc(-1 * var(--sp-3)); z-index: 3; }
+  .pg-automation .am-flow:has(.am-mode-manual:checked) .am-st--stock .am-chip { display: none; }
+  .pg-automation .am-list--stock { gap: 0; }
+  .pg-automation .am-list--stock li { line-height: var(--lh-ui); padding-bottom: var(--sp-1); }
+  .pg-automation .am-list--sales, .pg-automation .am-sent, .pg-automation .am-count__note { display: none; }
+  .pg-automation .am-screen { flex: none; height: 112px; padding: 0; border: 0; background: transparent; }
+  .pg-automation .am-bubble { padding: var(--sp-1) var(--sp-2); line-height: var(--lh-ui); }
+  .pg-automation .am-bubble:not(:last-child) { display: none; }
+  .pg-automation .am-count { align-content: center; }
+}
+@media (max-width: 399px) {
+  .pg-automation .am-line--inv > span:first-child { display: none; }
 }
 
 /* the SVG rails and the parcel layer */
@@ -450,12 +526,65 @@
   .pg-automation .am-flow:not(.has-lines) .am-st--notice .am-panel::before { bottom: auto; top: -1px; left: auto; right: 100%; width: var(--am-colgap); height: 2px; }
 }
 
+/* 내 주문 영수증: the visitor's parcel unfolds into the four changes it made */
+.pg-automation .am-receipt {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  display: grid;
+  gap: var(--sp-3);
+  width: min(320px, 100%);
+  padding: var(--sp-5) var(--sp-5) var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--sh-lg);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-variant-numeric: tabular-nums;
+  transform-origin: 100% 0;
+}
+.pg-automation .am-receipt__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-top: calc(-1 * var(--sp-2)); }
+.pg-automation .am-receipt__title { font-family: var(--f-body); font-size: var(--fs-ui); font-weight: 600; line-height: var(--lh-ui); }
+.pg-automation .am-receipt__close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-right: calc(-1 * var(--sp-2));
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink-2);
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+.pg-automation .am-receipt__close svg { width: 18px; height: 18px; }
+.pg-automation .am-receipt__what { color: var(--ink-2); }
+.pg-automation .am-receipt__list { display: grid; }
+.pg-automation .am-receipt__list li { display: flex; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) 0; border-bottom: var(--bw) dashed var(--line); }
+.pg-automation .am-receipt__list li:first-child { border-top: var(--bw) dashed var(--line); }
+.pg-automation .am-receipt__list span { color: var(--ink-2); }
+.pg-automation .am-receipt__list b { font-weight: 600; white-space: nowrap; }
+.pg-automation .am-receipt__hands { color: var(--ink); font-weight: 500; }
+.pg-automation .am-receipt__hands b { font-weight: 700; }
+.pg-automation .am-receipt__cta { justify-self: stretch; }
+@media (hover: hover) and (pointer: fine) {
+  .pg-automation .am-receipt__close:hover { background: var(--surface-2); }
+}
+@media (max-width: 959px) {
+  .pg-automation .am-receipt { left: 0; width: auto; transform-origin: 50% 100%; }
+}
+
 /* "주문 넣어 보기" */
 .pg-automation .am-composer {
   position: absolute;
-  top: 0;
   left: 0;
   right: 0;
+  bottom: 0;
   z-index: 6;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
@@ -496,6 +625,7 @@
   display: flex;
   align-items: center;
   gap: var(--sp-1);
+  min-width: 80px;
   height: 40px;
   padding: 0 var(--sp-3);
   border: var(--bw-control) solid var(--stage-line-strong);
@@ -515,16 +645,21 @@
   font-variant-numeric: tabular-nums;
 }
 .pg-automation .am-qty__input:focus { outline: none; }
-.pg-automation .am-qty__unit { color: var(--on-stage-2); font-size: var(--fs-small); }
+.pg-automation .am-qty__unit { color: var(--on-stage-2); font-size: var(--fs-small); white-space: nowrap; }
 @media (pointer: coarse) {
   .pg-automation .am-qty__btn, .pg-automation .am-qty__box { height: 48px; }
   .pg-automation .am-qty__btn { width: 48px; }
+}
+@media (max-width: 959px) {
+  .pg-automation .am-composer__items .seg__item { min-height: 48px; }
 }
 @media (hover: hover) and (pointer: fine) {
   .pg-automation .am-qty__btn:hover { border-color: var(--on-stage-2); }
 }
 @media (min-width: 960px) {
   .pg-automation .am-composer {
+    top: 0;
+    bottom: auto;
     left: auto;
     width: max-content;
     grid-template-columns: auto auto auto auto auto;
@@ -715,5 +850,5 @@
 
 /* ============================================================ 1x screens: thin text legibility (studio/reviews/DESKTOP-LEGIBILITY.md) */
 @media (max-resolution: 1.49dppx), (-webkit-max-device-pixel-ratio: 1.49) {
-  .pg-automation .am-tag, .pg-automation .am-queue, .pg-automation .am-count__n, .pg-automation .am-fig b { -webkit-text-stroke: 0; }
+  .pg-automation .am-tag, .pg-automation .am-coach, .pg-automation .am-count__queue, .pg-automation .am-count__n, .pg-automation .am-fig b, .pg-automation .am-prog li.is-on span { -webkit-text-stroke: 0; }
 }

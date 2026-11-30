@@ -840,27 +840,32 @@
     // or Sondeol.demos.load(slug, { js, css }) -> Promise(def or null). Each file is added once.
     var loading = {};
     function addCss(href) {
-      if (!href || doc.querySelector('link[data-demo-css="' + href + '"]')) return;
+      if (!href) return Promise.resolve();
+      var have = doc.querySelector('link[data-demo-css="' + href + '"]');
+      if (have) return have._ready || Promise.resolve();
       var l = doc.createElement('link');
       l.rel = 'stylesheet';
       l.href = href;
       l.setAttribute('data-demo-css', href);
+      l._ready = new Promise(function (res) { l.onload = res; l.onerror = res; setTimeout(res, 3000); });
       doc.head.appendChild(l);
+      return l._ready;
     }
     function load(slug, src) {
       src = src || {};
-      if (defs[slug]) { addCss(src.css); return Promise.resolve(defs[slug]); }
+      var css = addCss(src.css);
+      if (defs[slug]) return css.then(function () { return defs[slug]; });
       if (loading[slug]) return loading[slug];
-      addCss(src.css);
-      if (!src.js) return Promise.resolve(null);
-      loading[slug] = new Promise(function (resolve) {
+      if (!src.js) return css.then(function () { return defs[slug] || null; });
+      var js = new Promise(function (resolve) {
         var sc = doc.createElement('script');
         sc.src = src.js;
         sc.async = false;
-        sc.onload = function () { resolve(defs[slug] || null); };
-        sc.onerror = function () { delete loading[slug]; resolve(null); };
+        sc.onload = function () { resolve(); };
+        sc.onerror = function () { delete loading[slug]; resolve(); };
         doc.head.appendChild(sc);
       });
+      loading[slug] = Promise.all([css, js]).then(function () { return defs[slug] || null; });
       return loading[slug];
     }
     function srcOf(el) { return { js: el.getAttribute('data-demo-src'), css: el.getAttribute('data-demo-css') }; }
