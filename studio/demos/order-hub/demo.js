@@ -294,13 +294,27 @@
         if (draft.open || draft.approved) return;
         draft.open = true;
         drawDraft();
+        room(true);
         drawer.classList.add('is-open');
         addBtn.classList.remove('dk-btn--primary');   // one filled button while the draft waits (P-1)
         said.textContent = '발주서 초안이 준비되었습니다. ' + ITEMS[draft.item].supplier + ' 앞, ' + ITEMS[draft.item].name + ' ' + draft.qty + ITEMS[draft.item].unit;
         dk.emit('draft', { item: draft.item });
         hint();
       }
-      function closeDraft() { draft.open = false; drawer.classList.remove('is-open'); addBtn.classList.add('dk-btn--primary'); }
+      function closeDraft() { draft.open = false; drawer.classList.remove('is-open'); addBtn.classList.add('dk-btn--primary'); room(false); }
+      // low slots (I-1): when the draft would cover the newest row, the sources strip steps aside while it is open
+      function room(on) {
+        if (on === el.classList.contains('is-draft')) return;
+        if (on) {
+          var tr = t.tbody.querySelector('tr:not([hidden])');
+          if (!tr || root.clientWidth >= 1000) return;   // wide: the draft sits beside the stock column
+          if (tr.getBoundingClientRect().bottom <= a.body.getBoundingClientRect().bottom - drawer.offsetHeight) return;
+        }
+        var y0 = stock.getBoundingClientRect().top;
+        el.classList.toggle('is-draft', on);
+        var dy = y0 - stock.getBoundingClientRect().top;
+        if (dy && !dk.reduced) dk.from([stock, main], { y: dy, duration: 0.3, ease: 'out' });
+      }
 
       // a cobalt line from the new row to its stock bar and a floating "-3"; orange when the line is crossed
       var linkSvg = null;

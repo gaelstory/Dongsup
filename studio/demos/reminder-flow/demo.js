@@ -119,7 +119,7 @@
       var log = [];
       var busy = false;          // the clock is moving
 
-      var el = dk.el('div', { class: 'dm-reminder-flow' + (full ? ' is-full' : '') });
+      var el = dk.el('div', { class: 'dm-reminder-flow' + (full ? ' is-full dk-free' : '') });
       root.appendChild(el);
 
       // ---- clock (center column wide, a strip above the sheet when narrow)

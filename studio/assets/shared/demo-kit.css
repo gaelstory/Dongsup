@@ -489,7 +489,7 @@ button.dk-list__item { cursor: pointer; transition: background-color var(--t-fas
 html:not(.js) .dk-stage { min-height: 0; }   /* no script: just the fallback text, no long empty panel */
 /* a long demo opts out with .dk-free on its own element (day-compare, statement-scan, reminder-flow and the
    stacked phone + window layouts are long by design and listed here until their demos carry .dk-free) */
-.dk-page .demo-slot[data-mode="full"] .demo-root > :not(.dk-toast, .dk-pause, .dk-free, .dm-day-compare, .dm-statement-scan, .dm-reminder-flow, .dm-field-app--full, .dm-stock-app--full) { max-height: var(--dk-full-h); }
+.dk-page .demo-slot[data-mode="full"] .demo-root > :not(.dk-toast, .dk-pause, .dk-free) { max-height: var(--dk-full-h); }
 .dk-about { display: grid; gap: var(--sp-8); margin-top: var(--sp-9); }
 .dk-about h2 { font-family: var(--f-display); font-size: var(--fs-h3); font-weight: 700; line-height: var(--lh-h3); margin-bottom: var(--sp-3); }
 .dk-about ul, .dk-more ul { margin: 0; padding: 0; list-style: none; }

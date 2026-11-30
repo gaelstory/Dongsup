@@ -1,5 +1,5 @@
 /* day-compare: 다시 짠 하루 (PLAN-v2.md 5.6), the body of the three "5명 → 2명" design examples.
-   It must read as a design example, never as a customer result: the bar says 예시 데이터, the figures carry 예시,
+   It must read as a design example, never as a customer result: the bar says 예시 데이터, the full figures carry 예시,
    the full page states the 2.9 sentence and shows every assumption.
    One timeline, two planes: "지금" underneath and "다시 짜면" on top, clipped from the left up to the handle.
    split 0 = all 지금, 1 = all 다시 짜면 (SHELL-CONTRACT 6: mount() returns { destroy, setSplit }).
@@ -113,7 +113,7 @@
     var el = dk.el('div', { class: 'dm-day-compare__board', style: { '--v': '0' } }, [names, track]);
     return { el: el, track: track, knob: knob, handle: handle };
   }
-  function figs(dk) {
+  function figs(dk, tag) {   // tag: full only; the mini and the poster already say 예시 데이터 in the bar
     function one(label) {
       var b = dk.el('span', { class: 'dm-day-compare__v dm-day-compare__v--now' }), a = dk.el('span', { class: 'dm-day-compare__v dm-day-compare__v--after' });
       return { el: dk.el('p', { class: 'dm-day-compare__fig' }, [dk.el('span', { class: 'dk-label', text: label }), dk.el('span', { class: 'dm-day-compare__pair' }, [b, dk.el('span', { class: 'dm-day-compare__arrow', 'aria-hidden': 'true', text: '→' }), a])]), b: b, a: a };
@@ -122,7 +122,7 @@
     var legend = dk.el('ul', { class: 'dm-day-compare__legend', 'aria-label': '범례' }, ['r', 'c', 'f'].map(function (k) {
       return dk.el('li', null, [dk.el('span', { class: 'dm-day-compare__sw ' + KIND[k][0], 'aria-hidden': 'true' }), KIND[k][1]]);
     }).concat([dk.el('li', { class: 'dm-day-compare__blank', text: '빈칸은 원래 하던 다른 업무' })]));
-    var el = dk.el('div', { class: 'dm-day-compare__figs' }, [p.el, t.el, dk.el('span', { class: 'tag-ex dm-day-compare__tag', text: '예시' }), legend]);
+    var el = dk.el('div', { class: 'dm-day-compare__figs' }, [p.el, t.el, tag ? dk.el('span', { class: 'tag-ex dm-day-compare__tag', text: '예시' }) : null, legend].filter(Boolean));
     var below = legend.cloneNode(true);   // narrow: the key sits under the board so the board starts higher
     below.classList.add('dm-day-compare__legend--below');
     return { el: el, p: p, t: t, below: below };
@@ -164,7 +164,7 @@
       var lap = null, ro = null, seen = {};
       seen[key] = 1;
 
-      var el = dk.el('div', { class: 'dm-day-compare' + (full ? ' is-full' : '') + (dk.reduced ? ' is-reduced' : '') });
+      var el = dk.el('div', { class: 'dm-day-compare' + (full ? ' is-full dk-free' : '') + (dk.reduced ? ' is-reduced' : '') });
       root.appendChild(el);
       var a = dk.app(el, { title: '다시 짠 하루 (설계 예시)' });
       var body = dk.el('div', { class: 'dm-day-compare__body' });
@@ -182,7 +182,7 @@
         body.appendChild(dk.el('p', { class: 'dm-day-compare__note' }, [dk.el('span', { class: 'tag-ex', text: '예시' }), ' 가상의 회사로 만든 설계 예시입니다. 실제 고객 사례가 아니며, 결과는 회사마다 다릅니다.']));
       }
 
-      var f = figs(dk);
+      var f = figs(dk, full);
       body.appendChild(f.el);
       var bd = null;
       var boardHost = dk.el('div', { class: 'dm-day-compare__bhost', role: 'img' });
@@ -254,7 +254,7 @@
           var tw = bd.trackW || 0, hid = 0;   // the flags never sit on an hour number (P-13)
           Array.prototype.forEach.call(bd.track.querySelectorAll('.dm-day-compare__hr'), function (h, i) {
             var px = (i * 60 / DAY) * tw - v / 100 * tw;
-            var off = tw && ((v >= 14 && px > -84 && px <= 4) || (v <= 86 && px >= -4 && px < 52));
+            var off = tw && !el.classList.contains('is-vert') && ((v >= 14 && px > -84 && px <= 4) || (v <= 86 && px >= -4 && px < 52));
             h.classList.toggle('is-hid', !!off);
             hid += off ? 1 : 0;
           });

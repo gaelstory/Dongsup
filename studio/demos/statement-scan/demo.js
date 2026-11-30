@@ -160,7 +160,7 @@
       var book = BOOK.map(function (b) { return b.slice(); });
       var log = [];
 
-      var el = dk.el('div', { class: 'dm-statement-scan' + (full ? ' is-full' : '') });
+      var el = dk.el('div', { class: 'dm-statement-scan' + (full ? ' is-full dk-free' : '') });
       root.appendChild(el);
       var a = dk.app(el, { title: '거래명세서 읽기' });
 
