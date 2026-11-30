@@ -99,7 +99,7 @@
 .dm-stock-app__sheet { display: flex; flex-direction: column; max-height: 94%; padding: 0; }
 .dm-stock-app__grab { display: block; flex: none; height: 24px; cursor: grab; touch-action: none; }
 .dm-stock-app__grab::before { content: ""; display: block; width: 40px; height: 5px; margin: var(--sp-2) auto 0; border-radius: var(--r-pill); background: var(--line); }
-.dm-stock-app__sbody { flex: 1 1 auto; min-height: 0; padding: 0 var(--sp-4) var(--sp-2); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.dm-stock-app__sbody { flex: 1 1 auto; min-height: 0; padding: 0 var(--sp-4) var(--sp-2); overflow-y: auto; scrollbar-width: none; }
 .dm-stock-app__sbody::-webkit-scrollbar { display: none; }
 .dm-stock-app__shead { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-2); }
 .dm-stock-app__stitle { font-size: var(--fs-ui); font-weight: 600; line-height: var(--lh-ui); }

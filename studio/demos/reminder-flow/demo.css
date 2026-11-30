@@ -47,7 +47,7 @@
 .dm-reminder-flow__grid > .dk-win { grid-area: sheet; }
 .dm-reminder-flow .dk-win__bar { min-height: calc(44px + 2 * var(--sp-2)); }
 .dm-reminder-flow .dk-win__body { display: flex; flex-direction: column; overflow: hidden; }
-.dm-reminder-flow__box { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; container: rfbox / inline-size; }
+.dm-reminder-flow__box { flex: 1 1 auto; min-height: 0; overflow: auto; container: rfbox / inline-size; }
 .dm-reminder-flow__box:focus-visible { outline: var(--bw-focus) solid var(--focus); outline-offset: -2px; }
 .dm-reminder-flow__table th, .dm-reminder-flow__table td { padding: 0 var(--sp-2); }
 .dm-reminder-flow__table th:first-child, .dm-reminder-flow__table td:first-child { padding-left: var(--sp-4); }

@@ -15,7 +15,7 @@
 
 /* body: board (+ side panel on wide full screens) */
 .dm-followup-board__body { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100%; min-height: 0; }
-.dm-followup-board__main { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.dm-followup-board__main { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; }
 .dm-followup-board__board {
   display: grid;
   grid-auto-flow: column;
@@ -153,7 +153,7 @@
 .dm-followup-board__pname { font-size: var(--fs-ui); font-weight: 600; line-height: var(--lh-ui); }
 .dm-followup-board__pname:focus { outline: none; }
 .dm-followup-board__close { border-color: transparent; border-radius: var(--r-pill); background: var(--surface-2); }
-.dm-followup-board__pbody { flex: 1 1 auto; min-height: 0; padding: var(--sp-3) var(--sp-4) var(--sp-4); overflow-y: auto; overscroll-behavior: contain; }
+.dm-followup-board__pbody { flex: 1 1 auto; min-height: 0; padding: var(--sp-3) var(--sp-4) var(--sp-4); overflow-y: auto; }
 .dm-followup-board__pfoot { display: flex; flex-wrap: wrap; gap: var(--sp-2); flex: none; padding: var(--sp-3) var(--sp-4); border-top: var(--bw) solid var(--line); }
 .dm-followup-board__pfoot .dk-btn { flex: 1 1 auto; }
 .dm-followup-board__pempty { padding: var(--sp-8) var(--sp-2); color: var(--ink-3); font-size: var(--fs-small); text-align: center; }

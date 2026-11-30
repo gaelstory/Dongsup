@@ -89,7 +89,6 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
-  overscroll-behavior: contain;
   border: var(--bw) solid var(--line);
   border-radius: var(--r-sm);
   container: ssbox / inline-size;

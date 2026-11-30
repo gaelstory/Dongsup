@@ -74,7 +74,6 @@
   flex: 1 1 auto;
   min-height: 96px;   /* a row and a half stays visible under the drawer (I-1) */
   overflow: auto;
-  overscroll-behavior: contain;
   border: var(--bw) solid var(--line);
   border-radius: var(--r-sm);
   container: ohbox / inline-size;
@@ -183,7 +182,7 @@
 .dm-order-hub__qty { color: var(--ink); font-weight: 600; }
 .dm-order-hub__qin { display: inline-block; width: 6em; min-height: 40px; margin: 0 var(--sp-1); vertical-align: middle; }
 .dm-order-hub__dact { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); }
-.dm-order-hub__detail { gap: var(--sp-4); padding: var(--sp-4); overflow: auto; overscroll-behavior: contain; border-radius: var(--r-sm); box-shadow: var(--sh-md); }
+.dm-order-hub__detail { gap: var(--sp-4); padding: var(--sp-4); overflow: auto; border-radius: var(--r-sm); box-shadow: var(--sh-md); }
 .dm-order-hub__detail .dm-order-hub__dact { margin-top: auto; justify-content: flex-start; }
 .dm-order-hub__dl { display: grid; gap: var(--sp-2); font-size: var(--fs-small); line-height: var(--lh-small); }
 .dm-order-hub__dl > div { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: var(--sp-3); }
