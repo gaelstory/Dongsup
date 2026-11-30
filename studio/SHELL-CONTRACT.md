@@ -287,7 +287,13 @@ stops its ScrollTrigger link. Under reduced motion `setSplit` may be ignored (th
   `min(800px, max(480px, 100svh - --dk-chrome))`; `--dk-chrome` is measured by `dk.page()` (top bar + notice + paddings),
   so the main action is on the first screen. A demo that must be long adds `.dk-free` to its own element (day-compare,
   statement-scan, reminder-flow and the stacked phone + window layouts are exempt in demo-kit.css until they carry it).
-  With scripts off `.dk-stage` loses its 560px minimum.
+  With scripts off `.dk-stage` loses its 560px minimum, and on every page a `.stage` holding a `.demo-slot` (and the slot's
+  parent and the slot) drop their fixed heights, so the fallback panel (now a solid `--c-raised` panel) is all you see.
+- **Hint dot on small targets**: on a target narrower than 160px or lower than 40px, `dk.hint()` and `Sondeol.hint()` put the
+  dot on the outer top-right corner (`.dk-hint--corner`, `.hint-dot--corner`) so it never touches the label.
+- **Mount re-entrancy**: an instance is registered before `def.mount()` runs, so a demo that moves focus inside its own
+  `mount()` (or a restart with focus inside) cannot trigger a second mount; `mount()` during a mount of the same slot
+  returns the one in progress.
 - **Touch**: `.seg__item` 44px, `.calc__range` 44px, `.cta-band__contact a` and `.demo-slot__fallback a` 48px on phones.
 - **Removed**: `overscroll-behavior: contain` on kit scroll boxes (it trapped page scrolling on phones).
 

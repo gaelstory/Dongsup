@@ -284,7 +284,8 @@
     if (!target) return null;
     var host = /^(INPUT|SELECT|TEXTAREA|IMG)$/.test(target.tagName) ? target.parentNode : target;
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
-    var dot = dk.el('span', { class: 'dk-hint', 'aria-hidden': 'true' });
+    // small targets ("닫기", "발주 승인"): the dot sits on the outer corner, clear of the text
+    var dot = dk.el('span', { class: 'dk-hint' + (host.offsetWidth < 160 || host.offsetHeight < 40 ? ' dk-hint--corner' : ''), 'aria-hidden': 'true' });
     host.classList.add('dk-hinted');
     host.appendChild(dot);
     var off = function () { dot.remove(); host.classList.remove('dk-hinted'); target.removeEventListener('click', off); };

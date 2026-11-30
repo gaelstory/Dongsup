@@ -332,6 +332,7 @@
   box-shadow: 0 0 0 2px var(--surface);
   pointer-events: none;
 }
+.dk-hint--corner { top: -5px; right: -5px; }
 .dk-hint::after {
   content: "";
   position: absolute;

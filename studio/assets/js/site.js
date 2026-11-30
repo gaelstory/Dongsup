@@ -800,6 +800,7 @@
     function mount(slug, el, extra) {
       var def = defs[slug];
       if (!el) return null;
+      if (el._mounting) { var cur = find(el); return cur ? api(cur) : null; }   // a focus move inside def.mount() must not mount twice
       var old = find(el);
       if (old) destroy(old);
       if (!def) { console.info('[손덜] 등록되지 않은 데모: ' + slug); return null; }
@@ -824,17 +825,21 @@
       inst.dk = S.dk && S.dk.scope ? S.dk.scope(host, opts, onState) : bareScope(onState);
       opts.dk = inst.dk;
       opts.restart = function () { reset(inst); };
+      instances.push(inst);          // registered first: focusin handlers that run during def.mount() find it
+      el._mounting = true;
       try {
         inst.handle = def.mount(host, opts) || {};
       } catch (err) {
         console.error('[손덜] 데모를 그리지 못했습니다: ' + slug, err);
+        instances.splice(instances.indexOf(inst), 1);
         try { inst.dk.destroy(); } catch (e) { /* ignore */ }
         host.remove();
         return null;
+      } finally {
+        el._mounting = false;
       }
       el.classList.add('is-mounted');
       el.setAttribute('data-mounted', slug);
-      instances.push(inst);
       var io = life();
       if (io) io.observe(el);
       if (doc.hidden) inst.dk.pause('hidden');
@@ -942,7 +947,7 @@
     var host = /^(INPUT|SELECT|TEXTAREA|IMG)$/.test(target.tagName) ? target.parentNode : target;
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
     var dot = doc.createElement('span');
-    dot.className = 'hint-dot';
+    dot.className = 'hint-dot' + (host.offsetWidth < 160 || host.offsetHeight < 40 ? ' hint-dot--corner' : '');
     dot.setAttribute('aria-hidden', 'true');
     host.appendChild(dot);
     target.addEventListener('click', function () { dot.remove(); }, { once: true });

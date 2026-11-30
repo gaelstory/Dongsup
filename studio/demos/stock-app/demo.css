@@ -168,7 +168,7 @@
 @container dk (min-width: 560px) { .dm-stock-app__c-p { display: table-cell; } }
 @container dk (min-width: 760px) {
   .dm-stock-app--pair, .dm-stock-app--full { grid-template-columns: auto 64px minmax(0, 1fr); gap: 0; align-items: stretch; height: 100%; }
-  .dm-stock-app--full { height: 680px; }
+  .dm-stock-app--full { height: min(680px, var(--dk-full-h, 680px)); }
   .dm-stock-app--pair .dm-stock-app__phonecol, .dm-stock-app--full .dm-stock-app__phonecol { height: 100%; }
   .dm-stock-app__link { position: relative; display: block; align-self: center; height: 0; margin: 0 var(--sp-2); border-top: var(--bw-focus) dashed var(--c-line-strong); }
   .dm-stock-app__link-dot { position: absolute; top: -7px; left: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--c-link); opacity: 0; }

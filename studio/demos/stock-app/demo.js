@@ -668,7 +668,7 @@
 		var clock = function () { min += 3; return Math.floor(min / 60) + ':' + ('0' + min % 60).slice(-2); };
 		var lapOn = true, slot = root.parentNode;
 		var restart = function (b) { if (REF && doc.activeElement === b) REF.add(slot); dk.restart(); };
-		var wrap = el('div', { class: P + ' ' + P + '--' + (bare ? 'bare' : mode) });
+		var wrap = el('div', { class: P + ' ' + P + '--' + (bare ? 'bare' : mode) + (mode === 'full' ? ' dk-free' : '') });
 		root.appendChild(wrap);
 		var col = el('div', { class: P + '__phonecol' });
 		wrap.appendChild(col);
