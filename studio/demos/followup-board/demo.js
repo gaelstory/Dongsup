@@ -489,7 +489,7 @@
 				if (chip) dk.fromTo(chip, { scale: 0.9, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.25, ease: 'out', delay: 0.3 });
 				await step.wait(900);
 				if (chats) { chats.remove(); chats = null; }
-			}, { onStop: stop });
+			}, { onStop: stop, controls: opts.pause === false ? el('div') : null });
 		}
 		return { destroy: function () {} };
 	}

@@ -576,7 +576,8 @@
 		}
 		// pause control: in the status row of the (first) phone
 		var status = el('div', { class: P + '__status' });
-		if (bare) { var pad = parseFloat(getComputedStyle(root.parentNode).paddingTop) || 0; status.classList.add(pad >= 40 ? P + '__status--up' : P + '__status--in'); phones[0].app.parentNode.appendChild(status); }
+		if (opts.pause === false) { /* the host shows its own pause control: ours stays detached */ }
+		else if (bare) { var pad = parseFloat(getComputedStyle(root.parentNode).paddingTop) || 0; status.classList.add(pad >= 40 ? P + '__status--up' : P + '__status--in'); phones[0].app.parentNode.appendChild(status); }
 		else phones[0].screen.appendChild(status);
 
 		/* ---------------- the next place to press, across roles and phones */

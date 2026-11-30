@@ -50,6 +50,7 @@
   --focus: #2746F5;
   --focus-on-stage: #F4E84A;
   --header-glass: rgba(244, 246, 248, .86);
+  --header-glass-dark: rgba(11, 18, 32, .86);   /* the header while it sits over a dark surface */
   --scrim: rgba(12, 20, 32, .48);
 
   /* office things: inside drawings only, never for text or UI (2.2) */
@@ -66,6 +67,7 @@
   --f-display: "Gothic A1", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
   --f-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
   --fs-display: clamp(2.5rem, 7.2vw, 6.5rem);
+  --fs-display-1l: clamp(2.5rem, 5.55vw, 5rem);   /* a one-line page h1 that leaves the first screen to the stage */
   --fs-h2: clamp(1.875rem, 4vw, 3.25rem);
   --fs-h3: clamp(1.375rem, 2.2vw, 1.75rem);
   --fs-lead: clamp(1.0625rem, 1.5vw, 1.25rem);
@@ -98,7 +100,7 @@
   --sp-11: 80px;
   --sp-12: 96px;
   --sp-13: 128px;
-  --section: clamp(88px, 11vw, 160px);
+  --section: clamp(88px, 11vw, 128px);
   --head-gap: var(--sp-7);         /* title group to content: 32px phone, 48px from 768px */
   --gutter: clamp(16px, 4vw, 48px);
   --w-wrap: 1240px;
@@ -122,6 +124,10 @@
   --sh-lg: 0 2.8px 2.2px rgba(0,0,0,.034), 0 6.7px 5.3px rgba(0,0,0,.048), 0 12.5px 10px rgba(0,0,0,.06),
            0 22.3px 17.9px rgba(0,0,0,.072), 0 41.8px 33.4px rgba(0,0,0,.086), 0 100px 80px rgba(0,0,0,.12);
   --sh-on-stage: 0 0 0 1px #2B3852, 0 12px 32px rgba(3,6,14,.5);
+  --sh-sheet: 0 0 0 1px rgba(0,0,0,.06), 0 -1px 1px -.5px rgba(0,0,0,.06), 0 -6px 12px -4px rgba(0,0,0,.1), 0 -16px 32px -12px rgba(0,0,0,.12);   /* bottom sheets: light falls on the top edge */
+  --ring: 0 0 0 var(--bw-focus) var(--brand);                 /* selected / highlighted outline (not focus) */
+  --ring-on-stage: 0 0 0 var(--bw-focus) var(--brand-on-stage);
+  --ring-warn: 0 0 0 var(--bw-control) var(--warn);           /* "확인 필요" outline */
 
   /* motion (2.7) */
   --ease-out: cubic-bezier(.23, 1, .32, 1);
@@ -444,6 +450,40 @@ main:focus { outline: none; }
 .chip--warn { background: var(--warn-tint); color: var(--warn); }
 .chip--danger { background: var(--danger-tint); color: var(--danger); }
 .chip--info { background: var(--brand-tint); color: var(--brand-deep); }
+/* on a dark surface (inside .stage, .cta-band, .on-stage, or with .chip--dark anywhere): an outlined chip */
+:is(.stage:not(.stage--light), .cta-band, .on-stage) .chip, .chip--dark { background: transparent; box-shadow: inset 0 0 0 var(--bw) currentColor; color: var(--on-stage-2); }
+:is(.stage:not(.stage--light), .cta-band, .on-stage) .chip--ok, .chip--dark.chip--ok { color: var(--ok-on-stage); }
+:is(.stage:not(.stage--light), .cta-band, .on-stage) .chip--warn, .chip--dark.chip--warn { color: var(--warn-on-stage); }
+:is(.stage:not(.stage--light), .cta-band, .on-stage) .chip--danger, .chip--dark.chip--danger { color: var(--danger-on-stage); }
+:is(.stage:not(.stage--light), .cta-band, .on-stage) .chip--info, .chip--dark.chip--info { color: var(--brand-on-stage); }
+:is(.stage:not(.stage--light), .cta-band, .on-stage) :is(.on-light, .stage--light) .chip { box-shadow: none; }
+
+/* "press here next" on a page (Sondeol.hint(el) places it; same look as the kit's .dk-hint) */
+.hint-dot {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  z-index: 4;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--brand);
+  box-shadow: 0 0 0 2px var(--surface);
+  pointer-events: none;
+}
+:is(.stage:not(.stage--light), .cta-band, .on-stage) .hint-dot { background: var(--brand-on-stage); box-shadow: 0 0 0 2px var(--stage); }
+.hint-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px currentColor;
+  color: var(--brand);
+  opacity: 0;
+  animation: hint-ring 2s var(--ease-out) 2;
+}
+:is(.stage:not(.stage--light), .cta-band, .on-stage) .hint-dot::after { color: var(--brand-on-stage); }
+@keyframes hint-ring { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(3); opacity: 0; } }
 
 /* ============================================================ logo (1.4) */
 .logo {
@@ -490,7 +530,25 @@ main:focus { outline: none; }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .site-header.is-scrolled { background: var(--bg); }
+  .site-header.is-dark { background: var(--stage); }
 }
+/* no script: a solid bar (nothing tracks the scroll) and an outline CTA (the page's own primary is filled) */
+html:not(.js) .site-header { background: var(--bg); box-shadow: 0 1px 0 var(--line); }
+html:not(.js) .site-header__cta { background: transparent; border-color: var(--ink); color: var(--ink); }
+/* over a dark band or stage (site.js sets .is-dark) the header turns dark too, instead of a pale glass bar */
+.site-header.is-dark {
+  background: var(--header-glass-dark);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  backdrop-filter: saturate(1.4) blur(12px);
+  box-shadow: 0 1px 0 var(--stage-line);
+  --c-focus: var(--focus-on-stage);
+}
+.site-header.is-dark .logo { --logo-ink: var(--on-stage); --logo-cut: var(--stage); }
+.site-header.is-dark .tabs__item, .site-header.is-dark .site-header__tel { color: var(--on-stage-2); }
+.site-header.is-dark .tabs__item[aria-current="page"] { color: var(--on-stage); }
+.site-header.is-dark .tabs__item[aria-current="page"]::after { background: var(--brand-on-stage); }
+.site-header.is-dark[data-cta="quiet"] .site-header__cta, .dock-on .site-header.is-dark .site-header__cta { border-color: var(--on-stage-2); color: var(--on-stage); }
+.site-header .logo, .tabs__item, .site-header__tel { transition: color var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out); }
 .site-header__bar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -584,6 +642,9 @@ main:focus { outline: none; }
   .tabs__item:hover { color: var(--ink); background: var(--surface-2); }
   .site-header__tel:hover { color: var(--ink); }
   .site-header[data-cta="quiet"] .site-header__cta:hover { background: var(--surface); }
+  .site-header.is-dark .tabs__item:hover { color: var(--on-stage); background: var(--stage-2); }
+  .site-header.is-dark .site-header__tel:hover { color: var(--on-stage); }
+  .site-header.is-dark[data-cta="quiet"] .site-header__cta:hover { background: var(--stage-2); }
 }
 body[data-page="request"] .site-header__cta { display: none; }
 
@@ -762,7 +823,10 @@ body[data-page="request"] .site-header__cta { display: none; }
 .seg__glider .seg__item { color: var(--ink); }
 .seg.no-anim .seg__thumb, .seg.no-anim .seg__glider { transition: none; }
 .seg--sm .seg__item { min-height: 32px; padding: 0 var(--sp-3); font-size: var(--fs-small); }
-@media (pointer: coarse) { .seg--sm .seg__item { min-height: 40px; } }
+@media (pointer: coarse) {
+  .seg__item, .seg--sm .seg__item { min-height: 44px; }
+  .seg__item input { top: calc(-1 * var(--sp-1)); bottom: calc(-1 * var(--sp-1)); height: auto; }
+}
 .seg--block { display: flex; width: 100%; }
 .seg--block .seg__item { flex: 1 1 0; }
 @media (hover: hover) and (pointer: fine) {
@@ -1042,9 +1106,11 @@ body[data-page="request"] .site-header__cta { display: none; }
 }
 .cta-band__contact li { display: flex; align-items: center; gap: var(--sp-2); min-height: 44px; }
 .cta-band__contact a, .cta-band__contact [data-cfg] { color: var(--on-stage); font-variant-numeric: tabular-nums; }
+.cta-band__contact a { display: inline-flex; align-items: center; min-height: 48px; }
 @media (min-width: 960px) {
   .cta-band { padding-block: var(--sp-12); }
   .cta-band__contact li { min-height: 32px; }
+  .cta-band__contact a { min-height: 32px; }
 }
 
 /* ============================================================ toast */
@@ -1117,6 +1183,7 @@ body[data-page="request"] .site-header__cta { display: none; }
 }
 .demo-slot__fallback strong { color: var(--c-text); font-size: var(--fs-h3); font-family: var(--f-display); font-weight: 700; line-height: var(--lh-h3); }
 .demo-slot__fallback p { max-width: var(--measure); }
+.demo-slot__fallback a { display: inline-flex; align-items: center; min-height: 48px; }
 
 /* ============================================================ calculator (6.2, built by calc.js) */
 .calc { display: grid; gap: var(--sp-7); }
@@ -1171,6 +1238,8 @@ body[data-page="request"] .site-header__cta { display: none; }
 .calc__input:focus { outline: none; }
 .calc__unit { flex: none; margin-left: var(--sp-2); color: var(--ink-2); }
 .calc__range { width: 100%; height: 32px; margin: 0; accent-color: var(--brand); cursor: pointer; }
+@media (pointer: coarse) { .calc__range { height: 44px; } }
+.calc__side { display: grid; gap: var(--sp-7); align-content: start; min-width: 0; }
 .calc__ends { display: flex; justify-content: space-between; color: var(--ink-3); font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; }
 .calc__picks { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .calc__pick {
@@ -1333,7 +1402,7 @@ ol.calc__lines { padding-left: 1.4em; list-style: decimal; }
     -webkit-text-stroke: .25px currentColor;
   }
   :is(.stage, .cta-band, .site-footer, .on-stage, .calc__result) :is(h1, h2, h3, h4, strong, b, svg, .h-display, .h2, .h3, .figure,
-    .calc__num, .calc__affix, .price__num, .btn--on-stage, .tag-ex, .seg__glider, .stage--light, .on-light, .dk-app, .dk-win, .dk-phone__screen) {
+    .calc__num, .calc__affix, .price__num, .btn--on-stage, .tag-ex, .seg__glider, .stage--light, .on-light, .no-stroke, .dk-app, .dk-win, .dk-phone__screen) {
     -webkit-text-stroke: 0;
   }
 }

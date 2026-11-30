@@ -1,6 +1,7 @@
 /* 손덜 데모 field-app: 현장 접수 앱 (PLAN-v2.md 5.7). Phone app (오늘, 새 접수, 완료, 상세, 완료 안내) and, in pair/full
 	 mode, the office table it feeds. All data invented (예시). opts: mode mini|pair|full, frame:false (use the host's phone
-	 screen), auto:false (no first lap), screen:'form' (open on 새 접수). Events: submit, status, sent. */
+	 screen), auto:false (no first lap), screen:'form' (open on 새 접수), prefill:true (새 접수 filled, no lap), pause:false
+	 (no own pause button: the host has one). Events: submit, status, sent. */
 (function () {
 	'use strict';
 	var S = window.Sondeol;
@@ -692,7 +693,9 @@
 		var dk = opts.dk, mode = opts.mode === 'pair' || opts.mode === 'full' ? opts.mode : 'mini';
 		var bare = opts.frame === false;
 		if (bare) mode = 'mini';
-		var st = { jobs: seed(), tab: opts.screen === 'form' ? 'form' : 'today', form: { name: '', addr: '', sym: '', photo: false }, made: 0, last: 0, busy: false };
+		var prefill = opts.prefill === true;
+		var st = { jobs: seed(), tab: prefill || opts.screen === 'form' ? 'form' : 'today', made: 0, last: 0, busy: false,
+			form: prefill ? { name: NEW.name, addr: NEW.addr, sym: NEW.sym, photo: true } : { name: '', addr: '', sym: '', photo: false } };
 		var min = 15 * 60 + 37;
 		var clock = function () { min += 3; return Math.floor(min / 60) + ':' + ('0' + min % 60).slice(-2); };
 		var lapOn = true;
@@ -712,7 +715,8 @@
 		var app = createApp({ host: col, dk: dk, st: st, frame: !bare, width: mode === 'mini' ? null : 300, office: office, clock: clock, quiet: function () { return lapOn; } });
 		// pause button: in the phone's status row (right of the island)
 		var status = el('div', { class: P + '__status' });
-		if (bare) { var pad = parseFloat(getComputedStyle(root.parentNode).paddingTop) || 0; status.classList.add(pad >= 40 ? P + '__status--up' : P + '__status--in'); col.appendChild(status); }
+		if (opts.pause === false) { /* host has its own */ }
+		else if (bare) { var pad = parseFloat(getComputedStyle(root.parentNode).paddingTop) || 0; status.classList.add(pad >= 40 ? P + '__status--up' : P + '__status--in'); col.appendChild(status); }
 		else app.screen.appendChild(status);
 
 		var E = app.el;
@@ -728,7 +732,7 @@
 			else if (reason === 'takeover' && st.tab === 'form') { st.form.name = E.fName.value; st.form.addr = E.fAddr.value; }
 			app.hintNext();
 		}
-		if (opts.auto === false) { lapOn = false; app.hintNext(); }
+		if (prefill || opts.auto === false) { lapOn = false; app.hintNext(); }
 		else {
 			dk.auto(async function (step) {
 				await step.wait(900);

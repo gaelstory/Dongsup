@@ -690,7 +690,8 @@
 			app.hintNext();
 		}
 		var status = el('div', { class: P + '__status' });
-		if (bare) { var pad = parseFloat(getComputedStyle(root.parentNode).paddingTop) || 0; status.classList.add(pad >= 40 ? P + '__status--up' : P + '__status--in'); col.appendChild(status); }
+		if (opts.pause === false) { /* the host shows its own pause control: ours stays detached */ }
+		else if (bare) { var pad = parseFloat(getComputedStyle(root.parentNode).paddingTop) || 0; status.classList.add(pad >= 40 ? P + '__status--up' : P + '__status--in'); col.appendChild(status); }
 		else app.screen.appendChild(status);
 
 		var E = app.el;
