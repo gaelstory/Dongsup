@@ -13,6 +13,8 @@
 .pg-apps .pg-apps-hero__wrap { position: relative; margin-top: var(--sp-5); }
 @media (min-width: 960px) {
   .pg-apps .pg-apps-hero { padding-top: var(--sp-6); }
+  /* one step down from the display size (as the 홈페이지 page does) so more of the phone is in the first screen */
+  .pg-apps .pg-apps-hero .h-display { font-size: calc(var(--fs-display) * .85); }
   .pg-apps .pg-apps-hero__cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-7); }
   .pg-apps .pg-apps-hero__wrap { margin-top: var(--sp-6); }
 }
