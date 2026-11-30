@@ -194,7 +194,8 @@ Page side: `<div class="demo-slot" data-demo="order-hub" data-mode="mini" [data-
 + no-script content `<div class="demo-slot__fallback"><strong>…이름…</strong><p>…learn…</p><a class="link" href="../demos/order-hub/index.html">전체 화면으로 열기</a></div>`.
 The slot needs a height from page CSS (minis: 520-560). site.js mounts it 200px before view, pauses it off screen and in
 hidden tabs; `data-manual` slots are yours: `const h = Sondeol.demos.mount(slug, el, { mode: 'mini' })` (mounting again
-destroys the previous demo; `h.pause() .resume() .reset() .destroy()`). `data-mode="poster"` draws `poster()` only.
+destroys the previous demo; `h.pause() .resume() .reset() .destroy()`, and `h.api` is the object your `mount()`
+returned, for demo-specific methods; `Sondeol.demos.instance(el)` gives the same handle for auto-mounted slots). `data-mode="poster"` draws `poster()` only.
 B4: build a phone with `Sondeol.dk.phone(container)` → `{ phone, screen }`, clear your assembly parts out of `screen`, then
 `Sondeol.demos.mount('field-app', screen, { frame: false })`; demos call `dk.phone(root)` and it honours `frame:false`.
 **Scoped kit (`opts.dk`)**: `dk.wait(ms)` (pauses with the demo; never resolves after destroy, so sequences just stop),
@@ -244,6 +245,11 @@ script, `<meta name="robots" content="noindex">`, `<meta name="theme-color" cont
 ```
 The back link goes back in history when the visitor came from this site, else to `../index.html`. If `[data-dk-more]` has
 no links, the kit fills the next three from `dk.catalog`.
+
+**`day-compare` extra (pages 종합 S4, 자동화 S3, 업무앱 S5 drive it by scroll):** its `mount()` returns
+`{ destroy(), setSplit(p) }` where `p` 0 = all "지금", 1 = all "다시 짜면" (moves the handle, the clip and the range input
+without animation), and calls `dk.emit('grab')` when the visitor drags the handle or uses the range/segment, so the page
+stops its ScrollTrigger link. Under reduced motion `setSplit` may be ignored (the demo shows its 50/50 still + segment).
 
 ## 7. Things that bite
 - `.seg` gets a thumb and a label copy appended after its items: select items with `.seg__item`, not bare `:nth-child`.

@@ -729,6 +729,7 @@
         slug: inst.slug,
         el: inst.el,
         root: inst.root,
+        api: inst.handle,          // the object the demo's mount() returned (its own extra methods live here)
         pause: function () { inst.dk.pause('manual'); },
         resume: function () { inst.dk.resume('manual'); },
         reset: function () { reset(inst); },
