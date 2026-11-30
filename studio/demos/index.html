@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>손덜 체험 데모</title>
+  <meta name="description" content="가상의 데이터로 만든 체험용 화면 9개입니다. 주문, 서류, 예약 안내, 현황, 현장 접수, 재고, 결재, 고객 관리를 직접 눌러 볼 수 있습니다.">
+  <meta name="theme-color" content="#F4F6F8">
+  <meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="손덜">
+  <meta property="og:title" content="손덜 체험 데모"><meta property="og:description" content="가상의 데이터로 만든 체험용 화면 9개입니다. 주문, 서류, 예약 안내, 현황, 현장 접수, 재고, 결재, 고객 관리를 직접 눌러 볼 수 있습니다.">
+  <!-- ★ 배포 주소가 정해지면 주석을 풀고 채우세요.
+  <meta property="og:url" content="https://[배포 주소]/demos/index.html">
+  <meta property="og:image" content="https://[배포 주소]/[미리보기 이미지].jpg"> -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='1' y='3' width='24' height='24' rx='6' fill='%230C1420'/%3E%3Crect x='6' y='13' width='14' height='4' rx='2' fill='%23FFFFFF'/%3E%3Ccircle cx='23' cy='5' r='4' fill='%23F4E84A' stroke='%23FFFFFF' stroke-width='1.5'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <link rel="stylesheet" href="../assets/shared/demo-kit.css">
+  <link rel="stylesheet" href="order-hub/demo.css">
+  <link rel="stylesheet" href="statement-scan/demo.css">
+  <link rel="stylesheet" href="reminder-flow/demo.css">
+  <link rel="stylesheet" href="owner-dashboard/demo.css">
+  <link rel="stylesheet" href="day-compare/demo.css">
+  <link rel="stylesheet" href="field-app/demo.css">
+  <link rel="stylesheet" href="stock-app/demo.css">
+  <link rel="stylesheet" href="approval-app/demo.css">
+  <link rel="stylesheet" href="followup-board/demo.css">
+  <link rel="stylesheet" href="demos.css">
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="../assets/js/config.js" defer></script>
+  <script src="../assets/vendor/gsap/gsap.min.js" defer></script>
+  <script src="../assets/js/site.js" defer></script>
+  <script src="../assets/shared/demo-kit.js" defer></script>
+  <script src="order-hub/demo.js" defer></script>
+  <script src="statement-scan/demo.js" defer></script>
+  <script src="reminder-flow/demo.js" defer></script>
+  <script src="owner-dashboard/demo.js" defer></script>
+  <script src="day-compare/demo.js" defer></script>
+  <script src="field-app/demo.js" defer></script>
+  <script src="stock-app/demo.js" defer></script>
+  <script src="approval-app/demo.js" defer></script>
+  <script src="followup-board/demo.js" defer></script>
+</head>
+<body data-page="demo">
+  <!-- shell:header:start -->
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  <header class="site-header" data-header>
+    <div class="site-header__bar wrap">
+      <a class="logo" href="../index.html" aria-label="손덜 첫 페이지로"><svg class="logo__mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect class="logo__sq" x="1" y="3" width="24" height="24" rx="6"/><rect class="logo__slot" x="6" y="13" width="14" height="4" rx="2"/><circle class="logo__dot" cx="23" cy="5" r="4"/></svg><span class="logo__word" data-cfg="name">손덜</span></a>
+      <nav class="tabs" aria-label="서비스">
+        <a class="tabs__item" href="../index.html" data-tab="total">종합솔루션</a>
+        <a class="tabs__item" href="../homepage/index.html" data-tab="homepage">홈페이지</a>
+        <a class="tabs__item" href="../automation/index.html" data-tab="automation">자동화 시스템</a>
+        <a class="tabs__item" href="../apps/index.html" data-tab="apps">업무앱</a>
+      </nav>
+      <a class="site-header__tel" href="tel:01000000000" data-cfg-tel><span class="visually-hidden">전화 </span><span data-cfg="phone">010-0000-0000</span></a>
+      <a class="btn btn--primary btn--sm site-header__cta" href="../request/index.html" data-intent='{"services":["total"]}'>무료 진단 신청</a>
+    </div>
+  </header>
+  <!-- shell:header:end -->
+  <main id="main" tabindex="-1" class="pg-demos">
+    <section class="section pg-demos__hero">
+      <div class="wrap">
+        <h1 class="h-display pg-demos__title">직접 눌러 보는 체험 데모</h1>
+        <p class="lead measure pg-demos__lead">가상의 데이터로 만든 체험용 화면 9개입니다. 실제로 만들어 드리는 화면은 사장님 회사의 일에 맞춰 달라집니다.</p>
+      </div>
+    </section>
+    <section class="section section--flush-top pg-demos__group" aria-labelledby="pg-demos-auto">
+      <div class="wrap">
+        <h2 class="h2 pg-demos__h2" id="pg-demos-auto">자동화 시스템 5개</h2>
+        <ul class="pg-demos__grid">
+          <li class="pg-demos__item">
+            <div class="demo-slot pg-demos__poster on-stage" data-demo="order-hub" data-mode="poster" aria-hidden="true">
+              <div class="demo-slot__fallback pg-demos__fb"><span class="pg-demos__ph pg-demos__ph--win"><i></i><i></i><i></i><i></i></span></div>
+            </div>
+            <h3 class="pg-demos__name"><a href="order-hub/index.html">주문이 알아서 모이는 화면</a></h3>
+            <p class="pg-demos__pain">판매처마다 들어온 주문을 매일 손으로 한 표에 합칩니다. 품절은 뒤늦게 압니다.</p>
+            <p class="pg-demos__open" aria-hidden="true">열어 보기</p>
+          </li>
+          <li class="pg-demos__item">
+            <div class="demo-slot pg-demos__poster on-stage" data-demo="statement-scan" data-mode="poster" aria-hidden="true">
+              <div class="demo-slot__fallback pg-demos__fb"><span class="pg-demos__ph pg-demos__ph--win"><i></i><i></i><i></i><i></i></span></div>
+            </div>
+            <h3 class="pg-demos__name"><a href="statement-scan/index.html">거래명세서 사진을 표로</a></h3>
+            <p class="pg-demos__pain">명세서를 보며 하루에 몇 시간씩 타이핑합니다.</p>
+            <p class="pg-demos__open" aria-hidden="true">열어 보기</p>
+          </li>
+          <li class="pg-demos__item">
+            <div class="demo-slot pg-demos__poster on-stage" data-demo="reminder-flow" data-mode="poster" aria-hidden="true">
+              <div class="demo-slot__fallback pg-demos__fb"><span class="pg-demos__ph pg-demos__ph--win"><i></i><i></i><i></i><i></i></span><span class="pg-demos__ph pg-demos__ph--phone pg-demos__ph--small"><i></i><i></i></span></div>
+            </div>
+            <h3 class="pg-demos__name"><a href="reminder-flow/index.html">예약 안내가 알아서 나가는 흐름</a></h3>
+            <p class="pg-demos__pain">전날 손님마다 문자를 돌립니다. 빠뜨리면 손님이 오지 않습니다.</p>
+            <p class="pg-demos__open" aria-hidden="true">열어 보기</p>
+          </li>
+          <li class="pg-demos__item">
+            <div class="demo-slot pg-demos__poster on-stage" data-demo="owner-dashboard" data-mode="poster" aria-hidden="true">
+              <div class="demo-slot__fallback pg-demos__fb"><span class="pg-demos__ph pg-demos__ph--win"><i></i><i></i><i></i><i></i></span></div>
+            </div>
+            <h3 class="pg-demos__name"><a href="owner-dashboard/index.html">사장님 현황 화면</a></h3>
+            <p class="pg-demos__pain">매출은 있는데 얼마 남는지 모릅니다. 월말마다 엑셀을 모으느라 하루가 갑니다.</p>
+            <p class="pg-demos__open" aria-hidden="true">열어 보기</p>
+          </li>
+          <li class="pg-demos__item">
+            <div class="demo-slot pg-demos__poster on-stage" data-demo="day-compare" data-mode="poster" aria-hidden="true">
+              <div class="demo-slot__fallback pg-demos__fb"><span class="pg-demos__ph pg-demos__ph--win"><i></i><i></i><i></i><i></i></span></div>
+            </div>
+            <h3 class="pg-demos__name"><a href="day-compare/index.html">다시 짠 하루</a></h3>
+            <p class="pg-demos__pain">같은 다섯 사람의 하루에서 옮겨 적는 일이 빠지면 무엇이 남는지 봅니다.</p>
+            <p class="pg-demos__open" aria-hidden="true">열어 보기</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+    <section class="section section--flush-top pg-demos__group" aria-labelledby="pg-demos-apps">
+      <div class="wrap">
+        <h2 class="h2 pg-demos__h2" id="pg-demos-apps">업무앱과 사무실 화면 4개</h2>
+        <ul class="pg-demos__grid">
+          <li class="pg-demos__item">
+            <div class="demo-slot pg-demos__poster on-stage" data-demo="field-app" data-mode="poster" aria-hidden="true">
+              <div class="demo-slot__fallback pg-demos__fb"><span class="pg-demos__ph pg-demos__ph--phone"><i></i><i></i><i></i></span></div>
+            </div>
+            <h3 class="pg-demos__name"><a href="field-app/index.html">현장 접수 앱</a></h3>
+            <p class="pg-demos__pain">수리와 점검 기록이 종이와 카톡에 흩어집니다. 사무실은 기사에게 전화해서 진행을 묻습니다.</p>
+            <p class="pg-demos__open" aria-hidden="true">열어 보기</p>
+          </li>
+          <li class="pg-demos__item">
+            <div class="demo-slot pg-demos__poster on-stage" data-demo="stock-app" data-mode="poster" aria-hidden="true">
+              <div class="demo-slot__fallback pg-demos__fb"><span class="pg-demos__ph pg-demos__ph--phone"><i></i><i></i><i></i></span></div>
+            </div>
+            <h3 class="pg-demos__name"><a href="stock-app/index.html">재고 조회 앱</a></h3>
+            <p class="pg-demos__pain">영업 나가서 재고를 물으려고 창고에 전화합니다.</p>
+            <p class="pg-demos__open" aria-hidden="true">열어 보기</p>
+          </li>
+          <li class="pg-demos__item">
+            <div class="demo-slot pg-demos__poster on-stage" data-demo="approval-app" data-mode="poster" aria-hidden="true">
+              <div class="demo-slot__fallback pg-demos__fb"><span class="pg-demos__ph pg-demos__ph--phone"><i></i><i></i><i></i></span></div>
+            </div>
+            <h3 class="pg-demos__name"><a href="approval-app/index.html">결재 요청 앱</a></h3>
+            <p class="pg-demos__pain">결재가 메신저로 오가서 누가 승인했는지 남지 않습니다.</p>
+            <p class="pg-demos__open" aria-hidden="true">열어 보기</p>
+          </li>
+          <li class="pg-demos__item">
+            <div class="demo-slot pg-demos__poster on-stage" data-demo="followup-board" data-mode="poster" aria-hidden="true">
+              <div class="demo-slot__fallback pg-demos__fb"><span class="pg-demos__ph pg-demos__ph--win"><i></i><i></i><i></i><i></i></span></div>
+            </div>
+            <h3 class="pg-demos__name"><a href="followup-board/index.html">고객 관리 보드</a></h3>
+            <p class="pg-demos__pain">문의가 카톡에 묻혀 답을 놓칩니다.</p>
+            <p class="pg-demos__open" aria-hidden="true">열어 보기</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+    <section class="cta-band" id="contact"><div class="wrap cta-band__in">
+      <h2 class="cta-band__title">지금 하시는 일부터 보여 주세요</h2>
+      <p class="cta-band__text"><span data-cfg-num="diagnosisMinutes">30</span>분 무료 진단 뒤에 줄일 수 있는 일과 견적을 정리해 드립니다. 진행하지 않으셔도 됩니다.</p>
+      <a class="btn btn--on-stage btn--lg" href="../request/index.html" data-intent='{"services":["total"]}'>무료 진단 신청</a>
+      <ul class="cta-band__contact">
+        <li>전화 <a href="tel:01000000000" data-cfg-tel><span data-cfg="phone">010-0000-0000</span></a></li>
+        <li>이메일 <a href="mailto:hello@example.com" data-cfg-mail><span data-cfg="email">hello@example.com</span></a></li>
+        <li>상담 시간 <span data-cfg="hours">평일 10:00~19:00</span></li>
+        <li data-cfg-kakao hidden><a href="../request/index.html" data-cfg-kakao>카카오톡으로 상담하기</a></li>
+      </ul>
+    </div></section>
+  </main>
+  <!-- shell:footer:start -->
+  <footer class="site-footer" data-footer>
+    <div class="wrap">
+      <div class="site-footer__top">
+        <div class="site-footer__brand">
+          <a class="logo" href="../index.html" aria-label="손덜 첫 페이지로"><svg class="logo__mark" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect class="logo__sq" x="1" y="3" width="24" height="24" rx="6"/><rect class="logo__slot" x="6" y="13" width="14" height="4" rx="2"/><circle class="logo__dot" cx="23" cy="5" r="4"/></svg><span class="logo__word" data-cfg="name">손덜</span></a>
+          <p class="site-footer__tagline" data-cfg="tagline">회사의 일을 먼저 보고, 필요한 것을 만듭니다</p>
+          <p>홈페이지, 자동화 시스템, 업무앱 제작</p>
+        </div>
+        <nav class="site-footer__nav" aria-label="바닥글">
+          <div class="site-footer__group">
+            <h2 class="site-footer__title">서비스</h2>
+            <ul>
+              <li><a href="../index.html">종합솔루션</a></li>
+              <li><a href="../homepage/index.html">홈페이지</a></li>
+              <li><a href="../automation/index.html">자동화 시스템</a></li>
+              <li><a href="../apps/index.html">업무앱</a></li>
+            </ul>
+          </div>
+          <div class="site-footer__group">
+            <h2 class="site-footer__title">둘러보기</h2>
+            <ul>
+              <li><a href="../demos/index.html">체험 데모 9개</a></li>
+              <li><a href="../homepage/index.html#work">홈페이지 시안 17개</a></li>
+              <li><a href="../index.html#prices">가격</a></li>
+            </ul>
+          </div>
+          <div class="site-footer__group">
+            <h2 class="site-footer__title">상담</h2>
+            <ul>
+              <li><a href="../request/index.html">무료 진단 신청</a></li>
+              <li><span>이메일</span> <a href="mailto:hello@example.com" data-cfg-mail><span data-cfg="email">hello@example.com</span></a></li>
+              <li><span>전화</span> <a href="tel:01000000000" data-cfg-tel><span data-cfg="phone">010-0000-0000</span></a></li>
+              <li data-cfg-kakao hidden><a href="../request/index.html" data-cfg-kakao>카카오톡으로 상담하기</a></li>
+              <li><span>상담 시간</span> <span data-cfg="hours">평일 10:00~19:00</span></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <!-- ★ 사업자 정보: assets/js/config.js의 business 값을 채우세요 -->
+      <dl class="site-footer__biz">
+        <div><dt>상호</dt><dd data-cfg="business.company">손덜</dd></div>
+        <div><dt>대표</dt><dd data-cfg="business.owner">[대표자명]</dd></div>
+        <div><dt>사업자등록번호</dt><dd data-cfg="business.regNo">[000-00-00000]</dd></div>
+        <div><dt>주소</dt><dd data-cfg="business.address">[사업장 주소]</dd></div>
+        <div data-cfg-mailorder hidden><dt>통신판매업 신고번호</dt><dd data-cfg="business.mailOrderNo"></dd></div>
+      </dl>
+      <p class="site-footer__notice">이 사이트의 홈페이지 시안과 체험 데모에 나오는 회사, 사람, 숫자는 모두 가상의 예시이며 실제 업체와 관련이 없습니다.</p>
+      <p class="site-footer__legal"><span>© 2026 <span data-cfg="name">손덜</span></span> <a class="site-footer__privacy" href="../request/index.html#privacy" data-privacy-open>개인정보 처리방침</a></p>
+    </div>
+  </footer>
+  <dialog class="dialog" aria-labelledby="privacy-dialog-title" data-privacy>
+    <div class="dialog__in">
+      <h2 class="dialog__title" id="privacy-dialog-title">개인정보 처리방침</h2>
+      <dl class="dialog__table">
+        <div><dt>수집 항목</dt><dd>성함(상호), 연락처, 이메일(입력하신 경우), 업종과 직원 수, 문의 내용</dd></div>
+        <div><dt>수집 목적</dt><dd>홈페이지, 자동화 시스템, 업무앱 제작 상담과 견적 안내</dd></div>
+        <div><dt>보유 기간</dt><dd>상담 종료 후 1년간 보관한 뒤 파기합니다. 계약을 맺으시면 관련 법령이 정한 기간 동안 보관합니다.</dd></div>
+        <div data-cfg-processor hidden><dt>처리 위탁</dt><dd><span data-cfg="FORM_PROCESSOR"></span> (신청서 접수와 보관)</dd></div>
+      </dl>
+      <p>동의하지 않으실 수 있으며, 그 경우 상담 신청이 어렵습니다.</p>
+      <p>개인정보 보호 책임자: 대표 <span data-cfg="business.owner">[대표자명]</span>, <span data-cfg="email">hello@example.com</span></p>
+      <p>파기 요청은 위 이메일로 주시면 지체 없이 처리합니다.</p>
+      <form method="dialog" class="dialog__actions"><button class="btn btn--primary" type="submit">닫기</button></form>
+    </div>
+  </dialog>
+  <!-- dock:start -->
+  <nav class="dock" aria-label="빠른 상담" data-dock hidden>
+    <a class="btn btn--ghost btn--icon dock__tel" href="tel:01000000000" data-cfg-tel aria-label="전화 걸기"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M6.2 2.8 4.4 3.3c-.8.2-1.3 1-1.2 1.8.6 5.3 4.6 9.4 9.9 10.4.8.1 1.6-.4 1.8-1.2l.5-1.8a1 1 0 0 0-.6-1.2l-2.4-1a1 1 0 0 0-1.1.3l-.8 1a8 8 0 0 1-3.6-3.6l1-.8a1 1 0 0 0 .3-1.1l-1-2.4a1 1 0 0 0-1.2-.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></a>
+    <a class="btn btn--primary dock__cta" href="../request/index.html" data-intent='{"services":["total"]}'>무료 진단 신청</a>
+  </nav>
+  <!-- dock:end -->
+  <!-- shell:footer:end -->
+</body>
+</html>

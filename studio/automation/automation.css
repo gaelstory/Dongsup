@@ -23,6 +23,7 @@
 
 /* ============================================================ S1 the process map: stage and bar */
 .pg-automation .am-view { position: relative; }
+.pg-automation .am-map > .visually-hidden { white-space: normal; }   /* keeps the hidden description inside its 1px box */
 .pg-automation .am-try svg { width: 18px; height: 18px; }
 @media (min-width: 960px) {
   .pg-automation .am-flow { height: 600px; }

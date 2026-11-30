@@ -142,6 +142,8 @@
 .dm-reminder-flow__pphone .dm-reminder-flow__thread { padding: var(--sp-2) var(--sp-3); }
 
 @media (prefers-reduced-motion: reduce) {
-  .dm-reminder-flow__phone { transform: none; opacity: 0; transition: opacity 150ms linear, visibility 0s linear 150ms; }
-  .dm-reminder-flow.is-peek .dm-reminder-flow__phone { opacity: 1; transition: opacity 150ms linear, visibility 0s; }
+  @container dk (max-width: 559px) {
+    .dm-reminder-flow__phone { transform: none; opacity: 0; transition: opacity 150ms linear, visibility 0s linear 150ms !important; }
+    .dm-reminder-flow.is-peek .dm-reminder-flow__phone { opacity: 1; transition: opacity 150ms linear, visibility 0s !important; }
+  }
 }

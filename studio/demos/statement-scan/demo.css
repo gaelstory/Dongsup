@@ -182,4 +182,4 @@
 }
 .dm-statement-scan__prow { display: flex; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-1) var(--sp-2); border-radius: var(--r-xs); color: var(--ink); font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dm-statement-scan__pcard .dk-chip { margin-top: var(--sp-1); }
-.dm-statement-scan__ptag { position: absolute; top: var(--sp-3); left: var(--sp-3); }
+.dm-statement-scan__ptag { position: absolute; bottom: var(--sp-3); left: var(--sp-3); }

@@ -815,7 +815,8 @@
       tryBtn.setAttribute('aria-expanded', 'true');
       $$('.dk-hint', tryBtn).forEach(function (n) { n.remove(); });
       syncUnit();
-      if (itemSeg && itemSeg._seg) itemSeg._seg.api.refresh();
+      var segApi = itemSeg && S.seg(itemSeg);
+      if (segApi) segApi.refresh();
       if (G) {
         // opacity, not visibility: focus has to land inside at once
         G.killTweensOf(composer);

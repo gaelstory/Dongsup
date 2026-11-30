@@ -1,0 +1,48 @@
+/* 데모 모음 (PLAN-v2.md 5.11): layout only, every value from the site tokens, every selector under .pg-demos.
+   Each item: a 16:10 poster (the demo's own poster() through the kit, or a plain drawing when the demo is not
+   registered or scripts are off), the name, the problem in one line and "열어 보기". 3 / 2 / 1 columns. */
+
+.pg-demos__hero { padding-bottom: var(--sp-10); }
+.pg-demos__lead { margin-top: var(--sp-5); }
+.pg-demos__group { padding-bottom: var(--sp-11); }
+.pg-demos__h2 { margin-bottom: var(--head-gap); }
+@media (min-width: 768px) { .pg-demos__group:last-of-type { padding-bottom: var(--section); } }
+
+.pg-demos__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-9) var(--sp-6); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 768px) { .pg-demos__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .pg-demos__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-10) var(--sp-7); } }
+
+.pg-demos__item { position: relative; display: grid; align-content: start; gap: var(--sp-2); }
+.pg-demos__poster {
+  aspect-ratio: 16 / 10;
+  margin-bottom: var(--sp-3);
+  overflow: hidden;
+  overflow: clip;
+  border-radius: var(--r-md);
+  background-color: var(--stage);
+  background-image: radial-gradient(120% 80% at 50% 110%, var(--stage-glow) 0%, var(--stage) 60%);
+  box-shadow: var(--sh-md);
+}
+.pg-demos__poster .demo-root { pointer-events: none; }
+.pg-demos__name { color: var(--ink); font-family: var(--f-display); font-size: var(--fs-h3); font-weight: 700; line-height: var(--lh-h3); letter-spacing: -0.01em; text-wrap: balance; }
+.pg-demos__name a { color: inherit; text-decoration: none; }
+.pg-demos__name a::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--r-md); }
+.pg-demos__name a:focus-visible { outline: none; }
+.pg-demos__name a:focus-visible::after { outline: var(--bw-focus) solid var(--focus); outline-offset: 6px; }
+.pg-demos__pain { color: var(--ink-2); max-width: var(--measure); text-wrap: pretty; }
+.pg-demos__open { color: var(--brand); font-size: var(--fs-ui); font-weight: 500; line-height: var(--lh-ui); text-decoration: underline; text-decoration-thickness: var(--bw-control); text-underline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) {
+  .pg-demos__poster { transition: transform var(--t-fast) var(--ease-out); }
+  .pg-demos__item:hover .pg-demos__poster { transform: translateY(-2px); }
+  .pg-demos__item:hover .pg-demos__open { color: var(--brand-deep); }
+}
+.pg-demos__item:active .pg-demos__poster { transform: scale(.99); transition: transform var(--t-press) var(--ease-out); }
+
+/* the plain drawing (no script, or a demo that did not register) */
+.pg-demos .pg-demos__fb { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--sp-5); height: 100%; min-height: 0; padding: var(--sp-6); border: 0; border-radius: 0; }
+.pg-demos__ph { display: grid; align-content: start; gap: var(--sp-2); padding: var(--sp-4); border-radius: var(--r-sm); background: var(--surface); }
+.pg-demos__ph i { display: block; height: 8px; border-radius: var(--r-xs); background: var(--surface-2); }
+.pg-demos__ph i:first-child { width: 40%; background: var(--line); }
+.pg-demos__ph--win { width: 62%; height: 78%; }
+.pg-demos__ph--phone { width: 26%; height: 100%; padding-top: var(--sp-6); border: var(--bw-focus) solid var(--ink); border-radius: var(--r-lg); }
+.pg-demos__ph--small { width: 22%; height: 86%; }
