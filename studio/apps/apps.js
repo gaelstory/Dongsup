@@ -17,6 +17,9 @@
     clock: '<circle cx="11" cy="11" r="7.5"/><path d="M11 7v4.5l3 2"/>',
     doc: '<path d="M6 3.5h7l3.5 3.5v11.5h-10.5z"/><path d="M8.5 11h5M8.5 14h5"/>',
     check: '<path d="M5 11.5 9 15.5 17 6.5"/>',
+    cal: '<rect x="3.5" y="5" width="15" height="13.5" rx="3"/><path d="M3.5 9.5h15M7.5 3v4M14.5 3v4"/>',
+    checkc: '<circle cx="11" cy="11" r="7.5"/><path d="m7.5 11.2 2.4 2.4 4.6-4.8"/>',
+    send: '<path d="M4 10.5 18 4l-5 14-2.6-5.8z"/><path d="m10.4 12.2 3.4-3.4"/>',
     search: '<circle cx="9.5" cy="9.5" r="5.5"/><path d="m14 14 4 4"/>',
     back: '<path d="M13 5 7 11l6 6"/>',
     down: '<path d="m6 9 5 5 5-5"/>',
@@ -39,7 +42,7 @@
     sign: '<svg class="pg-apps-sign" viewBox="0 0 120 40" aria-hidden="true" focusable="false">' +
       '<path d="M6 27c7-13 13-19 17-13s-6 17 2 13 10-17 16-11-2 13 6 9 11-9 17-7 4 7 10 5 14-4 24-6"/></svg>',
     stamp: '<svg class="pg-apps-stamp" viewBox="0 0 32 32" aria-hidden="true" focusable="false">' +
-      '<circle cx="16" cy="16" r="13"/><text x="16" y="21.5" text-anchor="middle">정</text></svg>',
+      '<circle cx="16" cy="16" r="13"/><text x="16" y="21.5" text-anchor="middle">장</text></svg>',
     tick: '<svg class="pg-apps-tick" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 8.5 6.5 12.5 14 2.5"/></svg>'
   };
 
@@ -56,9 +59,14 @@
   }
 
   // phone parts (kit classes; decorative copies of what the real demo will be)
+  // a pushed screen: centred title, back arrow on the left (as the demos draw it)
   function head(title, aside, back) {
-    return '<div class="dk-phone__head pg-apps-ui__head">' + (back ? '<span class="pg-apps-ui__back">' + ic('back') + title + '</span>' : '<span>' + title + '</span>') +
-      (aside ? '<span class="pg-apps-ui__aside">' + aside + '</span>' : '') + '</div>';
+    return '<div class="dk-phone__head pg-apps-ui__head"><span class="pg-apps-ui__hl">' + (back ? ic('back') : '') + '</span><span class="pg-apps-ui__ht">' + title + '</span>' +
+      '<span class="pg-apps-ui__hr">' + (aside || '') + '</span></div>';
+  }
+  // a tab's own list: large title on the left
+  function big(title, aside) {
+    return '<div class="dk-phone__head pg-apps-ui__head pg-apps-ui__head--big"><span class="pg-apps-ui__ht">' + title + '</span>' + (aside ? '<span class="pg-apps-ui__hr">' + aside + '</span>' : '') + '</div>';
   }
   function field(label, value, extra) {
     return '<div class="pg-apps-ui__field' + (extra ? ' ' + extra : '') + '"><span class="dk-label">' + label + '</span>' + value + '</div>';
@@ -79,8 +87,8 @@
 
   var APPS = {
     field: {
-      slug: 'field-app', name: '현장 접수 앱', short: '현장 접수', live: { screen: 'form' },
-      tabs: [['list', '오늘'], ['plus', '새 접수'], ['user', '내 정보']],
+      slug: 'field-app', name: '현장 접수 앱', short: '현장 접수', live: { screen: 'form' }, end: 0,
+      tabs: [['cal', '오늘'], ['plus', '새 접수'], ['checkc', '완료']],
       paper: function () {
         return '<div class="pf-sheet pf-sheet--under pf-sheet--u1">' + src('s1', 'pf-strip', hand('이도현') + hand('보일러 소음', 'pf-hand--sub')) + '</div>' +
           '<div class="pf-sheet pf-sheet--under pf-sheet--u2">' + src('s2', 'pf-strip', hand('김서윤') + hand('온수 안 나옴', 'pf-hand--sub')) + '</div>' +
@@ -91,27 +99,27 @@
           frow('addr', '주소', hand('○○동 12-3')) +
           frow('issue', '증상', hand('보일러 온수 안 나옴')) +
           frow('photo', '사진', '<span class="pf-photo"><span class="pf-clip"></span>' + PIC.boiler + '</span>') +
-          frow('state', '처리', boxes([['접수', 1], ['작업 중', 0], ['완료', 0]])) +
+          frow('state', '처리', boxes([['접수', 1], ['작업중', 0], ['완료', 0]])) +
           frow('sign', '서명', PIC.sign) +
           '</div></div>';
       },
       screens: [
         { name: '새 접수', line: '고객, 주소, 증상, 사진을 한 화면에서 받습니다', tab: 1, parts: [
-          ['head', 'title', head('새 접수', '11월 30일'), 'head'],
-          ['name', 'name', field('고객', input('박○○'))],
+          ['head', 'title', head('새 접수'), 'head'],
+          ['name', 'name', field('고객명', input('박○○'))],
           ['addr', 'addr', field('주소', input('○○동 12-3'))],
-          ['issue', 'issue', field('증상', select('보일러 온수 안 나옴'))],
+          ['issue', 'issue', field('증상', '<span class="pg-apps-ui__chips"><span class="is-on">온수 안 나옴</span><span>소음</span><span>누수</span></span>', 'is-stack')],
           ['photo', 'photo', field('사진', '<span class="pg-apps-ui__photo">' + PIC.boiler + '<span>사진 1장</span></span>')],
           ['submit', null, btn('접수하기', true), 'end']
         ] },
         { name: '오늘 접수 목록', line: '들어온 일을 상태와 함께 봅니다', tab: 0, parts: [
-          ['head', null, head('오늘 접수', '3건'), 'head'],
+          ['head', null, big('오늘', '접수 3건'), 'head'],
           ['new', null, item('박○○', '○○동 12-3, 보일러 온수 안 나옴', chip('접수', 'info'), 'is-new')],
           ['r2', 's1', item('이도현', '○○동 45-1, 보일러 소음', chip('작업 중', 'warn'))],
           ['r3', 's2', item('김서윤', '○○동 12-3, 온수 안 나옴', chip('완료', 'ok'))]
         ] },
         { name: '작업 완료', line: '서명을 받고 고객에게 완료 안내를 보냅니다', tab: 0, parts: [
-          ['head', null, head('박○○ 작업', '', true), 'head'],
+          ['head', null, head('박○○', '', true), 'head'],
           ['state', 'state', steps([['접수', '09:12', 'done'], ['작업 중', '13:40', 'done'], ['완료', '방금', 'now']])],
           ['sign', 'sign', field('고객 서명', '<span class="pg-apps-ui__sign">' + PIC.sign + '</span>')],
           ['notify', null, btn('완료 알림 보내기', true), 'end']
@@ -119,8 +127,8 @@
       ]
     },
     stock: {
-      slug: 'stock-app', name: '재고 조회 앱', short: '재고 조회',
-      tabs: [['box', '재고'], ['scan', '바코드'], ['clock', '내 요청']],
+      slug: 'stock-app', name: '재고 조회 앱', short: '재고 조회', end: 0,
+      tabs: [['box', '재고'], ['send', '내 요청']],
       paper: function () {
         return '<div class="pf-sheet pf-sheet--top pf-sheet--ledger">' +
           src('title', 'pf-title', '<span class="pf-name">재고 대장</span><span class="pf-date">' + hand('11월') + '</span>') +
@@ -136,7 +144,7 @@
       },
       screens: [
         { name: '재고 조회', line: '품목을 찾아 수량을 바로 봅니다', tab: 0, parts: [
-          ['head', 'title', head('재고 조회', '8품목'), 'head'],
+          ['head', 'title', big('재고', '8품목'), 'head'],
           ['search', null, input('품목 검색', 'search')],
           ['r1', 'r1', item('PVC 파이프 25mm', '본사 창고', '<span class="pg-apps-ui__qty">240개</span>')],
           ['r2', 'r2', item('엘보 25mm', '본사 창고', '<span class="pg-apps-ui__qty">1,120개</span>')],
@@ -150,7 +158,7 @@
           ['recent', null, '<div class="pg-apps-ui__mini"><span class="dk-label">최근 출고</span>' +
             '<span class="pg-apps-ui__line"><span>새길설비</span><span>20개</span></span><span class="pg-apps-ui__line"><span>가람상회</span><span>12개</span></span><span class="pg-apps-ui__line"><span>누리유통</span><span>30개</span></span></div>']
         ] },
-        { name: '출고 요청', line: '필요한 수량을 창고에 요청합니다', tab: 2, parts: [
+        { name: '출고 요청', line: '필요한 수량을 창고에 요청합니다', tab: 0, parts: [
           ['head', null, head('출고 요청', '', true), 'head'],
           ['what', null, item('볼밸브 20A', '지금 152개', '')],
           ['qty', 'memo', '<div class="pg-apps-ui__stack">' + field('수량', '<span class="pg-apps-ui__stepper"><span class="dk-btn dk-btn--icon">' + ic('minus') + '</span><b>20</b><span class="dk-btn dk-btn--icon">' + ic('add') + '</span></span>') +
@@ -160,7 +168,7 @@
       ]
     },
     approval: {
-      slug: 'approval-app', name: '결재 요청 앱', short: '결재 요청',
+      slug: 'approval-app', name: '결재 요청 앱', short: '결재 요청', end: 2,   // its demo opens as 팀장, on 승인 대기
       tabs: [['doc', '내 요청'], ['plus', '새 요청'], ['check', '승인 대기']],
       paper: function () {
         return '<div class="pf-sheet pf-sheet--top">' +
@@ -175,7 +183,7 @@
       },
       screens: [
         { name: '새 요청', line: '종류, 금액, 사유, 영수증을 한 번에 올립니다', tab: 1, parts: [
-          ['head', 'title', head('새 요청', '11월 30일'), 'head'],
+          ['head', 'title', head('새 요청'), 'head'],
           ['kind', 'kind', field('종류', '<span class="pg-apps-ui__chips"><span class="is-on">자재 구입</span><span>출장비</span><span>식대</span></span>', 'is-stack')],
           ['amount', 'amount', field('금액', input('96,000원'))],
           ['reason', 'reason', field('사유', input('실리콘 12개'))],
@@ -185,10 +193,10 @@
         { name: '결재 진행', line: '누가 언제 승인했는지 기록으로 남습니다', tab: 0, parts: [
           ['head', null, head('결재 진행', '', true), 'head'],
           ['sum', null, '<div class="dk-panel pg-apps-ui__sum"><span class="dk-label">자재 구입, 실리콘 12개</span><b class="dk-figure">96,000원</b></div>'],
-          ['line', 'approve', steps([['요청함', '정민재 14:02', 'done'], ['팀장 승인', '확인 중', 'now'], ['대표 확인', '대기', 'idle']])]
+          ['line', 'approve', steps([['요청함', '장태오 14:02', 'done'], ['팀장 승인', '확인 중', 'now'], ['대표 확인', '대기', 'idle']])]
         ] },
         { name: '승인 대기', line: '팀장은 휴대폰에서 승인하거나 반려합니다', tab: 2, parts: [
-          ['head', null, head('승인 대기', '3건'), 'head'],
+          ['head', null, big('승인 대기', '3건'), 'head'],
           ['w1', null, item('정민재, 자재 구입', '보온재 20개', '<span class="pg-apps-ui__qty">184,000원</span>', 'is-new')],
           ['w2', null, item('강예은, 출장비', '수원 현장 왕복', '<span class="pg-apps-ui__qty">62,000원</span>')],
           ['w3', null, item('조우진, 식대', '야간 작업 4명', '<span class="pg-apps-ui__qty">48,000원</span>')],
@@ -578,17 +586,20 @@
         tl.to(wires(i), { drawSVG: '100%', duration: 0.25, stagger: 0.04, ease: 'out' }, t);
         t = assemblePage(T2, i, t + 0.05, T2.stg);
       });
-      // 5. back to the first screen; from here the phone is the real demo
-      tl.call(function () { setPlan(0); setTab(0); }, null, t);
-      tl.to(track, { xPercent: 0, duration: T.slide, ease: 'drawer' }, t);
-      tl.call(function () { finish(my, true); }, null, t + T.slide);
+      // 5. to the screen the live demo opens on (the first one, or 승인 대기); from here the phone is the real demo
+      var endOn = APPS[cur].end || 0;
+      if (endOn !== 2) {
+        tl.call(function () { setPlan(endOn); setTab(endOn); }, null, t);
+        tl.to(track, { xPercent: -100 * endOn, duration: T.slide, ease: 'drawer' }, t);
+        t += T.slide;
+      }
+      tl.call(function () { finish(my, true); }, null, t);
       tl.paused(reasons.size > 0);
     }
     function finish(my, fade) {
       if (my !== gen) return;
       tl = null;
       clearFly();
-      if ($$('.pg-apps-plan__item', planList || doc).length) setPlan(0);
       mountDemo(fade);
       unclaim();
       tiltOn = true;

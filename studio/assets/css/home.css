@@ -130,8 +130,10 @@ html.js .pg-home__heroctl { display: flex; }
   .board__card[data-card="order"] .board__rows { --rows: 4; }
 }
 @media (max-width: 767px) {
-  .board__time { display: none; }
   .board__bars [data-stock="tofu"] { display: none; }
+}
+@media (max-width: 1199px) {
+  .board__time { display: none; }
 }
 @media (min-width: 1200px) {
   .board__rows--log { --rows: 3; }

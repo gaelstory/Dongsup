@@ -85,8 +85,8 @@
       var b = el('button', { class: 'dk-list__item ' + P + '__row', type: 'button', dataset: { id: String(r.id) } }, [
         role === 'lead' ? avatar(r.who) : null,
         el('span', { class: 'dk-list__main' }, [
-          el('span', { class: 'dk-list__title', text: role === 'lead' ? r.who + ', ' + kind(r.kind) : kind(r.kind) }),
-          el('span', { class: 'dk-list__sub', text: r.reason + ', ' + r.time })
+          el('span', { class: 'dk-list__title', text: role === 'lead' ? r.who : kind(r.kind) }),
+          el('span', { class: 'dk-list__sub', text: role === 'lead' ? kind(r.kind) + ', ' + r.reason : r.reason + ', ' + r.time })
         ]),
         el('span', { class: P + '__amt' }, [el('span', { class: P + '__amt-n', text: won(r.amount) }), extra === 'status' || r.status !== 'wait' || role === 'emp' ? K.chip(s[0], s[1]) : null])
       ]);
@@ -405,6 +405,8 @@
     layer.appendChild(banner);
     api.notify = function (title, text, r) {
       if (!live) return;
+      var t = c.app.querySelector(':scope > .dk-toast');
+      if (t) t.classList.remove('is-on');
       banner.textContent = '';
       var b = el('button', { class: P + '__banner-b', type: 'button' }, [el('span', { class: P + '__banner-i', 'aria-hidden': 'true' }, [icon('bell')]),
         el('span', { class: P + '__banner-t' }, [el('strong', { text: title }), el('span', { text: text })])]);
@@ -483,7 +485,7 @@
     var dk = opts.dk, mode = opts.mode === 'pair' || opts.mode === 'full' ? opts.mode : 'mini';
     var bare = opts.frame === false;
     if (bare) mode = 'mini';
-    var two = mode !== 'mini' && root.clientWidth >= 700;
+    var two = mode !== 'mini' && root.clientWidth >= 720;
     var st = { reqs: seed(), form: { kind: NEW.kind, amount: NEW.amount, reason: NEW.reason, receipt: false }, nid: 10, last: 0, role: two ? null : 'lead', seen: true };
     var times = ['14:02', '14:05', '14:07', '14:09', '14:12', '14:14', '14:17', '14:19', '14:22', '14:25'], ti = 0;
     var lapOn = true;
@@ -533,10 +535,12 @@
     }
     var single = null;
     if (two) {
+      wrap.appendChild(el('span', { class: P + '__gutter' }));
       var pe = phoneCol('직원 휴대폰, ' + ME, ['emp'], 'emp');
       link = el('div', { class: P + '__link', 'aria-hidden': 'true' }, [el('span', { class: P + '__link-dot' })]);
       wrap.appendChild(link);
       phoneCol('팀장 휴대폰, ' + LEAD + ' 팀장', ['lead'], 'lead');
+      wrap.appendChild(el('span', { class: P + '__gutter' }));
       pe.roles.emp.showTab('form');
       if (mode === 'full') {
         var again = el('button', { class: 'dk-btn ' + P + '__restart', type: 'button', text: '처음부터 다시' });
@@ -553,6 +557,8 @@
       var on = single.roles[v], off = single.roles[v === 'emp' ? 'lead' : 'emp'];
       off.el.hidden = true;
       on.el.hidden = false;
+      var tt = single.app.querySelector(':scope > .dk-toast');
+      if (tt) tt.classList.remove('is-on');
       on.refresh();
       if (!dk.reduced && window.gsap) dk.fromTo(on.el, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'out' });
       if (single.segInputs[v].checked !== true) { single.segInputs[v].checked = true; S.seg(single.seg).refresh(); }
@@ -702,16 +708,13 @@
         await step.wait(1100);
         var row = l.row(1);
         await tap(step, row); l.openDetail(st.reqs[0], null);
-        await step.wait(1400);
-        var v = l.top().body.parentNode;
-        v.scrollTo({ top: v.scrollHeight, behavior: 'smooth' });
-        await step.wait(900);
+        await step.wait(1600);
       }, { controls: status, onStop: stop });
     }
     // two phones need room: if the space changes across that line, draw again
     var ro = null;
     if (mode !== 'mini' && window.ResizeObserver) {
-      ro = new ResizeObserver(function () { var w = root.clientWidth; if (w && (w >= 700) !== two) { ro.disconnect(); dk.restart(); } });
+      ro = new ResizeObserver(function () { var w = root.clientWidth; if (w && (w >= 720) !== two) { ro.disconnect(); dk.restart(); } });
       ro.observe(root);
     }
     return { destroy: function () { if (ro) ro.disconnect(); } };

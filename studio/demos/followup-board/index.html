@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>손덜 데모 고객 관리 보드</title>
+  <meta name="description" content="가상의 데이터로 만든 고객 관리 보드 체험 화면입니다. 흩어진 문의가 단계별 카드가 되고, 답이 늦은 고객이 먼저 보입니다.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0B1220">
+  <meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="손덜">
+  <meta property="og:title" content="손덜 데모 고객 관리 보드"><meta property="og:description" content="가상의 데이터로 만든 고객 관리 보드 체험 화면입니다. 흩어진 문의가 단계별 카드가 되고, 답이 늦은 고객이 먼저 보입니다.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='1' y='3' width='24' height='24' rx='6' fill='%230C1420'/%3E%3Crect x='6' y='13' width='14' height='4' rx='2' fill='%23FFFFFF'/%3E%3Ccircle cx='23' cy='5' r='4' fill='%23F4E84A' stroke='%23FFFFFF' stroke-width='1.5'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;800&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../../assets/css/site.css">
+  <link rel="stylesheet" href="../../assets/shared/demo-kit.css">
+  <link rel="stylesheet" href="demo.css">
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="../../assets/js/config.js" defer></script>
+  <script src="../../assets/vendor/gsap/gsap.min.js" defer></script>
+  <script src="../../assets/js/site.js" defer></script>
+  <script src="../../assets/shared/demo-kit.js" defer></script>
+  <script src="demo.js" defer></script>
+</head>
+<body data-page="demo" class="dk-page">
+  <header class="dk-top">
+    <a class="dk-top__back" href="../index.html" data-dk-back><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><span data-cfg="name">손덜</span>로 돌아가기</span></a>
+    <h1 class="dk-top__name">고객 관리 보드</h1>
+    <a class="btn btn--on-stage dk-top__cta" href="../../request/index.html" data-intent='{"demo":"followup-board","services":["apps"]}'>이런 화면 만들기 상담</a>
+  </header>
+  <p class="dk-notice">예시 데이터로 만든 체험용 화면입니다. 실제 회사나 고객의 정보가 아닙니다.</p>
+  <main id="main" tabindex="-1" class="dk-main">
+    <div class="stage dk-stage">
+      <div class="demo-slot" data-demo="followup-board" data-mode="full">
+        <div class="demo-slot__fallback"><strong>고객 관리 보드</strong><p>흩어진 문의가 단계별 카드가 되고, 답이 늦은 고객이 먼저 보이는 모습입니다. 이 체험 화면은 자바스크립트로 그립니다. 스크립트가 꺼져 있어 화면을 그리지 못했습니다.</p></div>
+      </div>
+    </div>
+    <div class="dk-about">
+      <section><h2>이 화면에서 볼 것</h2><ul><li>메신저에 쌓인 문의가 카드가 되어 문의, 견적 보냄, 계약, 완료 네 칸에 놓입니다.</li><li>사흘째 답하지 못한 문의는 빨간 표시와 함께 맨 위로 올라옵니다.</li><li>카드를 끌거나 [다음 단계로]를 누르면 단계가 바뀌고, 답장 초안은 승인해야 나갑니다.</li></ul></section>
+      <section><h2>실제로 만들 때 달라지는 것</h2><ul><li>문의가 들어오는 곳(홈페이지 폼, 전화 메모, 메신저)에 따라 카드가 만들어지는 방식이 달라집니다.</li><li>메신저와 잇는 방법은 그 서비스의 정책을 확인한 뒤 정합니다.</li></ul></section>
+    </div>
+    <nav class="dk-more" aria-labelledby="more-title" data-dk-more><h2 id="more-title">다른 데모</h2><ul>
+      <li><a href="../field-app/index.html"><span>현장 접수 앱</span><span>열어 보기</span></a></li>
+      <li><a href="../stock-app/index.html"><span>재고 조회 앱</span><span>열어 보기</span></a></li>
+      <li><a href="../approval-app/index.html"><span>결재 요청 앱</span><span>열어 보기</span></a></li>
+    </ul></nav>
+  </main>
+</body>
+</html>

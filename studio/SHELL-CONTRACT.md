@@ -1,6 +1,9 @@
 # SHELL-CONTRACT: the shared shell every page and demo builds on
 
 Written by B1 from the real code (PLAN-v2.md 8.2). If this page and the code disagree, the code wins: tell B1.
+Changes since Phase 0 (all backward compatible): demo handles carry `api` (section 6); `.seg` no longer copies hidden
+items into its label overlay (a hidden option, e.g. 카카오톡 without a channel URL, misaligned the labels). The 종합 page's
+S4 shows the scroll-link pattern for `day-compare` (`assets/js/home.js`, initScenario).
 Files (B1 owns them, everyone else reads only): `assets/css/site.css`, `assets/js/site.js`, `assets/js/config.js`,
 `assets/js/calc.js`, `assets/shared/demo-kit.css`, `assets/shared/demo-kit.js`, `partials/header.html`,
 `partials/footer.html`, `tools/sync-shell.mjs`. Need a token, class or helper that is missing? Ask B1; never add a

@@ -1,0 +1,208 @@
+/* 손덜 데모 approval-app (PLAN-v2.md 5.9): lays out kit parts. Tokens only; every selector starts with .dm-approval-app.
+   Constraint brief: one filled primary per screen ([결재 올리기], [승인]); 반려 is a plain button, not a loud one; amounts
+   tabular with 원 attached; status is a chip with words; the role switch is the site segment, sized for touch. */
+
+/* ============================================================ frame and layout */
+.dm-approval-app { position: relative; height: 100%; min-height: 0; }
+.dm-approval-app__phonecol { position: relative; height: 100%; min-height: 0; }
+.dm-approval-app--bare { display: flex; flex-direction: column; flex: 1 1 auto; }
+.dm-approval-app--bare .dm-approval-app__phonecol { flex: 1 1 auto; height: auto; }
+.dm-approval-app--one { height: 640px; }
+.dm-approval-app--poster { height: 100%; overflow: hidden; overflow: clip; }
+.dm-approval-app--poster .dm-approval-app__phonecol { position: absolute; top: var(--sp-6); left: 50%; height: auto; transform-origin: 50% 0; }
+
+.dm-approval-app__app { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; background: var(--surface); overflow: hidden; overflow: clip; }
+.dm-approval-app__segrow { flex: none; padding: 0 var(--sp-3) var(--sp-2); }
+.dm-approval-app__seg .seg__item { min-height: 44px; padding: 0 var(--sp-2); font-size: var(--fs-small); }
+.dm-approval-app__roles { position: relative; flex: 1 1 auto; min-height: 0; }
+.dm-approval-app__role { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.dm-approval-app__stack { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; overflow: clip; }
+.dm-approval-app__screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--surface); }
+.dm-approval-app__stack > .dm-approval-app__screen:not(.dk-slide) { transition: transform var(--t-menu) var(--ease-out); }
+.dm-approval-app__screen.is-under { transform: translateX(-24%); transition: transform var(--t-panel) var(--ease-drawer), visibility 0s; }
+.dm-approval-app .dk-slide { z-index: 2; box-shadow: var(--sh-lg); }
+.dm-approval-app .is-drag { transition: none !important; }
+.dm-approval-app__edge { position: absolute; top: 52px; bottom: 0; left: 0; z-index: 3; width: 20px; touch-action: none; cursor: grab; }
+.dm-approval-app__app > .dk-toast { top: var(--sp-2); bottom: auto; z-index: 11; transform: translate(-50%, -12px); }
+.dm-approval-app__app > .dk-toast.is-on { transform: translate(-50%, 0); }
+
+.dm-approval-app__status { position: absolute; top: 0; right: var(--sp-2); z-index: 4; display: flex; align-items: center; height: 44px; }
+.dm-approval-app__status--up { top: -44px; }
+.dm-approval-app__status--in { top: var(--sp-1); }
+.dm-approval-app__status .dk-btn { width: 44px; min-height: 44px; border-color: transparent; background: transparent; color: var(--ink); }
+.dm-approval-app__status .dk-btn::before { content: ""; position: absolute; inset: 6px; border-radius: var(--r-pill); background: var(--surface-2); }
+.dm-approval-app__status .dk-btn svg { position: relative; width: 16px; height: 16px; }
+
+/* ============================================================ heads, lists */
+.dm-approval-app__i { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dm-approval-app__lhead { flex: none; padding: var(--sp-1) var(--sp-4) var(--sp-2); }
+.dm-approval-app__ltitle { font-family: var(--f-display); font-size: var(--fs-h3); font-weight: 700; line-height: var(--lh-h3); letter-spacing: -0.01em; }
+.dm-approval-app__sub { color: var(--ink-3); font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; }
+.dm-approval-app__nav { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; flex: none; min-height: 52px; padding: 0 var(--sp-2); border-bottom: var(--bw) solid var(--line); }
+.dm-approval-app__back { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--sp-2) 0 0; border: 0; background: none; color: var(--brand); font-size: var(--fs-ui); font-weight: 500; white-space: nowrap; -webkit-tap-highlight-color: transparent; transition: transform var(--t-press) var(--ease-out); }
+.dm-approval-app__back svg { width: 24px; height: 24px; }
+.dm-approval-app__back:active { transform: scale(.97); }
+.dm-approval-app__ntitle { min-width: 0; overflow: hidden; font-size: var(--fs-ui); font-weight: 600; line-height: var(--lh-ui); text-align: center; white-space: nowrap; text-overflow: ellipsis; }
+.dm-approval-app__ntitle:focus { outline: none; }
+.dm-approval-app__view { flex: 1 1 auto; }
+.dm-approval-app__foot { flex: none; padding: var(--sp-3) var(--sp-4); border-top: var(--bw) solid var(--line); background: var(--surface); }
+.dm-approval-app__foot:empty { display: none; }
+.dm-approval-app__two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: var(--sp-2); }
+.dm-approval-app__row { width: calc(100% + 2 * var(--sp-4)); margin-inline: calc(-1 * var(--sp-4)); padding-inline: var(--sp-4); gap: var(--sp-3); }
+.dm-approval-app__row:active, .dm-approval-app__row.is-pressed { background: var(--surface-2); }
+.dm-approval-app__row:focus-visible { outline-offset: -2px; }
+.dm-approval-app__row .dk-list__sub { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dm-approval-app__row.is-fresh { animation: dm-approval-app-fresh 1.6s var(--ease-out) both; }
+@keyframes dm-approval-app-fresh {
+  0% { opacity: 0; transform: translateY(-10px); background-color: var(--brand-tint); }
+  25% { opacity: 1; transform: none; background-color: var(--brand-tint); }
+  100% { background-color: transparent; }
+}
+.dm-approval-app__av {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--brand-tint);
+  color: var(--brand-deep);
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+.dm-approval-app__amt { display: grid; justify-items: end; gap: 2px; flex: none; }
+.dm-approval-app__amt-n { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dm-approval-app__empty { padding: var(--sp-6) 0; color: var(--ink-3); font-size: var(--fs-small); }
+
+/* ============================================================ 새 요청 */
+.dm-approval-app__field + .dm-approval-app__field { margin-top: var(--sp-4); }
+.dm-approval-app .dk-input.is-pressed, .dm-approval-app .dk-input.is-typing { border-color: var(--brand); }
+.dm-approval-app__opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
+.dm-approval-app__opt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--sp-1);
+  border: var(--bw-control) solid var(--line-strong);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: var(--lh-small);
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--t-press) var(--ease-out), background-color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
+}
+.dm-approval-app__opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.dm-approval-app__opt:has(input:checked) { border-color: var(--brand); background: var(--brand-tint); color: var(--brand-deep); font-weight: 600; }
+.dm-approval-app__opt:has(input:focus-visible) { outline: var(--bw-focus) solid var(--c-focus); outline-offset: 2px; }
+.dm-approval-app__opt:active { transform: scale(.97); }
+.dm-approval-app__moneywrap { position: relative; display: block; }
+.dm-approval-app__moneywrap span { position: absolute; top: 50%; right: var(--sp-3); margin-top: -0.7em; color: var(--ink-3); line-height: var(--lh-ui); pointer-events: none; }
+.dm-approval-app__money { padding-right: 36px; font-weight: 600; text-align: right; }
+.dm-approval-app__photo { display: flex; align-items: center; gap: var(--sp-3); }
+.dm-approval-app__shot { position: relative; flex: none; width: 56px; height: 64px; border: var(--bw-control) dashed var(--line-strong); border-radius: var(--r-sm); background: var(--surface-2); }
+.dm-approval-app__shot.has-photo { border-color: transparent; background: transparent; }
+.dm-approval-app__shot svg, .dm-approval-app__thumb svg { display: block; width: 100%; height: 100%; }
+.dm-approval-app__photo-r { display: grid; justify-items: start; gap: var(--sp-1); min-width: 0; }
+.dm-approval-app__shot-t { color: var(--ink-3); font-size: var(--fs-small); line-height: var(--lh-small); }
+.dm-approval-app__cam-btn { padding: 0 var(--sp-3); }
+.dm-approval-app .dk-btn.is-pressed { transform: scale(.97); }
+.dm-approval-app .dk-btn--primary.is-pressed { background: var(--brand-deep); }
+.dm-approval-app__flash { position: absolute; inset: 0; z-index: 9; background: var(--surface); pointer-events: none; }
+/* receipt drawing */
+.dm-approval-app .r-paper { fill: var(--v-paper); stroke: var(--line); stroke-width: 1.5; stroke-linejoin: round; }
+.dm-approval-app .r-line { fill: none; stroke: var(--line); stroke-width: 4; stroke-linecap: round; }
+.dm-approval-app .r-rule { fill: none; stroke: var(--line-strong); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.dm-approval-app .r-t { fill: var(--ink-2); font-family: var(--f-body); font-size: 13px; font-weight: 600; }
+.dm-approval-app .r-sum { fill: var(--ink); font-family: var(--f-body); font-size: 15px; font-weight: 600; }
+
+/* ============================================================ 상세 */
+.dm-approval-app__who { display: flex; align-items: center; gap: var(--sp-3); padding-top: var(--sp-3); }
+.dm-approval-app__who > div { flex: 1 1 auto; min-width: 0; }
+.dm-approval-app__who-n { font-weight: 600; }
+.dm-approval-app__fig { margin: var(--sp-3) 0 var(--sp-1); color: var(--ink); }
+.dm-approval-app__info { display: grid; border-top: var(--bw) solid var(--line); }
+.dm-approval-app__info > div { display: grid; grid-template-columns: 3.5em minmax(0, 1fr); gap: var(--sp-3); padding: var(--sp-2) 0; border-bottom: var(--bw) solid var(--line); }
+.dm-approval-app__info dt { color: var(--ink-3); font-size: var(--fs-small); line-height: var(--lh-ui); }
+.dm-approval-app__info dd { color: var(--ink); font-size: var(--fs-small); font-weight: 500; line-height: var(--lh-ui); }
+.dm-approval-app__sec { margin: var(--sp-4) 0 var(--sp-2); color: var(--ink-2); font-size: var(--fs-small); font-weight: 600; line-height: var(--lh-small); }
+.dm-approval-app__rcrow { display: flex; align-items: center; gap: var(--sp-3); }
+.dm-approval-app__thumb { flex: none; width: 48px; height: 60px; }
+.dm-approval-app__tl { position: relative; display: grid; gap: var(--sp-3); margin: 0; padding: 0 0 var(--sp-2); list-style: none; }
+.dm-approval-app__tl li { position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--sp-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+.dm-approval-app__tl li + li::before { content: ""; position: absolute; left: 5px; bottom: calc(100% - 4px); height: calc(var(--sp-3) + 6px); border-left: var(--bw-focus) solid var(--line); }
+.dm-approval-app__tl-dot { width: 12px; height: 12px; border: var(--bw-focus) solid var(--line-strong); border-radius: 50%; background: var(--surface); align-self: center; }
+.dm-approval-app__tl .is-done .dm-approval-app__tl-dot { border-color: var(--brand); background: var(--brand); }
+.dm-approval-app__tl .is-ok .dm-approval-app__tl-dot { border-color: var(--ok); background: var(--ok); }
+.dm-approval-app__tl .is-no .dm-approval-app__tl-dot { border-color: var(--danger); background: var(--danger); }
+.dm-approval-app__tl-t { color: var(--ink); font-weight: 600; }
+.dm-approval-app__tl .is-wait .dm-approval-app__tl-t { color: var(--ink-3); font-weight: 500; }
+.dm-approval-app__tl-time { color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dm-approval-app__tl-note { grid-column: 2 / -1; color: var(--ink-2); }
+.dm-approval-app__tl li.is-fresh { animation: dm-approval-app-fresh 1.6s var(--ease-out) both; border-radius: var(--r-xs); }
+
+/* ============================================================ sheet, banner */
+.dm-approval-app__scrim { position: absolute; inset: 0; z-index: 6; background: var(--scrim); opacity: 0; visibility: hidden; transition: opacity var(--t-menu) var(--ease-out), visibility 0s linear var(--t-menu); }
+.dm-approval-app__scrim.is-on { opacity: 1; visibility: visible; transition: opacity var(--t-panel) var(--ease-out), visibility 0s; }
+.dm-approval-app__sheet { padding: 0; }
+.dm-approval-app__grab { display: block; height: 20px; }
+.dm-approval-app__grab::before { content: ""; display: block; width: 40px; height: 5px; margin: var(--sp-2) auto 0; border-radius: var(--r-pill); background: var(--line); }
+.dm-approval-app__sbody { display: grid; gap: var(--sp-1); padding: 0 var(--sp-4) var(--sp-4); }
+.dm-approval-app__stitle { font-size: var(--fs-ui); font-weight: 600; line-height: var(--lh-ui); }
+.dm-approval-app__sbody .dm-approval-app__field { margin: var(--sp-3) 0 var(--sp-2); }
+.dm-approval-app .dk-textarea[aria-invalid="true"] { border-color: var(--danger); }
+.dm-approval-app__banner { position: absolute; top: var(--sp-2); left: var(--sp-2); right: var(--sp-2); z-index: 10; transform: translateY(calc(-100% - var(--sp-6))); visibility: hidden; transition: transform var(--t-menu) var(--ease-out), visibility 0s linear var(--t-menu); }
+.dm-approval-app__banner.is-on { transform: none; visibility: visible; transition: transform var(--t-panel) var(--ease-drawer), visibility 0s; }
+.dm-approval-app__banner-b {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  width: 100%;
+  padding: var(--sp-3);
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  box-shadow: var(--sh-lg);
+  color: var(--ink);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--t-press) var(--ease-out);
+}
+.dm-approval-app__banner-b:active { transform: scale(.97); }
+.dm-approval-app__banner-i { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--brand); color: var(--on-brand); }
+.dm-approval-app__banner-i svg { width: 18px; height: 18px; }
+.dm-approval-app__banner strong { display: block; color: var(--ink-3); font-weight: 600; }
+
+/* autoplay finger */
+.dm-approval-app__touch { position: absolute; top: 0; left: 0; z-index: 12; width: 40px; height: 40px; border: var(--bw-focus) solid var(--brand); border-radius: 50%; box-shadow: 0 0 0 4px var(--brand-tint); opacity: 0; pointer-events: none; }
+
+/* ============================================================ two phones side by side (full) */
+.dm-approval-app--two { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(64px, 160px) auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; align-items: stretch; height: 700px; row-gap: var(--sp-3); }
+.dm-approval-app__labeled { display: flex; flex-direction: column; gap: var(--sp-2); min-height: 0; }
+.dm-approval-app__labeled .dm-approval-app__phonecol { flex: 1 1 auto; height: auto; }
+.dm-approval-app__plabel { color: var(--c-text-2); font-size: var(--fs-small); font-weight: 500; line-height: var(--lh-small); text-align: center; }
+.dm-approval-app__link { position: relative; align-self: center; height: 0; margin: 0 var(--sp-2); border-top: var(--bw-focus) dashed var(--c-line-strong); }
+.dm-approval-app__link-dot { position: absolute; top: -7px; left: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--c-link); opacity: 0; }
+.dm-approval-app__tools { grid-column: 1 / -1; display: flex; justify-content: center; }
+.dm-approval-app__restart { color: var(--ink); }
+
+/* ============================================================ hover, reduced motion */
+@media (hover: hover) and (pointer: fine) {
+  .dm-approval-app__opt:hover { border-color: var(--ink); }
+  .dm-approval-app__opt:has(input:checked):hover { border-color: var(--brand); }
+  .dm-approval-app__back:hover { color: var(--brand-deep); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-approval-app__app > .dk-toast { transform: translate(-50%, 0); }
+  .dm-approval-app__screen.is-under { transform: none; }
+  .dm-approval-app__row.is-fresh, .dm-approval-app__tl li.is-fresh { animation: none; }
+  .dm-approval-app__banner { transform: none; opacity: 0; transition: opacity 150ms linear, visibility 0s linear 150ms !important; }
+  .dm-approval-app__banner.is-on { opacity: 1; transition: opacity 150ms linear, visibility 0s !important; }
+  .dm-approval-app__scrim { transition-property: opacity, visibility !important; transition-duration: 150ms !important; }
+}
