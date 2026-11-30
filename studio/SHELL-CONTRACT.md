@@ -115,7 +115,7 @@ Segment (radio group; arrow keys native; thumb slides 250ms; on dark it recolour
   <label class="seg__item"><input type="radio" name="scene" value="after"><span>정리한 뒤</span></label>
 </div>
 ```
-`.seg--block` (full width, equal items), `.seg--sm` (32px items; 40px on touch). Phone overflow: wrap it in `<div class="seg-scroll">`.
+`.seg--block` (full width, equal items), `.seg--sm` (32px items; 44px on touch, every `.seg__item` is 44px on touch). Phone overflow: wrap it in `<div class="seg-scroll">`.
 Lists and tables: `.rows` (`<ul>` with 1px lines; `.rows__title`, `.rows__text`); `.table` (`<table>`, `caption` = title,
 `th/td.num` right-aligned, `tr.table__total`), `.table--stack` (under 768px each row becomes a block; labels come from
 `<thead>` automatically), `.table-wrap` (horizontal scroll container).
@@ -150,7 +150,9 @@ Demo slot: see 6. Toast, dialog, dock, header, footer: never write them; the she
 Sondeol.ready(fn)                 // after DOMContentLoaded, config, header, segs, FAQ, calcs; before demo slots mount. Errors are logged, others still run.
 Sondeol.cfg('business.owner')     // config value (undefined if missing)
 Sondeol.reduced                   // live boolean (prefers-reduced-motion)
-Sondeol.mm                        // one shared gsap.matchMedia(); a no-op object if GSAP failed. Put every timeline in mm.add(...)
+Sondeol.mm                        // one shared gsap.matchMedia(); a no-op object if GSAP failed. Put every timeline in Sondeol.media(...)
+Sondeol.media({ motion: '(prefers-reduced-motion: no-preference)', wide: '(min-width: 768px)' }, (ctx) => { … return cleanup; })
+                                  // = mm.add with `all: 'all'` added, so fn ALWAYS runs (ctx.conditions.* may all be false). See 7.
 Sondeol.fonts                     // Promise: fonts ready (or 1.5s). Await before SplitText or measuring text.
 Sondeol.inView(el, { enter(e), leave(e), margin: '200px 0px', threshold: 0, once: false }) -> stop()   // leave() may fire once at start
 Sondeol.loop.claim({ el, play(), pause() }) / .release(owner) / .holder() / .isHolder(owner)
@@ -161,6 +163,9 @@ Sondeol.seg(el, (value, input) => {}) -> { value(), set(value, silent), refresh(
 Sondeol.pauseButton(btn, (paused) => {}, { pauseLabel, playLabel }) -> { paused, set(p, silent) }   // labels 자동 재생 멈춤/시작
 Sondeol.intent.get() / .merge(obj) / .clear() / .fromUrl() / .query(obj) / .decorate(a)   // 3.6; arrays (services…) are unioned
 Sondeol.demos.register(slug, def) / .mount(slug, el, opts) -> handle / .poster(slug, el) / .get(slug) / .instance(el) / .list()
+Sondeol.demos.load(slug, { js, css }) -> Promise(def | null)   // adds the demo's files once (css awaited), for lazy demos
+Sondeol.hint(el) -> dot           // the page-level "press here" dot (.hint-dot), gone on the first click
+Sondeol.headerRefresh() / Sondeol.ctaRefresh()                  // re-check the dark header / the one-filled-button rule after DOM changes
 Sondeol.calc.mount(el) -> { values(), result(), set(key, n) }     // [data-calc] is mounted automatically
 Sondeol.url('request/index.html') // absolute URL under studio/, from site.js's own location
 Sondeol.$(sel, root) Sondeol.$$(sel, root) Sondeol.esc(s) Sondeol.wait(ms) Sondeol.icons.pause/.play Sondeol.bezier(x1,y1,x2,y2)
@@ -174,7 +179,9 @@ business.*), `data-cfg-num="diagnosisMinutes|warrantyDays"`, `data-cfg-tel` / `d
 on its href and merges into `sessionStorage["sondeol:intent"]` on click, with `from = "<data-page>#<section id>"`.
 `data-dock-after` (element after which the phone dock appears; default first `main .stage`), `data-cta-watch` (count a
 custom element as an on-screen primary), `data-fade`/`.fade` (keeps a 150ms opacity transition under reduced motion).
-Header: transparent at top, glass after 8px, phone row 1 folds away on scroll down; header and dock CTA turn outline while
+Header: transparent at top (solid `--bg` with scripts off), glass after 8px, dark glass (`.is-dark`) while its middle is over a
+dark surface at least 60% of the screen wide (`.stage:not(.stage--light)`, `.cta-band`, `.site-footer`, `.on-stage`,
+`.calc__result`, or anything with `data-header-dark`), phone row 1 folds away on scroll down; header and dock CTA turn outline while
 any `main .btn--primary` / `.btn--on-stage` is half visible (RUI one-primary rule).
 
 ## 6. Demos (PLAN 5.1) — B5, B6, and pages that embed them
@@ -254,7 +261,42 @@ no links, the kit fills the next three from `dk.catalog`.
 without animation), and calls `dk.emit('grab')` when the visitor drags the handle or uses the range/segment, so the page
 stops its ScrollTrigger link. Under reduced motion `setSplit` may be ignored (the demo shows its 50/50 still + segment).
 
+## 6b. Added in the v2 fix round (all backward compatible)
+- **Tokens**: `--fs-display-1l` (one-line h1 at >=768, clamp 40-80px), `--section` now 88-128px (was up to 160),
+  `--ring` / `--ring-on-stage` / `--ring-warn` (box-shadow rings: `box-shadow: var(--ring)`), `--sh-sheet` (shadow for
+  bottom sheets/drawers that shows the top edge), `--header-glass-dark`.
+- **Classes**: `.chip` on dark surfaces (inside `.stage`, `.cta-band`, `.on-stage`) and `.chip--dark` become outline chips in
+  on-stage colours; `.hint-dot` (+ `Sondeol.hint(el)`) is the page-level "press here" dot (two quick rings, then one every
+  6s; a still ring under reduced motion); `.no-stroke` opts a light drawing inside `.stage` out of the 1x text-stroke;
+  `.calc__side` (compact calculator: inputs and formula share the left column).
+- **Lazy demos**: `<div class="demo-slot" data-demo="x" data-demo-src="../demos/x/demo.js" data-demo-css="../demos/x/demo.css">`
+  loads the files when the slot comes near (or gets focus), then mounts. For `data-manual` slots: `Sondeol.demos.load(slug,
+  {js, css}).then((def) => def && Sondeol.demos.mount(slug, el, opts))`. Remove the demo's `<link>`/`<script>` from `<head>`.
+- **Focus hand-off**: when a slot mounts while focus is inside it (Tab onto the fallback link), focus moves to the demo's
+  first control with `preventScroll`. After `dk.restart()` / `h.reset()` focus goes to `[data-dk-primary]` (or the first
+  `.dk-btn--primary`). Mark a demo's main action with `data-dk-primary` when it is not a `.dk-btn--primary`.
+- **Kit options**: `opts.pause: false` in `Sondeol.demos.mount(slug, el, { frame: false, pause: false })` (or
+  `dk.auto(seq, { pause: false })`) = no pause button inside the demo; the host's own pause calls `h.pause()`/`h.resume()`.
+  The pause button now stays in place, hidden (`.dk-pause.is-spent`), when the auto run stops, so nothing shifts under a
+  pressing finger. `dk.phone()` adds `.dk-phone__tools` (top right of the status row) and the kit puts the pause button there.
+  `dk.toast(text, { top: true, host })`: `top` shows it under the phone's status row; inside a phone with a `.dk-tabbar` the
+  toast sits above the tab bar automatically. `dk.focus(el)` focuses without scrolling the page and reveals el inside its own
+  scroll box; `dk.reveal(el)` does only the reveal; `dk.hint(el, { reveal: true })` does the same for the hint.
+  `.dk-hinted` no longer overrides the focus ring. `.dk-drawer` uses `--sh-sheet`.
+- **Full-screen demo pages**: the demo element (the first child of `.demo-root`) gets `max-height: var(--dk-full-h)` =
+  `min(800px, max(480px, 100svh - --dk-chrome))`; `--dk-chrome` is measured by `dk.page()` (top bar + notice + paddings),
+  so the main action is on the first screen. A demo that must be long adds `.dk-free` to its own element (day-compare,
+  statement-scan, reminder-flow and the stacked phone + window layouts are exempt in demo-kit.css until they carry it).
+  With scripts off `.dk-stage` loses its 560px minimum.
+- **Touch**: `.seg__item` 44px, `.calc__range` 44px, `.cta-band__contact a` and `.demo-slot__fallback a` 48px on phones.
+- **Removed**: `overscroll-behavior: contain` on kit scroll boxes (it trapped page scrolling on phones).
+
 ## 7. Things that bite
+- **gsap.matchMedia skips your function when no condition matches.** `mm.add({ motion: '…no-preference', wide: '…768' }, fn)`
+  never runs fn on a narrow screen with reduced motion, so the still frame is never set up. Use `Sondeol.media(conditions, fn)`
+  (adds `all: 'all'`), or add `all: 'all'` yourself to every object you pass to `Sondeol.mm.add`. A single query string is fine.
+- Focus a control inside a demo or a scroll box with `el.focus({ preventScroll: true })` (or `dk.focus(el)`); a bare
+  `focus()` scrolls the whole page.
 - `.seg` gets a thumb and a label copy appended after its items: select items with `.seg__item`, not bare `:nth-child`.
 - Anything moving for more than 5s needs a pause control (`Sondeol.pauseButton` or `dk.auto`) and a `Sondeol.loop` claim.
 - Under reduced motion: no autoplay, final still frames, opacity changes only (`mm.add('(prefers-reduced-motion: reduce)', …)`).

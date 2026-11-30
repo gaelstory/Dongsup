@@ -148,10 +148,13 @@
 .dm-statement-scan__ok.is-wait { display: none; }
 @container dk (min-width: 560px) {
   .dm-statement-scan__sum { grid-template-columns: none; grid-auto-flow: column; }
-  .dm-statement-scan__sumlab { grid-column: auto; }
+  .dm-statement-scan__sumlab { grid-column: auto; white-space: nowrap; }
+  .dm-statement-scan__oks { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .dm-statement-scan__ok.is-wait { display: inline-flex; }
+}
+@container dk (min-width: 760px) {
   .dm-statement-scan__okl { display: inline; }
   .dm-statement-scan__oks { display: none; }
-  .dm-statement-scan__ok.is-wait { display: inline-flex; }
 }
 .dm-statement-scan__sum { position: relative; }
 .dm-statement-scan__btns { display: flex; gap: var(--sp-2); }

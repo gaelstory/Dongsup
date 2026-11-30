@@ -12,7 +12,7 @@
   if (!S || !S.demos) return;
 
   var DAY = 540;   // 09:00-18:00 in minutes
-  // blocks: [person, from, to, label, short]; minutes from 09:00. after: kind 'c' (확인 업무) or 'f' (비는 시간)
+  // blocks: [person, from, to, label, short]; minutes from 09:00. after: kind 'c' (확인 업무) or 'f' (다른 일 할 시간)
   var SC = {
     food: {
       label: '식자재 유통',

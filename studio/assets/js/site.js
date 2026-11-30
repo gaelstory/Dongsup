@@ -575,8 +575,20 @@
       });
       apply();
     }
+    // one synchronous pass, so the first frame (or a jump to #pricing) never shows two filled buttons
+    function now() {
+      var top = header ? header.offsetHeight : 0, vh = window.innerHeight || root.clientHeight;
+      watched.forEach(function (b) {
+        var r = b.getBoundingClientRect();
+        if (r.width && r.bottom > top && r.top < vh) seen.add(b); else seen.delete(b);
+      });
+      apply();
+    }
     make();
     scan();
+    now();
+    window.addEventListener('hashchange', now);
+    window.addEventListener('load', now);
     onMq(mqDesk, function () { make(); });
     var pending = 0, applying = 0;
     if ('MutationObserver' in window) {

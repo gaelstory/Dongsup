@@ -507,7 +507,10 @@
 
       summary();
       var slot = root.parentNode;   // after [처음부터 다시] the keyboard lands on the main button again (I-7)
-      if (slot && slot.hasAttribute('data-dm-refocus')) { slot.removeAttribute('data-dm-refocus'); add.focus({ preventScroll: true }); }
+      if (slot && slot.hasAttribute('data-dm-refocus')) {   // after mount returns, and only if the kit has not placed focus already
+        slot.removeAttribute('data-dm-refocus');
+        setTimeout(function () { if (dk.alive && !root.contains(document.activeElement)) add.focus({ preventScroll: true }); }, 0);
+      }
 
       return { destroy: function () { clearTimeout(hintT); } };
     }
