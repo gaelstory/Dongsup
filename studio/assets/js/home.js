@@ -392,8 +392,11 @@
       }
 
       /* dragging: Draggable + inertia, only while the scene is "지금" */
-      var drags = [];
-      if (window.Draggable) {
+      // made when the main thread is idle (creating 14 Draggables is the costly part of the setup)
+      var drags = [], dragOn = false, idle = 0;
+      function makeDrags() {
+        idle = 0;
+        if (!window.Draggable || drags.length) return;
         drags = window.Draggable.create(active, {
           type: 'x,y',
           bounds: view,
@@ -416,13 +419,16 @@
           onRelease: function () { if (!this.tween || !this.tween.isActive()) settle(this.target); },
           onThrowComplete: function () { settle(this.target); }
         });
-        drags.forEach(function (d) { d.target.style.touchAction = 'pan-y'; });
+        setDrag(dragOn);
       }
+      var ric = window.requestIdleCallback || function (fn) { return setTimeout(fn, 200); };
+      var cic = window.cancelIdleCallback || clearTimeout;
+      idle = ric(makeDrags, { timeout: 700 });
       function settle(f) {
         f.classList.remove('is-held');
         G.to(f.firstElementChild, { scale: 1, duration: 0.25, ease: 'out', overwrite: 'auto' });
       }
-      var setDrag = function (on) { drags.forEach(function (d) { if (on) d.enable(); else d.disable(); d.target.style.touchAction = 'pan-y'; }); };
+      function setDrag(on) { dragOn = on; drags.forEach(function (d) { if (on) d.enable(); else d.disable(); d.target.style.touchAction = 'pan-y'; }); }
 
       // "지금" is still checked while cards are being gathered by hand: pressing it again scatters them back
       var nowInput = $('input[value="now"]', stage);
@@ -474,6 +480,7 @@
         S.loop.release(owner);
         master.kill();
         own.forEach(function (t) { t.kill(); });
+        if (idle) cic(idle);
         drags.forEach(function (d) { d.kill(); });
         G.killTweensOf(active.concat(inners, cards, [board, ordersNum, shipBar], $$('.board__bar > i', board)));
         G.set(frags.concat(inners, cards, [board]), { clearProps: 'all' });

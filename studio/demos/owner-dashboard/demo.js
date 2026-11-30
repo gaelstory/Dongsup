@@ -497,6 +497,8 @@
         hidden.forEach(function (x) { x.style.opacity = '0'; });
         dk.set(bars.rects, { scaleY: 0, transformOrigin: '50% 100%' });
       }
+      var lastFocus = null;   // the lap's pause button may hold focus when the lap stops
+      dk.on(root, 'focusin', function (e) { lastFocus = e.target; });
       dk.auto(async function (step) {
         await step.wait(400);
         var p = P[per];
@@ -512,7 +514,7 @@
         sortRecv(true);
         await step.wait(900);
         introDone = true;
-      }, { controls: pauseSlot, onStop: function () { finishIntro(); hint(); } });
+      }, { controls: pauseSlot, onStop: function () { finishIntro(); hint(); if ((!document.activeElement || document.activeElement === document.body) && lastFocus && (!lastFocus.isConnected || getComputedStyle(lastFocus).visibility === 'hidden')) closeBtn.focus({ preventScroll: true }); } });
       hint();
       var slot = root.parentNode;   // after [처음부터 다시] the keyboard lands on 월말 마감 again (I-7)
       if (slot && slot.hasAttribute('data-dm-refocus')) { slot.removeAttribute('data-dm-refocus'); closeBtn.focus({ preventScroll: true }); }

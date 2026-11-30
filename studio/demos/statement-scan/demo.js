@@ -579,10 +579,16 @@
       logRows();
       load(0);
       if (dk.reduced) scan(true);
+      var lastFocus = null;   // the lap's pause button may hold focus when the lap stops
+      dk.on(root, 'focusin', function (e) { lastFocus = e.target; });
       dk.auto(async function (step) {
         await step.wait(700);
         await scan(false);
-      }, { controls: a.tools, onStop: function (why) { if (why === 'takeover' && st.phase === 'idle') dk.run(function () { return scan(false); }); hint(); } });
+      }, { controls: a.tools, onStop: function (why) {
+        if (why === 'takeover' && st.phase === 'idle') dk.run(function () { return scan(false); });
+        hint();
+        if ((!document.activeElement || document.activeElement === document.body) && lastFocus && (!lastFocus.isConnected || getComputedStyle(lastFocus).visibility === 'hidden')) box.focus({ preventScroll: true });
+      } });
       var slot = root.parentNode;   // after [처음부터 다시] the keyboard lands on the demo's next step again (I-7)
       if (slot && slot.hasAttribute('data-dm-refocus')) { slot.removeAttribute('data-dm-refocus'); dk.focus ? dk.focus(box) : box.focus({ preventScroll: true }); }
 

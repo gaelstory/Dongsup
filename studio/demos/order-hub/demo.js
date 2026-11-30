@@ -505,13 +505,15 @@
         // reduced motion: the end of the lap as a still (four orders in, the draft waiting for approval)
         for (var i = 0; i < LAP; i++) addNext(true);
       }
+      var lastFocus = null;   // the lap's pause button may hold focus when the lap stops
+      dk.on(root, 'focusin', function (e) { lastFocus = e.target; });
       dk.auto(async function (step) {
         await step.wait(900);
         for (var k = 0; k < LAP; k++) {
           addNext(false);
           await step.wait(k === LAP - 1 ? 2600 : 1700);
         }
-      }, { controls: a.tools, onStop: function () { hint(); } });
+      }, { controls: a.tools, onStop: function () { hint(); if ((!document.activeElement || document.activeElement === document.body) && lastFocus && (!lastFocus.isConnected || getComputedStyle(lastFocus).visibility === 'hidden')) addBtn.focus({ preventScroll: true }); } });
       hint();
 
       var slot = root.parentNode;   // after [처음부터 다시] the keyboard lands on the main button again (I-7)

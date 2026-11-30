@@ -485,6 +485,8 @@
         typing = first._tr;
         Array.prototype.forEach.call(typing.querySelectorAll('td'), function (td) { td.dataset.full = td.textContent; if (!td.classList.contains('c-st')) td.textContent = ''; else td.style.opacity = '0'; });
       }
+      var lastFocus = null;   // the lap's pause button may hold focus when the lap stops
+      dk.on(root, 'focusin', function (e) { lastFocus = e.target; });
       dk.auto(async function (step) {
         await step.wait(800);
         var tds = typing ? Array.prototype.slice.call(typing.querySelectorAll('td:not(.c-st)')) : [];
@@ -500,7 +502,7 @@
         await step.wait(2200);
         await advance(false);
         await step.wait(900);
-      }, { controls: w.tools, onStop: function () { finishTyping(); hint(); } });
+      }, { controls: w.tools, onStop: function () { finishTyping(); hint(); if ((!document.activeElement || document.activeElement === document.body) && lastFocus && (!lastFocus.isConnected || getComputedStyle(lastFocus).visibility === 'hidden')) add.focus({ preventScroll: true }); } });
       hint();
 
       summary();

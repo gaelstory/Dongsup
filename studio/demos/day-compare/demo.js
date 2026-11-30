@@ -265,7 +265,8 @@
         else if (api.value() !== want) api.set(want, true);
       }
 
-      // labels that fit their block: full, short or none (measured, so it holds in any slot)
+      // labels that fit their block: the full label, the short one, a number (full screen), or nothing.
+      // Measured on the real text (B3 found estimates clipped Korean labels at 390).
       function fit() {
         if (!bd) return;
         var tr = bd.track.getBoundingClientRect();
@@ -273,27 +274,24 @@
         bd.trackW = tr.width;
         var vert = el.classList.contains('is-vert');
         Array.prototype.forEach.call(bd.track.querySelectorAll('.dm-day-compare__b'), function (b) {
-          var l = b.firstChild;
-          var lane = b.parentNode.getBoundingClientRect();
-          var size = (b._len / DAY) * (vert ? tr.height : tr.width);
-          var room = vert ? lane.width - 8 : size - 12;
-          var lines = vert ? Math.max(0, Math.floor((size - 4) / 22)) : Math.max(0, Math.floor((lane.height - 6) / 22));
-          function need(t) { var w = 0; for (var i = 0; i < t.length; i++) w += t[i] === ' ' ? 4 : 14; return w; }
-          function fits(t, max) {
-            if (!t || lines < 1 || room < 14) return false;
-            var longest = t.split(' ').reduce(function (m, w) { return Math.max(m, need(w)); }, 0);
-            return longest <= room && Math.ceil(need(t) / room) <= Math.min(lines, max);
+          var l = b.firstChild, c = [l.dataset.full, l.dataset.short];
+          if (full && !vert && l.dataset.n) c.push(l.dataset.n);
+          var chosen = '';
+          for (var i = 0; i < c.length && !chosen; i++) {
+            if (!c[i] || (i === 1 && c[1] === c[0])) continue;
+            l.textContent = c[i];
+            l.classList.toggle('is-num', c[i] === l.dataset.n);
+            if (l.scrollWidth <= l.clientWidth + 1 && l.offsetHeight <= b.clientHeight + 1) chosen = c[i];
           }
-          // one line of the full label, then one line of the short one, then two lines of each
-          var f2 = l.dataset.full, s2 = l.dataset.short;
-          var t = fits(f2, 1) ? f2 : fits(s2, 1) ? s2 : fits(f2, 2) ? f2 : fits(s2, 2) ? s2 : '';
-          l.textContent = t;
+          if (!chosen) { l.textContent = ''; l.classList.remove('is-num'); }
         });
       }
       function layout() {
         var vert = el.clientWidth < 560;
         el.classList.toggle('is-vert', vert);
         fit();
+        apply(v);
+        vsegSync();
         hint();
       }
 
@@ -375,6 +373,8 @@
       layout();
       if ('ResizeObserver' in window) { ro = new ResizeObserver(function () { layout(); }); ro.observe(el); }
       S.fonts && S.fonts.then && S.fonts.then(function () { if (dk.alive) fit(); });
+      var lastFocus = null;   // the lap's pause button may hold focus when the lap stops (B3: first Tab lost)
+      dk.on(root, 'focusin', function (e) { lastFocus = e.target; });
       lap = dk.auto(async function (step) {
         await step.wait(900);
         var o = { x: v };
@@ -383,7 +383,11 @@
         apply(100);
         vsegSync();
         await step.wait(600);
-      }, { controls: a.tools, onStop: function () { vsegSync(); hint(); } });
+      }, { controls: a.tools, onStop: function () {
+        vsegSync();
+        hint();
+        if ((!document.activeElement || document.activeElement === document.body) && lastFocus && (!lastFocus.isConnected || getComputedStyle(lastFocus).visibility === 'hidden')) (el.classList.contains('is-vert') ? vseg.querySelector('input') : range).focus({ preventScroll: true });
+      } });
       hint();
 
       return {
