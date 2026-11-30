@@ -216,10 +216,6 @@
   .pg-automation .am-foot .am-fig b, .pg-automation .am-line .am-fig b { font-size: var(--fs-ui); line-height: var(--lh-ui); }
   .pg-automation .am-list--sales { display: none; }
   .pg-automation .am-screen { padding: 0; border: 0; background: transparent; }
-  .pg-automation .am-count__note { display: none; }
-}
-@media (min-width: 960px) {
-  .pg-automation .am-note-phone { display: none; }
 }
 
 /* 출고: the one human touch */

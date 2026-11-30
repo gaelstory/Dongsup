@@ -99,7 +99,7 @@
   right: 0;
   bottom: calc(44px + 2 * var(--sp-2) + var(--bw));
   z-index: 6;
-  height: min(300px, 70%);
+  height: min(344px, 100% - 132px);
   padding-top: var(--sp-4);
   overflow: hidden;
   border-radius: var(--r-md) var(--r-md) 0 0;
@@ -136,9 +136,9 @@
 
 /* ---------------------------------------------------------------- poster */
 .dm-reminder-flow--poster { position: relative; height: 100%; padding: var(--sp-4) 0 0 var(--sp-4); overflow: hidden; }
-.dm-reminder-flow--poster .dk-win { width: 82%; height: auto; }
+.dm-reminder-flow--poster .dk-win { width: 68%; height: auto; }
 .dm-reminder-flow--poster .dm-reminder-flow__table .c-date, .dm-reminder-flow--poster .dm-reminder-flow__table .c-what { display: none; }
-.dm-reminder-flow__pphone { --dk-screen-w: 164px; position: absolute; top: var(--sp-7); right: var(--sp-3); margin: 0; }
+.dm-reminder-flow__pphone { --dk-screen-w: 150px; position: absolute; top: var(--sp-7); right: var(--sp-3); margin: 0; }
 .dm-reminder-flow__pphone .dm-reminder-flow__thread { padding: var(--sp-2) var(--sp-3); }
 
 @media (prefers-reduced-motion: reduce) {
