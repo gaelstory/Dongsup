@@ -612,7 +612,7 @@
       if (Gx) { Gx.set([appEl, paperBox.firstElementChild], { clearProps: 'all' }); }
       parts.forEach(function (p) { p.style.opacity = ''; p.style.visibility = ''; });
       $$('.pg-apps-ui__wire', appEl).forEach(function (w) { w.style.display = 'none'; });
-      setPlan(0);
+      setPlan(S.demos.get(APPS[cur].slug) ? APPS[cur].end || 0 : 0);   // the live demo opens on this screen
       setTab(0);
       mountDemo(false);
       drawArrows();
@@ -769,6 +769,8 @@
         if (phone) phone.focus({ preventScroll: true });
       });
     });
+    var segBox = $('[data-try-segbox]');
+    if (segBox) segBox.hidden = false;
     var seg = segEl ? S.seg(segEl, function (v) { setCenter(v, false); }) : null;
     box.classList.add('is-live');
     apply();
@@ -784,6 +786,14 @@
         var h = S.demos.mount(slot.getAttribute('data-demo'), slot, { mode: 'mini' });
         if (h) handles[id] = h;
       });
+      if (!Object.keys(handles).length) {
+        // no demo scripts (yet): three plain cards side by side, nothing to bring to the centre
+        box.classList.remove('is-live');
+        if (segBox) segBox.hidden = true;
+        items.forEach(function (it) { $('.pg-apps-try__phone', it).removeAttribute('inert'); $('.pg-apps-try__veil', it).hidden = true; });
+        if ('removeEventListener' in wide) wide.removeEventListener('change', apply);
+        return;
+      }
       apply();
     } });
   }

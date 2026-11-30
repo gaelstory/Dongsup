@@ -306,7 +306,7 @@
         current = null;
         slide.classList.remove('is-open');
         if (o._row) o._row.classList.remove('is-selected');
-        if (focusRow && o._row) { var b = o._row.querySelector('button'); if (b) b.focus(); }
+        if (focusRow && o._row) { var b = o._row.querySelector('button'); if (b) b.focus({ preventScroll: true }); }
         hint();
       }
 
@@ -396,7 +396,7 @@
         draft.editing = true;
         edit.hidden = true;
         var inp = drawDraft();
-        if (inp) { inp.focus(); inp.select(); }
+        if (inp) { inp.focus({ preventScroll: true }); inp.select(); }
       });
       dk.on(approve, 'click', function () {
         draft.approved = true;
@@ -406,7 +406,7 @@
         dk.toast('발주를 승인했습니다. ' + ITEMS[draft.item].name + ' ' + draft.qty + ITEMS[draft.item].unit + ', 입고 예정 3일 뒤');
         dk.emit('approve', { item: draft.item, qty: draft.qty });
         hint();
-        addBtn.focus();
+        addBtn.focus({ preventScroll: true });
       });
       if (full) {
         S.seg(seg, function (v) {
@@ -433,7 +433,7 @@
           applyFilter(o._row, o);
           dk.toast(o.who + ' 주문을 출고 완료로 바꿨습니다');
           if (o._row.hidden) hideDetail(false); else showDetail(o);
-          closeBtn.focus();
+          closeBtn.focus({ preventScroll: true });
         });
         dk.on(el, 'keydown', function (e) { if (e.key === 'Escape' && current) hideDetail(true); });
       }

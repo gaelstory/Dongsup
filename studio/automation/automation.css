@@ -9,6 +9,9 @@
 .pg-automation .am-hero__act { display: grid; gap: var(--sp-3); justify-items: start; }
 .pg-automation .am-hero__stage { margin-top: var(--sp-7); }
 @media (max-width: 767px) {
+  .pg-automation .am-keep { white-space: nowrap; }
+}
+@media (max-width: 767px) {
   .pg-automation .am-hero__act { justify-items: stretch; }
   .pg-automation .am-hero__act .btn-row { display: grid; justify-items: center; gap: var(--sp-2); }
   .pg-automation .am-hero__act .btn--primary { width: 100%; }
@@ -64,6 +67,19 @@
       "order stock ship settle"
       "done done notice count";
     gap: var(--sp-7);
+    --am-colgap: var(--sp-7);
+  }
+}
+@media (min-width: 1200px) {
+  /* wide: all five stations in one row; the main line bridges over 고객 안내 to 정산 */
+  .pg-automation .am-map {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-areas:
+      "order stock ship notice settle"
+      "done done done count count";
+    gap: var(--sp-7) var(--sp-6);
+    padding-top: var(--sp-8);
+    --am-colgap: var(--sp-6);
   }
 }
 .pg-automation .am-st { min-width: 0; transition: opacity var(--t-exit) var(--ease-out); }
@@ -209,15 +225,6 @@
 .pg-automation .am-inv { color: var(--on-stage); font-weight: 600; white-space: nowrap; }
 .pg-automation .am-line--inv { margin-top: auto; }
 
-@media (max-width: 959px) {
-  .pg-automation .am-panel { padding-top: var(--sp-5); }
-  .pg-automation .am-foot { position: absolute; top: var(--sp-5); right: var(--sp-3); margin: 0; padding: 0; border: 0; }
-  .pg-automation .am-foot > span:first-child { display: none; }
-  .pg-automation .am-foot .am-fig b, .pg-automation .am-line .am-fig b { font-size: var(--fs-ui); line-height: var(--lh-ui); }
-  .pg-automation .am-list--sales { display: none; }
-  .pg-automation .am-screen { padding: 0; border: 0; background: transparent; }
-}
-
 /* 출고: the one human touch */
 .pg-automation .am-approve { width: 100%; }
 .pg-automation .am-approve[aria-disabled="true"] { background: transparent; border-color: var(--stage-line); color: var(--on-stage-3); }
@@ -319,7 +326,10 @@
 }
 .pg-automation .am-hand { flex: none; width: var(--sp-4); height: var(--sp-4); }
 .pg-automation .am-flow:not(.is-live):has(.am-mode-manual:checked) .am-tag { display: inline-flex; }
-.pg-automation .am-flow.is-live .am-tag { display: inline-flex; top: var(--sp-6); bottom: auto; visibility: hidden; }
+.pg-automation .am-flow.is-live .am-tag { display: inline-flex; top: var(--sp-9); bottom: auto; visibility: hidden; }
+@media (max-width: 959px) {
+  .pg-automation .am-flow.is-live .am-tag { top: calc(var(--sp-9) - var(--sp-1)); }
+}
 .pg-automation .am-queue {
   position: absolute;
   right: var(--sp-2);
@@ -386,6 +396,21 @@
 @media (min-width: 960px) {
   .pg-automation .am-count { align-content: end; }
 }
+@media (min-width: 1200px) {
+  .pg-automation .am-count { grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--sp-7); }
+  .pg-automation .am-count > :not(.am-count__note) { grid-column: 1; }
+  .pg-automation .am-count__note { grid-column: 2; grid-row: 1 / span 3; align-self: end; margin: 0; }
+}
+
+/* phone: compact panels (the map is two columns there) */
+@media (max-width: 959px) {
+  .pg-automation .am-panel { padding-top: var(--sp-5); }
+  .pg-automation .am-foot { position: absolute; top: var(--sp-5); right: var(--sp-3); margin: 0; padding: 0; border: 0; }
+  .pg-automation .am-foot > span:first-child { display: none; }
+  .pg-automation .am-foot .am-fig b, .pg-automation .am-line .am-fig b { font-size: var(--fs-ui); line-height: var(--lh-ui); }
+  .pg-automation .am-list--sales { display: none; }
+  .pg-automation .am-screen { padding: 0; border: 0; background: transparent; }
+}
 
 /* the SVG rails and the parcel layer */
 .pg-automation .am-lines { position: absolute; left: 0; top: 0; z-index: 2; overflow: visible; pointer-events: none; }
@@ -402,7 +427,7 @@
     position: absolute;
     top: -1px;
     right: 100%;
-    width: var(--sp-7);
+    width: var(--am-colgap);
     height: 2px;
     background: var(--stage-line-strong);
   }
@@ -412,9 +437,12 @@
     bottom: 100%;
     left: calc(50% - 1px);
     width: 2px;
-    height: var(--sp-8);
+    height: var(--sp-7);
     background: var(--stage-line-strong);
   }
+}
+@media (min-width: 1200px) {
+  .pg-automation .am-flow:not(.has-lines) .am-st--notice .am-panel::before { bottom: auto; top: -1px; left: auto; right: 100%; width: var(--am-colgap); height: 2px; }
 }
 
 /* "주문 넣어 보기" */
@@ -577,7 +605,8 @@
 }
 
 /* ============================================================ S3 예시 시나리오 */
-.pg-automation .am-exline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); color: var(--ink); font-size: var(--fs-body); line-height: var(--lh-body); }
+.pg-automation .section__head > .am-exline { color: var(--ink); font-size: var(--fs-body); line-height: var(--lh-body); }
+.pg-automation .am-exline .tag-ex { margin-right: var(--sp-1); vertical-align: 1px; }
 .pg-automation .section__head > .am-cond { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-2); }
 .pg-automation .am-day__slot { height: 420px; border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh-md); }
 .pg-automation .am-day__slot > .demo-slot__fallback { border: 0; }
@@ -587,6 +616,8 @@
 .pg-automation .am-scn__table tbody th { font-weight: 500; }
 .pg-automation .am-scn__table .table__total th { font-weight: 600; }
 .pg-automation .am-scn__c1 { width: 40%; }
+.pg-automation .am-scn__c2 { width: 24%; }
+@media (min-width: 768px) { .pg-automation .am-scn__c1 { width: 36%; } }
 .pg-automation .am-scn__side { display: grid; gap: var(--sp-4); align-content: start; justify-items: start; color: var(--ink-2); }
 .pg-automation .am-scn__side p { max-width: var(--measure); }
 @media (min-width: 960px) { .pg-automation .am-scn__side { padding-top: var(--sp-9); } }

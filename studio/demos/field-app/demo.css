@@ -1,6 +1,5 @@
-/* 손덜 데모 field-app (PLAN-v2.md 5.7): lays out kit parts. Tokens only; every selector starts with .dm-field-app.
-   Constraint brief: one filled primary per screen (the foot action, or [새 접수] on 오늘); text ink / ink-2 / ink-3;
-   press = scale .97 (kit); pushed screens 400ms in on the drawer curve, 250ms out; status never by colour alone. */
+/* 손덜 데모 field-app (PLAN-v2.md 5.7). Tokens only, selectors under .dm-field-app. Brief: one filled primary per
+   screen; text ink / ink-2 / ink-3; press .97; pushed screens 400ms in (drawer curve), 250ms out; status in words. */
 
 /* ============================================================ frame and layout */
 .dm-field-app { position: relative; height: 100%; min-height: 0; }
@@ -25,8 +24,6 @@
 .dm-field-app__stack > .dm-field-app__screen:not(.dk-slide) { transition: transform var(--t-menu) var(--ease-out); }
 .dm-field-app__screen.is-under { transform: translateX(-24%); transition: transform var(--t-panel) var(--ease-drawer), visibility 0s; }
 .dm-field-app .dk-slide { z-index: 2; box-shadow: var(--sh-lg); }
-.dm-field-app .is-drag { transition: none !important; }
-.dm-field-app__edge { position: absolute; top: 52px; bottom: 0; left: 0; z-index: 3; width: 20px; touch-action: none; cursor: grab; }
 .dm-field-app__app > .dk-toast { top: var(--sp-2); bottom: auto; z-index: 9; transform: translate(-50%, -12px); }
 .dm-field-app__app > .dk-toast.is-on { transform: translate(-50%, 0); }
 
@@ -332,9 +329,8 @@
 
 /* ============================================================ hover, reduced motion */
 @media (hover: hover) and (pointer: fine) {
-  .dm-field-app__opt:hover { border-color: var(--ink); }
-  .dm-field-app__opt:has(input:checked):hover { border-color: var(--brand); }
-  .dm-field-app__mat:hover { background: var(--surface-2); }
+  .dm-field-app__opt:not(:has(input:checked)):hover { border-color: var(--ink); }
+    .dm-field-app__mat:hover { background: var(--surface-2); }
   .dm-field-app__back:hover { color: var(--brand-deep); }
 }
 @media (prefers-reduced-motion: reduce) {

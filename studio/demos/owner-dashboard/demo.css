@@ -1,0 +1,218 @@
+/* owner-dashboard (PLAN-v2.md 5.5): layout of kit parts only, every value from the site tokens.
+     < 560   one column; the bar's tools (period, 월말 마감) take a second line
+     560-899 equation on top, chart | receivables, costs | today
+     >= 900  the equation on one line, then the same two columns (wider chart)
+   Receivables sit next to the chart so the lap's sorting is seen in a 520-560px mini. */
+
+.dm-owner-dashboard { height: 100%; min-height: 0; }
+.dm-owner-dashboard.is-full { height: 800px; }
+.dm-owner-dashboard .dk-app__bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title tag" "tools tools"; row-gap: var(--sp-2); padding-block: var(--sp-2); }
+.dm-owner-dashboard .dk-app__title { grid-area: title; }
+.dm-owner-dashboard .dk-app__bar > .tag-ex { grid-area: tag; }
+.dm-owner-dashboard .dk-app__tools { grid-area: tools; flex-wrap: wrap; justify-content: space-between; }
+@container dk (min-width: 640px) {
+  .dm-owner-dashboard .dk-app__bar { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "title tools tag"; min-height: calc(44px + 2 * var(--sp-2)); }
+  .dm-owner-dashboard .dk-app__tools { justify-content: flex-end; }
+}
+.dm-owner-dashboard .dk-app__body { background: var(--bg); }
+
+.dm-owner-dashboard__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "fig" "chart" "cost" "recv" "todo";
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+}
+@container dk (min-width: 560px) {
+  .dm-owner-dashboard__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "fig fig" "chart recv" "cost todo"; gap: var(--sp-4); padding: var(--sp-4); }
+}
+@container dk (min-width: 900px) {
+  .dm-owner-dashboard__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+}
+.dm-owner-dashboard__card, .dm-owner-dashboard__fig { min-width: 0; padding: var(--sp-4); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh-sm); }
+.dm-owner-dashboard__card { position: relative; display: grid; align-content: start; gap: var(--sp-3); overflow: hidden; }
+.dm-owner-dashboard__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--sp-3); }
+.dm-owner-dashboard__h { color: var(--ink); font-size: var(--fs-small); font-weight: 600; line-height: var(--lh-small); }
+.dm-owner-dashboard__read { color: var(--ink-2); font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- the equation: 매출 - 비용 = 남은 돈 */
+.dm-owner-dashboard__fig {
+  grid-area: fig;
+  display: grid;
+  grid-template-columns: 1.25em minmax(0, 1fr);
+  grid-template-areas: "hero hero" ". a" "op1 b";
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-2);
+}
+.dm-owner-dashboard__fig p { margin: 0; }
+.dm-owner-dashboard__fa { grid-area: a; }
+.dm-owner-dashboard__fb { grid-area: b; }
+.dm-owner-dashboard__fc { grid-area: hero; display: grid; gap: var(--sp-1); margin-bottom: var(--sp-2) !important; }
+.dm-owner-dashboard__op { color: var(--ink-3); font-family: var(--f-display); font-size: var(--fs-ui); font-weight: 700; line-height: var(--lh-ui); }
+.dm-owner-dashboard__op1 { grid-area: op1; }
+.dm-owner-dashboard__op2 { display: none; }
+.dm-owner-dashboard__fa, .dm-owner-dashboard__fb { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
+.dm-owner-dashboard__fa .dk-figure, .dm-owner-dashboard__fb .dk-figure { font-family: var(--f-body); font-size: var(--fs-ui); font-weight: 600; line-height: var(--lh-ui); letter-spacing: 0; }
+.dm-owner-dashboard__herolab { color: var(--ink); font-weight: 600; }
+.dm-owner-dashboard__fc .dk-figure { color: var(--ink); white-space: nowrap; }
+@container dk (min-width: 560px) {
+  .dm-owner-dashboard__fig { grid-template-columns: auto auto minmax(0, 1fr); grid-template-areas: "hero hero hero" "a op1 b"; align-items: end; justify-content: start; column-gap: var(--sp-5); }
+  .dm-owner-dashboard__fa, .dm-owner-dashboard__fb { display: grid; gap: var(--sp-1); justify-content: start; }
+  .dm-owner-dashboard__fa .dk-figure, .dm-owner-dashboard__fb .dk-figure { font-family: var(--f-display); font-size: var(--fs-h3); font-weight: 700; line-height: var(--lh-h3); letter-spacing: -0.01em; white-space: nowrap; }
+  .dm-owner-dashboard__op { font-size: var(--fs-h3); line-height: var(--lh-h3); }
+  .dm-owner-dashboard__op1 { padding-bottom: 2px; }
+}
+@container dk (min-width: 900px) {
+  .dm-owner-dashboard__fig { grid-template-columns: auto auto auto auto minmax(0, 1fr); grid-template-areas: "a op1 b op2 hero"; align-items: end; }
+  .is-full .dm-owner-dashboard__fig { padding: var(--sp-5); }
+  .dm-owner-dashboard__op2 { display: block; grid-area: op2; }
+  .dm-owner-dashboard__op { padding-bottom: var(--sp-1); }
+  .dm-owner-dashboard__fc { margin-bottom: 0 !important; padding-left: var(--sp-2); }
+}
+
+/* ---------------------------------------------------------------- daily bars */
+.dm-owner-dashboard__chart { grid-area: chart; grid-template-rows: auto minmax(112px, 1fr) auto; align-content: stretch; }
+.dm-owner-dashboard__plotwrap { position: relative; min-height: 112px; border-bottom: var(--bw) solid var(--line-strong); }
+.dm-owner-dashboard__plot { position: absolute; top: 0; right: 0; bottom: 0; left: 64px; outline-offset: 4px; touch-action: pan-y; }
+.dm-owner-dashboard__plot:focus-visible { outline: var(--bw-focus) solid var(--focus); }
+.dm-owner-dashboard__plot .dk-bars rect.is-hi { fill: var(--brand-deep); }
+.dm-owner-dashboard__gl { position: absolute; left: 0; right: 0; height: 0; border-top: var(--bw) solid var(--line); }
+.dm-owner-dashboard__gl::before { content: attr(data-v); position: absolute; left: 0; bottom: 2px; color: var(--ink-3); font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dm-owner-dashboard__axis { position: relative; display: block; height: calc(var(--fs-small) * var(--lh-small)); margin: 0 0 0 64px; }
+.dm-owner-dashboard__axis span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+
+/* ---------------------------------------------------------------- costs */
+.dm-owner-dashboard__costs { grid-area: cost; }
+.dm-owner-dashboard__costs .dk-hbars { gap: var(--sp-1); margin-inline: calc(-1 * var(--sp-2)); }
+.dm-owner-dashboard__cost {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 var(--sp-2);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-small);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) { .dm-owner-dashboard__cost:hover { background: var(--surface-2); } }
+.dm-owner-dashboard__cost:focus-visible { outline: var(--bw-focus) solid var(--focus); outline-offset: 0; }
+.dm-owner-dashboard__fill { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--brand); transform-origin: 0 50%; }
+.dm-owner-dashboard__detail { display: grid; align-content: start; gap: var(--sp-3); padding: var(--sp-4); overflow: auto; }
+.dm-owner-dashboard__dlist { margin: 0; padding: 0; list-style: none; border-top: var(--bw) solid var(--line); }
+.dm-owner-dashboard__dlist li { display: flex; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) 0; border-bottom: var(--bw) solid var(--line); color: var(--ink); font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; }
+.dm-owner-dashboard__detail .dk-btn { justify-self: start; }
+
+/* ---------------------------------------------------------------- receivables */
+.dm-owner-dashboard__recvs { grid-area: recv; }
+.dm-owner-dashboard__recv { margin: 0; padding: 0; list-style: none; border-top: var(--bw) solid var(--line); }
+.dm-owner-dashboard__rrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "who won" "st st";
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  padding: var(--sp-2) 0;
+  border-bottom: var(--bw) solid var(--line);
+  background: var(--surface);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+.dm-owner-dashboard__rwho { grid-area: who; color: var(--ink); font-weight: 600; }
+.dm-owner-dashboard__rwon { grid-area: won; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+.dm-owner-dashboard__rst { grid-area: st; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.dm-owner-dashboard__dun { min-height: 36px; padding: 0 var(--sp-3); }
+@container dk (min-width: 900px) {
+  .dm-owner-dashboard__rrow { grid-template-columns: minmax(5.5em, auto) minmax(6.5em, auto) minmax(0, 1fr); grid-template-areas: "who won st"; min-height: 52px; }
+  .dm-owner-dashboard__rst { justify-content: flex-end; }
+}
+.dm-owner-dashboard__rsum { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--sp-3); color: var(--ink); font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; }
+.dm-owner-dashboard__draft { display: grid; gap: var(--sp-3); box-shadow: var(--sh-md); }
+.dm-owner-dashboard__dhead { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.dm-owner-dashboard__x { border-color: transparent; }
+.dm-owner-dashboard__x svg { width: 18px; height: 18px; }
+.dm-owner-dashboard__draft .dk-textarea { min-height: 96px; font-size: var(--fs-ui); line-height: var(--lh-body); }
+.dm-owner-dashboard__draft .dk-textarea[readonly] { background: var(--surface-2); border-color: transparent; }
+.dm-owner-dashboard__dact { display: flex; justify-content: flex-end; gap: var(--sp-2); }
+
+/* ---------------------------------------------------------------- today */
+.dm-owner-dashboard__today { grid-area: todo; }
+.dm-owner-dashboard__todo { margin: 0; padding: 0; list-style: none; border-top: var(--bw) solid var(--line); }
+.dm-owner-dashboard__todo li { border-bottom: var(--bw) solid var(--line); }
+.dm-owner-dashboard__tbtn {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--sp-2) 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  text-align: left;
+  cursor: pointer;
+}
+.dm-owner-dashboard__tbtn:focus-visible { outline: var(--bw-focus) solid var(--focus); outline-offset: 2px; }
+.dm-owner-dashboard__box { display: grid; place-items: center; flex: none; width: 20px; height: 20px; margin-top: 1px; border: var(--bw-control) solid var(--line-strong); border-radius: var(--r-xs); color: var(--on-brand); transition: background-color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out); }
+.dm-owner-dashboard__box svg { width: 14px; height: 14px; opacity: 0; }
+.dm-owner-dashboard__tbtn[aria-pressed="true"] .dm-owner-dashboard__box { border-color: var(--ok); background: var(--ok); }
+.dm-owner-dashboard__tbtn[aria-pressed="true"] .dm-owner-dashboard__box svg { opacity: 1; }
+.dm-owner-dashboard__tbtn[aria-pressed="true"] .dm-owner-dashboard__ttx { color: var(--ink-3); text-decoration: line-through; }
+
+/* ---------------------------------------------------------------- 11월 마감 보고서 */
+.dm-owner-dashboard__layer {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  background: var(--scrim);
+}
+.dm-owner-dashboard__layer.is-open { display: flex; }
+.dm-owner-dashboard__a4 {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-3);
+  height: min(560px, 100% - 44px - var(--sp-3));
+  max-width: 100%;
+  aspect-ratio: 1 / 1.414;
+  padding: var(--sp-5);
+  overflow: auto;
+  border-radius: var(--r-xs);
+  background: var(--surface);
+  box-shadow: var(--sh-lg);
+  color: var(--ink);
+}
+.dm-owner-dashboard__ahead { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.dm-owner-dashboard__atitle { font-family: var(--f-display); font-size: var(--fs-h3); font-weight: 700; line-height: var(--lh-h3); }
+.dm-owner-dashboard__asub { font-size: var(--fs-small); line-height: var(--lh-small); }
+.dm-owner-dashboard__rfig { display: grid; border-top: var(--bw-focus) solid var(--ink); }
+.dm-owner-dashboard__rfig p { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-1) 0; border-bottom: var(--bw) solid var(--line); font-variant-numeric: tabular-nums; }
+.dm-owner-dashboard__rfig b { font-weight: 600; }
+.dm-owner-dashboard__rfig .is-hero b { font-family: var(--f-display); font-size: var(--fs-h3); font-weight: 700; line-height: var(--lh-h3); }
+.dm-owner-dashboard__rbars { height: 56px; border-bottom: var(--bw) solid var(--line-strong); }
+.dm-owner-dashboard__rtable { width: 100%; border-collapse: collapse; font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; }
+.dm-owner-dashboard__rtable th, .dm-owner-dashboard__rtable td { padding: 2px 0; border-bottom: var(--bw) solid var(--line); text-align: left; font-weight: 400; }
+.dm-owner-dashboard__rtable .num { text-align: right; }
+.dm-owner-dashboard__rline { font-size: var(--fs-small); line-height: var(--lh-small); }
+.dm-owner-dashboard__aact { display: flex; gap: var(--sp-2); }
+.dm-owner-dashboard__aact .dk-btn:not(.dk-btn--primary) { border-color: transparent; }
+
+/* ---------------------------------------------------------------- poster */
+.dm-owner-dashboard--poster { height: 100%; padding: var(--sp-4) var(--sp-4) 0; }
+.dm-owner-dashboard--poster .dk-app { height: auto; }
+.dm-owner-dashboard__pbody { display: grid; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4) var(--sp-4); }
+.dm-owner-dashboard--poster .dm-owner-dashboard__fig { grid-area: auto; padding: 0; box-shadow: none; }
+.dm-owner-dashboard--poster :is(.dm-owner-dashboard__fa, .dm-owner-dashboard__fb, .dm-owner-dashboard__op) { display: none; }
+.dm-owner-dashboard--poster .dm-owner-dashboard__plot { position: relative; inset: auto; height: 72px; border-bottom: var(--bw) solid var(--line-strong); }

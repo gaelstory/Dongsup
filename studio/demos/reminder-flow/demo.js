@@ -331,10 +331,10 @@
         fName.s.textContent = '';
         left.forEach(function (n) { fName.s.appendChild(dk.el('option', { value: n, text: n })); });
         drawer.classList.add('is-open');
-        fName.s.focus();
+        fName.s.focus({ preventScroll: true });
         hint();
       }
-      function closeAdd(focus) { drawer.classList.remove('is-open'); if (focus) add.focus(); hint(); }
+      function closeAdd(focus) { drawer.classList.remove('is-open'); if (focus) add.focus({ preventScroll: true }); hint(); }
       function doAdd() {
         var b = { who: fName.s.value, day: Number(fDay.s.value), time: fTime.s.value, what: fWhat.s.value, st: 'plan', msgs: [], reply: null };
         if (!b.who) return;
@@ -352,7 +352,7 @@
         add.disabled = MORE.every(function (n) { return rows.some(function (x) { return x.who === n; }); });
         drawPreview();
         drawClock();
-        (skip.disabled ? add : skip).focus();
+        (skip.disabled ? add : skip).focus({ preventScroll: true });
         hint();
       }
 
@@ -387,8 +387,8 @@
       dk.on(drawer, 'keydown', function (e) { if (e.key === 'Escape') closeAdd(true); });
       dk.on(again, 'click', function () { dk.restart(); });
       dk.on(phoneBtn, 'click', function () { peek(!el.classList.contains('is-peek')); hint(); });
-      dk.on(yes, 'click', function () { if (phoneWho) { answer(phoneWho, true, false); (skip.disabled ? add : skip).focus(); } });
-      dk.on(chg, 'click', function () { if (phoneWho) { answer(phoneWho, false, false); (skip.disabled ? add : skip).focus(); } });
+      dk.on(yes, 'click', function () { if (phoneWho) { answer(phoneWho, true, false); (skip.disabled ? add : skip).focus({ preventScroll: true }); } });
+      dk.on(chg, 'click', function () { if (phoneWho) { answer(phoneWho, false, false); (skip.disabled ? add : skip).focus({ preventScroll: true }); } });
       if (tplIn) dk.on(tplIn, 'input', function () { tpl = tplIn.value || TPL; drawPreview(); });
 
       // ------------------------------------------------------------ first frame

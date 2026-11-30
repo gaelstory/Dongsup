@@ -335,7 +335,7 @@
         act.appendChild(inp);
         act.appendChild(ok);
         optBtns = [ok];
-        inp.focus();
+        inp.focus({ preventScroll: true });
         hint();
       }
       function answer(q, v, inp) {
@@ -345,7 +345,7 @@
         if (!v || got !== amt) {
           var msg = !v ? '숫자를 적어 주세요.' : (q.field === 'price' ? num(v) + '원이면' : v + r[2] + '이면') + ' 금액이 ' + num(got) + '원이 되어 명세서 금액 ' + num(amt) + '원과 맞지 않습니다.';
           if (errEl) errEl.textContent = msg;
-          if (inp) { inp.setAttribute('aria-invalid', 'true'); inp.focus(); }
+          if (inp) { inp.setAttribute('aria-invalid', 'true'); inp.focus({ preventScroll: true }); }
           return;
         }
         if (q.field === 'price') st.price[q.row] = v; else st.qty[q.row] = v;
@@ -373,7 +373,7 @@
         dk.emit('resolved', { doc: doc.id, ask: q.label });
         var f = optBtns[0] || save;
         if (st.phase === 'ready') f = save;
-        if (f && !f.disabled) f.focus();
+        if (f && !f.disabled) f.focus({ preventScroll: true });
       }
 
       // ------------------------------------------------------------ scanning
@@ -421,7 +421,7 @@
         if (!full) showBook();
         draw();
         dk.emit('saved', { doc: doc.id, rows: doc.rows.length });
-        (full ? (nextDoc() != null ? seg.querySelector('input:not(:checked)') : again) : again).focus();
+        (full ? (nextDoc() != null ? seg.querySelector('input:not(:checked)') : again) : again).focus({ preventScroll: true });
       }
       function showBook() {
         resTitle.textContent = '매입 장부';

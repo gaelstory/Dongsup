@@ -303,13 +303,13 @@
         approveBtn.textContent = '출고 승인';
       }
     }
-    function waitApproval(o, done) {
+    function waitApproval(o, wait, done) {
       var a = { o: o, done: done, timer: null };
       approvals.push(a);
       st.waiting += 1;
       roll('waiting', st.waiting - 1, st.waiting);
       setApprove();
-      a.timer = later(T.approve, function () { approve(a); });
+      a.timer = later(wait, function () { approve(a); });
     }
     function approve(a) {
       var i = approvals.indexOf(a);
@@ -353,8 +353,15 @@
       var P = {}, D = {};
       STATIONS.forEach(function (k) { P[k] = offsetIn(panel[k]); D[k] = { x: P[k].l + P[k].w / 2, y: P[k].t }; });
       var desk = mqDesk.matches;
+      var wide = desk && Math.abs(P.notice.t - P.ship.t) < 4;
       var legs = { l12: path([D.order, D.stock]) };
-      if (desk) {
+      if (wide) {
+        // wide: one row; 고객 안내 is the next stop on the rail and the main line bridges over it to 정산
+        var by = D.ship.y - 24;
+        legs.l23 = path([D.stock, D.ship]);
+        legs.l34 = path([D.ship, D.notice]);
+        legs.l35 = path([D.ship, { x: D.ship.x, y: by }, { x: D.settle.x, y: by }, D.settle], 10);
+      } else if (desk) {
         // one straight rail along the top edges; the branch drops down the gap between 출고 and 정산
         var gx = (P.ship.r + P.settle.l) / 2;
         legs.l23 = path([D.stock, D.ship]);
@@ -372,7 +379,7 @@
       }
       var rows = {};
       ['A', 'B', 'C'].forEach(function (c) { var r = offsetIn(R['ch-' + c]); rows[c] = { x: r.l + r.w / 2, y: r.t + r.h / 2 }; });
-      return { desk: desk, D: D, legs: legs, rows: rows, w: map.offsetWidth, h: map.offsetHeight };
+      return { desk: desk, wide: wide, D: D, legs: legs, rows: rows, w: map.offsetWidth, h: map.offsetHeight };
     }
     function drawLines() {
       var W = geo.w, H = geo.h;
@@ -388,9 +395,9 @@
     function relayout(force) {
       if (!map.offsetWidth) return;
       var g = measure();
-      var s = [g.desk, Math.round(g.w), Math.round(g.h)].concat(STATIONS.map(function (k) { return Math.round(g.D[k].x) + ',' + Math.round(g.D[k].y); })).join('|');
+      var s = [g.desk, g.wide, Math.round(g.w), Math.round(g.h)].concat(STATIONS.map(function (k) { return Math.round(g.D[k].x) + ',' + Math.round(g.D[k].y); })).join('|');
       if (!force && s === sig) return;
-      var moved = !geo || geo.desk !== g.desk || STATIONS.some(function (k) { return Math.abs(geo.D[k].x - g.D[k].x) + Math.abs(geo.D[k].y - g.D[k].y) > 12; });
+      var moved = !geo || geo.desk !== g.desk || geo.wide !== g.wide || STATIONS.some(function (k) { return Math.abs(geo.D[k].x - g.D[k].x) + Math.abs(geo.D[k].y - g.D[k].y) > 12; });
       geo = g;
       sig = s;
       drawLines();
@@ -420,7 +427,7 @@
       var el = doc.createElement('span');
       el.className = 'am-parcel on-light' + (o.mine ? ' am-parcel--mine' : '') + (copy ? ' am-parcel--copy' : '');
       el.textContent = label(o, copy || !geo.desk);
-      layer.appendChild(el);
+      if (copy) layer.insertBefore(el, layer.firstChild); else layer.appendChild(el);
       G.set(el, { xPercent: -50, yPercent: -50, x: 0, y: 0 });
       var p = { el: el, o: o };
       parcels.push(p);
@@ -443,10 +450,11 @@
         .to(line, { drawSVG: '100% 100%', duration: 0.45, ease: 'out' });
       put(t);
     }
-    function travel(p, leg, done, lit) {
+    function travel(p, leg, done, lit, peel) {
       var d = geo.legs[leg];
       if (lit) trail(d, T.leg);
       tw(p.el, { duration: T.leg, ease: 'inOut', motionPath: { path: d }, onComplete: done });
+      if (peel) put(G.fromTo(p.el, { autoAlpha: 0, scale: 0.9 }, { autoAlpha: 1, scale: 1, duration: 0.25, ease: 'out' }));
     }
     function birth(p, done) {
       var at = geo.rows[p.o.ch], dock = geo.D.order;
@@ -466,21 +474,21 @@
       stOrder(o);
       birth(p, function () {
         hit('order');
-        later(0.2, function () {
+        later(0.15, function () {
           travel(p, 'l12', function () {
             hit('stock');
             stStock(o);
             later(T.dwell, function () {
               travel(p, 'l23', function () {
                 hit('ship');
-                waitApproval(o, function () {
+                waitApproval(o, o.first ? 0.9 : T.approve, function () {
                   stShip(o);
                   var c = makeParcel(o, true);
-                  G.set(c.el, { x: geo.D.ship.x, y: geo.D.ship.y });
+                  G.set(c.el, { x: geo.D.ship.x, y: geo.D.ship.y, autoAlpha: 0 });
                   var left = 2;
                   var joined = function () { left -= 1; if (!left) finish(); };
                   later(0.15, function () {
-                    travel(c, 'l34', function () { hit('notice'); stNotice(o); dropParcel(c); joined(); }, true);
+                    travel(c, 'l34', function () { hit('notice'); stNotice(o); dropParcel(c); joined(); }, true, true);
                     travel(p, 'l35', function () { hit('settle'); stSettle(o); joined(); }, true);
                   });
                 });
@@ -576,8 +584,10 @@
     }
 
     /* ---------------------------------------------------------------- the spawner */
+    var firstOut = false;
     function nextSample() {
       var o = sample(cursor);
+      if (firstOut) { o.first = true; firstOut = false; }
       cursor = (cursor + 1) % SAMPLE.length;
       if (cursor === 0) lapDone = true;
       return o;
@@ -735,7 +745,8 @@
       newWorld();
       setApprove();
       setQueue();
-      schedule(0.8);                          // the first order leaves at about 0.8s
+      firstOut = true;
+      schedule(0.6);                          // the first order appears as the panels finish lighting up
       S.loop.claim(owner);
       stopView = S.inView(stage, { enter: function () { onScreen = true; sync(); }, leave: function () { onScreen = false; sync(); } });
     }
@@ -802,8 +813,10 @@
       syncUnit();
       if (itemSeg && itemSeg._seg) itemSeg._seg.api.refresh();
       if (G) {
-        if (live) G.fromTo(composer, { autoAlpha: 0, y: -8 }, { autoAlpha: 1, y: 0, duration: 0.25, ease: 'out', clearProps: 'transform' });
-        else G.fromTo(composer, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15 });
+        // opacity, not visibility: focus has to land inside at once
+        G.killTweensOf(composer);
+        if (live) G.fromTo(composer, { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.25, ease: 'out', clearProps: 'opacity,transform' });
+        else G.fromTo(composer, { opacity: 0 }, { opacity: 1, duration: 0.15, clearProps: 'opacity' });
       }
       var first = items.filter(function (i) { return i.checked; })[0] || items[0];
       if (first) first.focus({ preventScroll: true });
@@ -812,8 +825,9 @@
       if (!open) return;
       open = false;
       tryBtn.setAttribute('aria-expanded', 'false');
-      var done = function () { composer.hidden = true; if (G) G.set(composer, { clearProps: 'opacity,visibility,transform' }); };
-      if (G && live) G.to(composer, { autoAlpha: 0, y: -6, duration: 0.15, ease: 'out', onComplete: done });
+      var done = function () { if (open) return; composer.hidden = true; if (G) G.set(composer, { clearProps: 'opacity,transform' }); };
+      if (G) G.killTweensOf(composer);
+      if (G && live) G.to(composer, { opacity: 0, y: -6, duration: 0.15, ease: 'out', onComplete: done });
       else done();
       if (focusBack) tryBtn.focus({ preventScroll: true });
     }
