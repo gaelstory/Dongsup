@@ -583,7 +583,7 @@
 
 	/* ------------------------------------------------------------ warehouse window (pair / full) */
 	function createDesk(host, st, dk, full) {
-		var w = K.win(host, { title: '창고 화면: 들어온 출고 요청' });
+		var w = K.win(host, { title: '창고 출고 요청함' });
 		if (full) {
 			var again = el('button', { class: 'dk-btn ' + P + '__restart', type: 'button', text: '처음부터 다시' });
 			dk.on(again, 'click', function () { dk.restart(); });

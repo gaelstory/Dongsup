@@ -121,8 +121,10 @@
 			api.cards[cd.id] = { el: card, open: open, move: move };
 			return card;
 		}
-		function render(o) {
-			o = o || {};
+		// rebuild the columns; keyboard focus stays on the same card's button
+		function render() {
+			var fa = doc.activeElement, fc = fa && board.contains(fa) && fa.closest('.' + P + '__card'), fk = fc && fa.classList.contains(P + '__move') ? 'move' : 'open';
+			api.renders = (api.renders || 0) + 1;
 			api.cards = {};
 			STAGES.forEach(function (s) {
 				var col = api.cols[s[0]];
@@ -136,6 +138,7 @@
 				col.empty.hidden = list.length > 0;
 			});
 			list2pending();
+			if (fc && api.cards[fc.dataset.id]) (api.cards[fc.dataset.id][fk] || api.cards[fc.dataset.id].open).focus({ preventScroll: true });
 		}
 		function list2pending() {
 			st.cards.forEach(function (cd) { if (cd.pending && api.cards[cd.id]) api.cards[cd.id].el.classList.add('is-pending'); });
@@ -437,15 +440,14 @@
 
 		/* ---------------- the first lap: bubbles become cards */
 		var chats = null;
-		function finish() {
-			if (chats) { chats.remove(); chats = null; }
-			st.cards.forEach(function (cd) { cd.pending = false; cd.late = cd.id === 2; });
-			b.render();
-		}
+		// a takeover lands mid-lap: settle the data now, draw after the visitor's own click has run
 		function stop(reason) {
 			lapOn = false;
-			if (reason !== 'done') finish();
-			hint();
+			if (reason === 'done') { hint(); return; }
+			if (chats) { chats.remove(); chats = null; }
+			st.cards.forEach(function (cd) { cd.pending = false; if (cd.id === 2 && !cd.replied && cd.stage === 'ask') cd.late = true; });
+			var n0 = b.renders;
+			setTimeout(function () { if (b.renders === n0) b.render(); hint(); }, 0);
 		}
 		if (opts.auto === false) { lapOn = false; hint(); }
 		else if (dk.reduced || !window.gsap) { dk.auto(function () {}, { onStop: stop }); }

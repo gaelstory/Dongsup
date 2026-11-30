@@ -121,6 +121,8 @@
   display: flex;
   align-items: center;
   gap: var(--sp-2);
+  flex-wrap: wrap;
+  row-gap: var(--sp-1);
   min-height: 24px;
   font-size: var(--fs-small);
   font-weight: 600;
@@ -143,7 +145,7 @@
   font-weight: 600;
   line-height: 1;
 }
-.pg-automation .am-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pg-automation .am-name { flex: none; }
 .pg-automation .am-ok { flex: none; width: var(--sp-4); height: var(--sp-4); color: var(--ok-on-stage); }
 .pg-automation .am-flow.is-live .am-ok { display: none; }
 .pg-automation .am-chip {
@@ -221,7 +223,9 @@
   color: var(--on-stage-2);
 }
 .pg-automation .am-kicker { color: var(--on-stage-2); }
-.pg-automation .am-line { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2); color: var(--on-stage-2); }
+.pg-automation .am-line { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--sp-2); color: var(--on-stage-2); }
+.pg-automation .am-line > span:first-child { white-space: nowrap; }
+.pg-automation .am-nb { white-space: nowrap; }
 .pg-automation .am-inv { color: var(--on-stage); font-weight: 600; white-space: nowrap; }
 .pg-automation .am-line--inv { margin-top: auto; }
 

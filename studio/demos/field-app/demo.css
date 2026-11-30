@@ -338,3 +338,6 @@
   .dm-field-app__screen.is-under { transform: none; }
   .dm-field-app__row.is-fresh { animation: none; }
 }
+.dm-field-app .dk-win__bar { flex-wrap: wrap; }
+.dm-field-app .dk-win__title { min-width: fit-content; }
+.dm-field-app .dk-win__tools { margin-left: auto; }

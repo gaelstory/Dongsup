@@ -241,3 +241,6 @@
   .dm-stock-app__banner.is-on { opacity: 1; transition: opacity 150ms linear, visibility 0s !important; }
   .dm-stock-app__scrim { transition-property: opacity, visibility !important; transition-duration: 150ms !important; }
 }
+.dm-stock-app .dk-win__bar { flex-wrap: wrap; }
+.dm-stock-app .dk-win__title { min-width: fit-content; }
+.dm-stock-app .dk-win__tools { margin-left: auto; }

@@ -41,7 +41,7 @@
     waiting: 0, invoice: '5512-0937-10',
     sales: 2184000, salesCh: { A: 1032000, B: 694000, C: 458000 }
   };
-  var FIRST_BUBBLE = '주문하신 배즙 1박스가 출발했습니다. 송장 5512-0937-10';
+  var FIRST_BUBBLE = ['주문하신 배즙 1박스가 출발했습니다.', '5512-0937-10'];
   var FIRST_DONE = { id: '#1041', item: 'pear', qty: 1, amount: 32000 };
   var DONE_MSG = '방금 넣은 주문이 재고, 출고, 고객 안내, 정산까지 지나갔습니다.';
   var T = { leg: 0.7, dwell: 0.35, approve: 1.2, hand: 1.1, every: 3.4, gap: 1.6 };
@@ -196,11 +196,15 @@
       salesBars(true);
       $$('.is-mark', map).forEach(function (el) { el.classList.remove('is-mark'); });
     }
-    function bubbleEl(text, mine) {
+    function bubbleEl(text, inv, mine) {
       var b = doc.createElement('div');
       b.className = 'am-bubble on-light' + (mine ? ' is-mark' : '');
       var p = doc.createElement('p');
-      p.textContent = text;
+      p.textContent = text + ' 송장 ';
+      var n = doc.createElement('span');
+      n.className = 'am-nb';
+      n.textContent = inv;
+      p.appendChild(n);
       b.appendChild(p);
       return b;
     }
@@ -218,7 +222,7 @@
     function resetSide(still) {
       if (still) { bubbles.innerHTML = stillBubbles; doneList.innerHTML = stillDone; return; }
       bubbles.innerHTML = '';
-      bubbles.appendChild(bubbleEl(FIRST_BUBBLE));
+      bubbles.appendChild(bubbleEl(FIRST_BUBBLE[0], FIRST_BUBBLE[1]));
       doneList.innerHTML = '';
       doneList.appendChild(doneEl(FIRST_DONE));
     }
@@ -267,7 +271,7 @@
     }
     function stNotice(o) {
       var it = ITEMS[o.item];
-      var b = bubbleEl('주문하신 ' + it.name + ' ' + o.qty + it.unit + it.josa + ' 출발했습니다. 송장 ' + o.inv, o.mine);
+      var b = bubbleEl('주문하신 ' + it.name + ' ' + o.qty + it.unit + it.josa + ' 출발했습니다.', o.inv, o.mine);
       bubbles.appendChild(b);
       while (bubbles.children.length > 3) bubbles.removeChild(bubbles.firstElementChild);
       if (live && world) put(G.fromTo(b, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.3, ease: 'out' }));
