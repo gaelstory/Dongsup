@@ -151,6 +151,18 @@
   run('gsap', registerGsap);
   // one shared gsap.matchMedia(); a no-op stand-in when GSAP failed to load, so pages never throw
   S.mm = G && G.matchMedia ? G.matchMedia() : { add: function () { return this; }, revert: function () {}, kill: function () {} };
+  // Sondeol.media(conditions, fn): like S.mm.add, but fn ALWAYS runs. (gsap.matchMedia skips fn when no condition
+  // in the object matches, e.g. a phone with reduced motion and a "min-width" key.) ctx.conditions holds each key.
+  S.media = function (conditions, fn) {
+    if (typeof conditions === 'string') conditions = { match: conditions };
+    var c = { all: 'all' };
+    Object.keys(conditions || {}).forEach(function (k) { c[k] = conditions[k]; });
+    if (G && G.matchMedia) return S.mm.add(c, fn);
+    var ctx = { conditions: {} };
+    Object.keys(c).forEach(function (k) { ctx.conditions[k] = window.matchMedia(c[k]).matches; });
+    try { fn(ctx); } catch (err) { console.error('[손덜] media', err); }
+    return null;
+  };
 
   /* ------------------------------------------------------------------ ready queue */
   var booted = false;
@@ -482,11 +494,25 @@
   };
 
   /* ------------------------------------------------------------------ header (3.2) */
+  // dark surfaces wide enough to sit under the header: it turns dark over them instead of a pale glass bar
+  var DARK = '.stage:not(.stage--light), .cta-band, .site-footer, .on-stage, .calc__result, [data-header-dark]';
   function initHeader() {
     var header = $('[data-header]');
     if (!header) return;
     var lastY = window.scrollY || 0;
     var ticking = false;
+    var darks = [];
+    function collect() { darks = $$(DARK).filter(function (el) { return !el.closest('[data-header]'); }); }
+    function overDark() {
+      var hr = header.getBoundingClientRect();
+      var mid = (Math.max(0, hr.top) + hr.bottom) / 2;
+      var vw = root.clientWidth || window.innerWidth;
+      for (var i = 0; i < darks.length; i++) {
+        var r = darks[i].getBoundingClientRect();
+        if (r.top <= mid && r.bottom >= mid && r.width >= vw * 0.6) return true;
+      }
+      return false;
+    }
     function update() {
       ticking = false;
       var y = window.scrollY || root.scrollTop || 0;
@@ -499,49 +525,65 @@
         header.classList.remove('is-collapsed');
       }
       if (Math.abs(y - lastY) > 6 || y < 60) lastY = y;
+      header.classList.toggle('is-dark', overDark());
     }
-    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; raf(update); } }, { passive: true });
+    var queue = function () { if (!ticking) { ticking = true; raf(update); } };
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    header.addEventListener('transitionend', function (e) { if (e.propertyName === 'transform') queue(); });
     onMq(mqDesk, update);
     header.addEventListener('focusin', function (e) { if (!e.target.closest('.tabs')) header.classList.remove('is-collapsed'); });
+    collect();
+    S.ready(function () { collect(); queue(); });   // page scripts may add dark sections
     update();
+    S.headerRefresh = function () { collect(); queue(); };
   }
 
-  // One filled primary per view (RUI-FIX-POLICY 4): while a section's filled button is on screen,
-  // the header and dock CTAs turn into outline buttons ([data-cta="quiet"]).
+  // One filled primary per view (RUI-FIX-POLICY 4): while a section's filled button is visible below the header,
+  // the header and dock CTAs turn into outline buttons ([data-cta="quiet"]). Every button in <main> is watched and
+  // its class is read live, so a button that turns primary later (4.1 S2) counts at once.
   function initQuietCta() {
     var header = $('[data-header]');
     var dock = $('[data-dock]');
     if ((!header && !dock) || !('IntersectionObserver' in window)) return;
     var seen = new Set();
-    var watched = new WeakSet();
-    var SEL = 'main .btn--primary, main .btn--on-stage, [data-cta-watch]';
+    var watched = [];
+    var io = null;
+    var SEL = 'main .btn, [data-cta-watch]';
+    var filled = function (b) { return b.classList.contains('btn--primary') || b.classList.contains('btn--on-stage') || b.hasAttribute('data-cta-watch'); };
     function apply() {
       var quiet = false;
-      seen.forEach(function (b) {
-        if (b.isConnected && (b.classList.contains('btn--primary') || b.classList.contains('btn--on-stage') || b.hasAttribute('data-cta-watch')) && b.getClientRects().length) quiet = true;
-      });
+      seen.forEach(function (b) { if (b.isConnected && filled(b) && b.getClientRects().length) quiet = true; });
       if (header) { if (quiet) header.setAttribute('data-cta', 'quiet'); else header.removeAttribute('data-cta'); }
       if (dock) { if (quiet) dock.setAttribute('data-cta', 'quiet'); else dock.removeAttribute('data-cta'); }
     }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) seen.add(en.target); else seen.delete(en.target); });
-      apply();
-    }, { threshold: 0.5 });
+    function make() {
+      if (io) io.disconnect();
+      seen.clear();
+      var top = header ? header.offsetHeight : 0;
+      io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting) seen.add(en.target); else seen.delete(en.target); });
+        apply();
+      }, { threshold: 0, rootMargin: '-' + top + 'px 0px 0px 0px' });
+      watched.forEach(function (b) { io.observe(b); });
+    }
     function scan() {
       $$(SEL).forEach(function (b) {
-        if (watched.has(b) || b.closest('[data-header], [data-dock]')) return;
-        watched.add(b);
+        if (watched.indexOf(b) >= 0 || b.closest('[data-header], [data-dock]')) return;
+        watched.push(b);
         io.observe(b);
       });
       apply();
     }
+    make();
     scan();
-    // buttons that turn primary later (4.1 S2) or appear later (form results): rescan, at most twice a second
-    var pending = 0;
+    onMq(mqDesk, function () { make(); });
+    var pending = 0, applying = 0;
     if ('MutationObserver' in window) {
-      new MutationObserver(function () {
-        if (pending) return;
-        pending = setTimeout(function () { pending = 0; scan(); }, 500);
+      new MutationObserver(function (list) {
+        var added = list.some(function (m) { return m.type === 'childList'; });
+        if (!applying) applying = raf(function () { applying = 0; apply(); });
+        if (added && !pending) pending = setTimeout(function () { pending = 0; scan(); }, 300);
       }).observe(doc.querySelector('main') || doc.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
     }
     S.ctaRefresh = scan;
@@ -755,6 +797,7 @@
         onEvent: function () {}
       };
       Object.keys(extra || {}).forEach(function (k) { opts[k] = extra[k]; });
+      var hadFocus = el.contains(doc.activeElement) && doc.activeElement !== el;
       var host = doc.createElement('div');
       host.className = 'demo-root';
       el.appendChild(host);
@@ -781,8 +824,43 @@
       var io = life();
       if (io) io.observe(el);
       if (doc.hidden) inst.dk.pause('hidden');
+      if (hadFocus) focusInto(host);
       return api(inst);
     }
+    // keyboard users keep their place: focus goes to the demo's first control, without scrolling the page
+    function focusInto(host) {
+      var f = host.querySelector('button:not([disabled]), a[href], input:not([disabled]):not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])');
+      if (!f) { host.setAttribute('tabindex', '-1'); f = host; }
+      try { f.focus({ preventScroll: true }); } catch (err) { f.focus(); }
+    }
+    // lazy demo files: <div class="demo-slot" data-demo="x" data-demo-src="../demos/x/demo.js" data-demo-css="../demos/x/demo.css">
+    // or Sondeol.demos.load(slug, { js, css }) -> Promise(def or null). Each file is added once.
+    var loading = {};
+    function addCss(href) {
+      if (!href || doc.querySelector('link[data-demo-css="' + href + '"]')) return;
+      var l = doc.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = href;
+      l.setAttribute('data-demo-css', href);
+      doc.head.appendChild(l);
+    }
+    function load(slug, src) {
+      src = src || {};
+      if (defs[slug]) { addCss(src.css); return Promise.resolve(defs[slug]); }
+      if (loading[slug]) return loading[slug];
+      addCss(src.css);
+      if (!src.js) return Promise.resolve(null);
+      loading[slug] = new Promise(function (resolve) {
+        var sc = doc.createElement('script');
+        sc.src = src.js;
+        sc.async = false;
+        sc.onload = function () { resolve(defs[slug] || null); };
+        sc.onerror = function () { delete loading[slug]; resolve(null); };
+        doc.head.appendChild(sc);
+      });
+      return loading[slug];
+    }
+    function srcOf(el) { return { js: el.getAttribute('data-demo-src'), css: el.getAttribute('data-demo-css') }; }
     function poster(slug, el, extra) {
       var def = defs[slug];
       if (!def || !el || typeof def.poster !== 'function') return null;
@@ -810,7 +888,14 @@
           S.inView(el, { margin: '400px 0px', once: true, enter: function () { poster(slug, el); } });
           return;
         }
-        S.inView(el, { margin: '200px 0px', once: true, enter: function () { if (!find(el)) mount(slug, el); } });
+        var go = function () {
+          if (find(el)) return;
+          if (defs[slug]) { mount(slug, el); return; }
+          var src = srcOf(el);
+          if (src.js) load(slug, src).then(function (d) { if (d && !find(el)) mount(slug, el); });
+        };
+        S.inView(el, { margin: '200px 0px', once: true, enter: go });
+        el.addEventListener('focusin', function () { if (!find(el) && defs[slug]) mount(slug, el); });
       });
     }
     return {
@@ -825,9 +910,24 @@
       mount: mount,
       poster: poster,
       instance: function (el) { var i = find(el); return i ? api(i) : null; },
+      load: load,
       auto: auto
     };
   })();
+
+  /* ------------------------------------------------------------------ "press here next" (pages; demos use dk.hint) */
+  S.hint = function (target) {
+    $$('.hint-dot').forEach(function (h) { h.remove(); });
+    if (!target) return null;
+    var host = /^(INPUT|SELECT|TEXTAREA|IMG)$/.test(target.tagName) ? target.parentNode : target;
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    var dot = doc.createElement('span');
+    dot.className = 'hint-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    host.appendChild(dot);
+    target.addEventListener('click', function () { dot.remove(); }, { once: true });
+    return dot;
+  };
 
   /* ------------------------------------------------------------------ calculator hook (calc.js fills it) */
   S.calc = S.calc || {
@@ -852,7 +952,8 @@
     var q = queue.slice();
     queue.length = 0;
     q.forEach(function (fn) { run('ready', fn); });
-    run('demos', S.demos.auto);
+    var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 1); };
+    idle(function () { run('demos', S.demos.auto); }, { timeout: 400 });
     run('cta', initQuietCta);
     root.classList.add('is-booted');
     if (G && window.ScrollTrigger) S.fonts.then(function () { window.ScrollTrigger.refresh(); });
