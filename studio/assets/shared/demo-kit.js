@@ -278,7 +278,7 @@
     }, 2400);
   };
   // dk.hint(el): the "press here next" dot; one per demo, gone once the element is pressed. dk.hint(null) clears it.
-  dk.hint = function (target) {
+  dk.hint = function (target, o) {
     var root = this && this.root ? this.root : (target && target.closest && target.closest('.demo-root')) || doc.body;
     $$within(root, '.dk-hint').forEach(function (h) { if (h.parentNode) h.parentNode.classList.remove('dk-hinted'); h.remove(); });
     if (!target) return null;
@@ -289,23 +289,29 @@
     host.appendChild(dot);
     var off = function () { dot.remove(); host.classList.remove('dk-hinted'); target.removeEventListener('click', off); };
     target.addEventListener('click', off);
+    if (o && o.reveal) dk.reveal(host);
     return dot;
   };
   function $$within(root, sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); }
-  dk.focus = function (el) {
-    if (!el) return;
-    try { el.focus({ preventScroll: true }); } catch (err) { el.focus(); }
-    var sc = el.parentElement;
-    while (sc && sc !== document.body) {
+  // dk.reveal(el): bring el into view inside the nearest inner scroll box only; the page itself never scrolls
+  dk.reveal = function (el) {
+    var sc = el && el.parentElement;
+    while (sc && sc !== doc.body) {
       var oy = getComputedStyle(sc).overflowY;
       if ((oy === 'auto' || oy === 'scroll') && sc.scrollHeight > sc.clientHeight) {
         var r = el.getBoundingClientRect(), b = sc.getBoundingClientRect();
         if (r.top < b.top) sc.scrollTop -= b.top - r.top + 8;
         else if (r.bottom > b.bottom) sc.scrollTop += r.bottom - b.bottom + 8;
-        break;
+        return;
       }
       sc = sc.parentElement;
     }
+  };
+  // dk.focus(el): focus without scrolling the page, then reveal it inside its scroll box
+  dk.focus = function (el) {
+    if (!el) return;
+    try { el.focus({ preventScroll: true }); } catch (err) { el.focus(); }
+    dk.reveal(el);
   };
 
   // dk.count(el, to, { from, dur, steps, format }): rolls a number, writing the text only `steps` times
@@ -405,7 +411,14 @@
         ctl.reason = reason;
         if (owner) { S.loop.release(owner); owners.splice(owners.indexOf(owner), 1); owner = null; }
         local.forEach(function (f) { f(); });
-        if (btn && btn.parentNode) btn.parentNode.removeChild(btn);
+        if (btn) {
+          var had = doc.activeElement === btn;
+          btn.classList.add('is-spent');
+          btn.setAttribute('aria-hidden', 'true');
+          btn.tabIndex = -1;
+          if (btn.classList.contains('dk-pause--float') && btn.parentNode) btn.parentNode.removeChild(btn);   // floats take no room
+          if (had) dk.focus(root.querySelector('[data-dk-primary], .dk-btn--primary') || root);
+        }
         k.resume('loop');
         k.resume('user');
         if (o.onStop) { try { o.onStop(reason); } catch (err) { console.error('[손덜] 데모 onStop', err); } }
@@ -471,6 +484,20 @@
     }
     var more = doc.querySelector('[data-dk-more]');
     var slot = doc.querySelector('.demo-slot[data-demo]');
+    // --dk-chrome: everything above the demo plus the stage's bottom padding, so --dk-full-h fits the first screen
+    var stage = slot && slot.closest('.dk-stage');
+    if (stage && !doc.body._dkChrome) {
+      doc.body._dkChrome = true;
+      var measure = function () {
+        var pb = parseFloat(getComputedStyle(stage).paddingBottom) || 0;
+        var top = slot.getBoundingClientRect().top + (window.scrollY || 0);
+        doc.body.style.setProperty('--dk-chrome', Math.round(top + pb + 8) + 'px');
+      };
+      measure();
+      var tm;
+      window.addEventListener('resize', function () { clearTimeout(tm); tm = setTimeout(measure, 150); });
+      if (S.fonts && S.fonts.then) S.fonts.then(measure);
+    }
     if (more && slot && !more.querySelector('a')) {
       var slug = slot.getAttribute('data-demo');
       var at = dk.catalog.map(function (c) { return c.slug; }).indexOf(slug);

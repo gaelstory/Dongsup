@@ -1,20 +1,18 @@
-/* 손덜 데모 stock-app: 재고 조회 앱 (PLAN-v2.md 5.8).
-	 A salesperson's phone: search the stock list, open a part (창고별 수량, 입고 예정, 최근 출고), send a 출고 요청 from a
-	 bottom sheet, follow it in 내 요청. In full and pair mode a warehouse window beside the phone takes the request and
-	 moves it along. Every number is invented (예시) and stays consistent: a request takes its quantity off the stock.
-	 mount opts: mode mini | pair | full, frame:false (use the host's phone screen), auto:false (skip the first lap).
-	 Events: request, status. Selectors: .dm-stock-app only. */
+/* 손덜 데모 stock-app: 재고 조회 앱 (PLAN-v2.md 5.8). Search the stock, open a part, send a 출고 요청 from a sheet, follow
+	 it in 내 요청; pair/full add the warehouse window that moves it along. All numbers invented (예시) and consistent.
+	 opts: mode mini|pair|full, frame:false, auto:false, pause:false. Events: request, status. */
 (function () {
 	'use strict';
 	var S = window.Sondeol;
 	if (!S || !S.demos || !S.dk) return;
 	var K = S.dk, el = K.el, doc = document, P = 'dm-stock-app', uid = 0;
+	var REF = window.WeakSet ? new WeakSet() : null;   // slots restarted from the keyboard get their focus back
 
 	/* ------------------------------------------------------------ data (예시: 배관 자재) */
 	function seed() {
 		return [
 			{ id: 'pvc', name: 'PVC 파이프 25mm', min: 60, wh: [180, 60], inbound: '12월 8일, 120개', outs: [['누리유통', 40, '어제'], ['새길설비', 30, '11월 26일'], ['가람상회', 24, '11월 24일']] },
-			{ id: 'elbow', name: '엘보 25mm', min: 300, wh: [820, 300], inbound: '', outs: [['가람상회', 100, '오늘'], ['새길설비', 60, '11월 27일'], ['다온식품', 40, '11월 25일']] },
+			{ id: 'elbow', name: '엘보 25mm', min: 300, wh: [820, 300], inbound: '', outs: [['새길설비', 60, '11월 27일'], ['다온식품', 40, '11월 25일'], ['누리유통', 80, '11월 22일']] },
 			{ id: 'sil', name: '실리콘(백색)', min: 40, wh: [60, 26], inbound: '', outs: [['누리유통', 12, '11월 28일'], ['새길설비', 24, '11월 26일'], ['가람상회', 10, '11월 25일']] },
 			{ id: 'insul', name: '보온재 2m', min: 50, wh: [34, 0], inbound: '12월 5일, 60개', outs: [['새길설비', 20, '11월 28일'], ['누리유통', 16, '11월 27일'], ['가람상회', 30, '11월 24일']] },
 			{ id: 'ball', name: '볼밸브 20A', min: 50, wh: [102, 50], inbound: '12월 3일, 200개', outs: [['새길설비', 20, '11월 28일'], ['가람상회', 12, '11월 27일'], ['누리유통', 30, '11월 26일']] },
@@ -58,7 +56,6 @@
 		s.innerHTML = IC[name];
 		return s;
 	}
-	// the barcode label that passes under the viewfinder
 	var LABEL = '<svg class="' + P + '__label" viewBox="0 0 160 84" aria-hidden="true" focusable="false"><rect class="l-paper" x="1" y="1" width="158" height="82" rx="6"/>' +
 		'<path class="l-bars" d="M18 14v40M22 14v40M27 14v40M30 14v40M36 14v40M39 14v40M44 14v40M50 14v40M53 14v40M58 14v40M63 14v40M66 14v40M72 14v40M75 14v40M80 14v40M86 14v40M89 14v40M94 14v40M98 14v40M104 14v40M107 14v40M112 14v40M117 14v40M120 14v40M126 14v40M130 14v40M135 14v40M141 14v40"/>' +
 		'<text class="l-text" x="80" y="72" text-anchor="middle">보온재 2m</text></svg>';
@@ -67,6 +64,15 @@
 	function createApp(c) {
 		var dk = c.dk, st = c.st, live = !!dk, kit = dk || K, name = P + '-' + (++uid);
 		var on = function (t, type, fn) { if (live) dk.on(t, type, fn); };
+		// a click from the keyboard (detail 0) on a control that then goes away moves focus to the next step
+		var act = function (b, fn) {
+			on(b, 'click', function (e) {
+				var had = e.detail === 0 && doc.activeElement === b;
+				fn();
+				var a = doc.activeElement;
+				if (had && (a === b ? !b.isConnected || b.closest('[hidden],[inert],.dk-drawer:not(.is-open)') : !a || a === doc.body || !a.isConnected)) focusNext();
+			});
+		};
 		var ph = kit.phone(c.host, { frame: c.frame, width: c.width, fit: c.fit });
 		var app = el('div', { class: P + '__app' });
 		ph.screen.appendChild(app);
@@ -83,7 +89,7 @@
 			return s;
 		}
 		function largeHead(title, sub) {
-			return el('div', { class: P + '__lhead' }, [el('h3', { class: P + '__ltitle', text: title }), sub]);
+			return el('div', { class: P + '__lhead' }, [el(c.h || 'h3', { class: P + '__ltitle', text: title }), sub]);
 		}
 		function view(children) { return el('div', { class: 'dk-phone__view ' + P + '__view' }, children); }
 		function foot(children) { return el('div', { class: P + '__foot' }, children); }
@@ -121,7 +127,7 @@
 			if (!shown.length) {
 				empty.textContent = '';
 				var clr = el('button', { class: 'dk-btn', type: 'button', text: '검색 지우기' });
-				on(clr, 'click', function () { st.q = ''; q.value = ''; renderList(); hintNext(); });
+				act(clr, function () { st.q = ''; q.value = ''; renderList(); hintNext(); });
 				empty.appendChild(el('p', { text: '‘' + term + '’에 맞는 품목이 없습니다.' }));
 				empty.appendChild(clr);
 			}
@@ -155,9 +161,10 @@
 			reqSub.textContent = '진행 중 ' + open + '건';
 			var mine = st.reqs.filter(function (r) { return r.id === st.last; })[0];
 			api.restartBtn = null;
+			if (mine && mine.status !== 'out' && !c.desk) reqList.appendChild(el('p', { class: P + '__wait', 'aria-live': 'polite', text: '창고에서 처리하는 중입니다. 준비와 출고가 끝나면 알림이 옵니다.' }));
 			if (live && mine && mine.status === 'out') {
-				var again = el('button', { class: 'dk-btn', type: 'button', text: '처음부터 다시' });
-				on(again, 'click', function () { dk.restart(); });
+				var again = el('button', { class: 'dk-btn dk-btn--primary', type: 'button', text: '처음부터 다시' });
+				on(again, 'click', function () { c.restart(again); });
 				reqList.appendChild(el('div', { class: P + '__end' }, [el('p', { text: '요청부터 출고까지 한 번 이어 보셨습니다.' }), again]));
 				api.restartBtn = again;
 			}
@@ -181,13 +188,15 @@
 			st.tab = key;
 			Object.keys(roots).forEach(function (k) { roots[k].hidden = k !== key; });
 			Object.keys(api.tabs).forEach(function (k) { if (k === key) api.tabs[k].setAttribute('aria-current', 'page'); else api.tabs[k].removeAttribute('aria-current'); });
-			if (key === 'reqs') { st.unseen = 0; renderBadge(); renderReqs(); }
+			if (key === 'reqs') { st.unseen = {}; renderBadge(); renderReqs(); }
 			if (user) hintNext();
 		}
-		function renderBadge() {
-			badge.hidden = !st.unseen;
-			badge.textContent = st.unseen ? String(st.unseen) : '';
-			api.tabs.reqs.setAttribute('aria-label', '내 요청' + (st.unseen ? ', 새 소식 ' + st.unseen + '건' : ''));
+		function renderBadge(r) {
+			if (r) st.unseen[r.id] = 1;
+			var k = Object.keys(st.unseen).length;
+			badge.hidden = !k;
+			badge.textContent = k ? String(k) : '';
+			api.tabs.reqs.setAttribute('aria-label', '내 요청' + (k ? ', 새 소식 ' + k + '건' : ''));
 		}
 
 		/* ---------------- pushed screens + left-edge swipe back */
@@ -258,7 +267,7 @@
 			var outs = el('div', { class: 'dk-list ' + P + '__outs' });
 			var go = el('button', { class: 'dk-btn dk-btn--primary dk-btn--block', type: 'button' }, [icon('send'), el('span', { text: '출고 요청' })]);
 			on(go, 'click', function () { openSheet(it, go); });
-			slide.appendChild(el('div', { class: P + '__nav' }, [back, el('h3', { class: P + '__ntitle', text: it.name, tabindex: '-1' }), el('span')]));
+			slide.appendChild(el('div', { class: P + '__nav' }, [back, el(c.h || 'h3', { class: P + '__ntitle', text: it.name, tabindex: '-1' }), el('span')]));
 			slide.appendChild(view([
 				el('div', { class: P + '__hero' }, [el('p', { class: 'dk-label', text: '지금 쓸 수 있는 수량' }),
 					el('p', { class: P + '__figrow' }, [fig, el('span', { class: P + '__unit', text: '개' }), chips]), pending]),
@@ -318,8 +327,9 @@
 			sh.wh = WH.map(function (w, i) {
 				var input = el('input', { type: 'radio', name: name + '-wh', value: String(i) });
 				input.checked = i === 0;
+				input.disabled = !it.wh[i];
 				on(input, 'change', function () { f.wh = i; check(); });
-				whOpts.appendChild(el('label', { class: P + '__opt' }, [input, el('span', { text: w }), el('span', { class: P + '__opt-s', text: n(it.wh[i]) + '개' })]));
+				whOpts.appendChild(el('label', { class: P + '__opt' }, [input, el('span', { text: w }), el('span', { class: P + '__opt-s', text: it.wh[i] ? n(it.wh[i]) + '개' : '0개, 요청할 수 없음' })]));
 				return input;
 			});
 			var qty = el('input', { class: 'dk-input ' + P + '__qtyin', type: 'text', inputmode: 'numeric', value: '1', 'aria-label': '수량(개)' });
@@ -339,13 +349,13 @@
 			});
 			var err = el('p', { class: 'dk-error', role: 'alert' });
 			var send = el('button', { class: 'dk-btn dk-btn--primary dk-btn--block', type: 'button' }, [icon('send'), el('span', { text: '요청 보내기' })]);
-			on(send, 'click', function () { submit(); });
+			act(send, function () { submit(); });
 			function check(quiet) {
 				var msg = '';
 				if (f.qty < 1) msg = '수량을 1개 이상 적어 주세요.';
 				else if (f.qty > it.wh[f.wh]) msg = WH[f.wh] + '에는 ' + n(it.wh[f.wh]) + '개까지 있습니다.';
 				qty.setAttribute('aria-invalid', msg ? 'true' : 'false');
-				if (!quiet || !msg) err.textContent = msg;
+				if (!quiet || msg !== err.textContent) err.textContent = msg;
 				return msg;
 			}
 			function submit() {
@@ -374,7 +384,7 @@
 			grabDrag(grab);
 			hintNext();
 		}
-		function closeSheet(instant) {
+		function closeSheet(instant, stay) {
 			if (!st.sheet) return;
 			st.sheet = false;
 			top().inert = false;
@@ -382,7 +392,7 @@
 			scrim.classList.remove('is-on');
 			sheet.classList.remove('is-open');
 			if (instant) sheet.textContent = '';
-			if (sh.opener && sh.opener.isConnected && sheet.contains(doc.activeElement)) sh.opener.focus({ preventScroll: true });
+			if (!stay && sh.opener && sh.opener.isConnected && sheet.contains(doc.activeElement)) sh.opener.focus({ preventScroll: true });
 		}
 		function grabDrag(grab) {
 			if (!live) return;
@@ -413,17 +423,22 @@
 		}
 
 		/* ---------------- actions */
-		function say(t) { if (live) K.toast(app, t); }
+		function say(t) {
+			if (!live) return;
+			var f = top().querySelector('.' + P + '__foot');
+			K.toast(app, t);
+			toast.style.bottom = (tabbar.offsetHeight + (f && f.offsetHeight) + 8) + 'px';
+		}
 		function request(f) {
 			var it = f.it;
 			var r = { id: ++st.nid, item: it.id, qty: f.qty, wh: f.wh, partner: f.partner, time: '오늘 ' + c.clock(), status: 'req', by: '윤소율', mine: true, fresh: true };
 			st.reqs.unshift(r);
 			it.wh[f.wh] -= f.qty;
 			st.last = r.id;
-			closeSheet();
+			closeSheet(false, true);
 			if (st.open && st.open.it === it) st.open.render(true);
 			renderList();
-			st.unseen += 1; renderBadge();
+			renderBadge(r);
 			say('출고 요청을 보냈습니다. 창고에서 확인하면 알려 드립니다.');
 			if (live) dk.emit('request', { id: r.id, item: it.name, qty: r.qty, partner: r.partner });
 			if (c.onRequest) c.onRequest(r);
@@ -435,7 +450,7 @@
 			if (s === 'out') { it.outs.unshift([r.partner, r.qty, '오늘']); it.outs[0].fresh = true; }
 			if (st.open) st.open.render(false);
 			renderList();
-			if (st.tab === 'reqs') renderReqs(); else if (r.mine) { st.unseen += 1; renderBadge(); }
+			if (st.tab === 'reqs') renderReqs(); else if (r.mine) renderBadge(r);
 			if (r.mine) notify(s === 'prep' ? '창고에서 준비를 시작했습니다' : '출고되었습니다', it.name + ' ' + n(r.qty) + '개, ' + r.partner);
 			if (live) dk.emit('status', { id: r.id, status: s });
 			hintNext();
@@ -517,12 +532,17 @@
 			if (st.tab === 'reqs') {
 				if (!mine) return api.tabs.stock;
 				var card = reqList.querySelector('[data-id="' + mine.id + '"]');
-				return mine.status === 'out' ? (api.restartBtn || api.tabs.stock) : card;
+				return mine.status === 'out' ? (api.restartBtn || api.tabs.stock) : c.desk ? card : null;
 			}
 			if (mine) return api.tabs.reqs;
 			if (!list.firstChild) return empty.querySelector('button');
 			var ball = list.querySelector('[data-id="ball"]');
 			return ball || list.firstChild;
+		}
+		function focusNext() {
+			var t = nextTarget();
+			if (t && t.tagName === 'LABEL') t = t.querySelector('input');
+			if (t && t.focus) t.focus({ preventScroll: true });
 		}
 		function reveal(v, t, instant) {
 			var vr = v.getBoundingClientRect(), tr = t.getBoundingClientRect(), d = 0;
@@ -557,6 +577,7 @@
 		}
 		function untouch() {
 			if (api.typing) { api.typing.input.value = api.typing.text; if (api.typing.after) api.typing.after(api.typing.text); api.typing = null; }
+			if (window.gsap) window.gsap.killTweensOf(touch);
 			touch.style.opacity = '0';
 			[].forEach.call(app.querySelectorAll('.is-pressed, .is-typing'), function (x) { x.classList.remove('is-pressed', 'is-typing'); });
 		}
@@ -570,7 +591,7 @@
 		api.openItem = openItem;
 		api.openSheet = openSheet;
 		api.setStatus = setStatus;
-		api.hintNext = hintNext;
+		api.hintNext = hintNext; api.focusNext = focusNext;
 		api.tap = tap; api.type = type; api.untouch = untouch; api.reveal = reveal;
 		api.sh = sh;
 		api.el = { q: q, list: list, listView: listView };
@@ -582,17 +603,17 @@
 	}
 
 	/* ------------------------------------------------------------ warehouse window (pair / full) */
-	function createDesk(host, st, dk, full) {
+	function createDesk(host, st, dk, full, restart) {
 		var w = K.win(host, { title: '창고 출고 요청함' });
 		if (full) {
 			var again = el('button', { class: 'dk-btn ' + P + '__restart', type: 'button', text: '처음부터 다시' });
-			dk.on(again, 'click', function () { dk.restart(); });
+			dk.on(again, 'click', function () { restart(again); });
 			w.tools.appendChild(again);
 		}
 		var tbody = el('tbody');
 		var table = el('table', { class: 'dk-table ' + P + '__table' }, [
 			el('caption', { class: 'visually-hidden', text: '들어온 출고 요청 (예시)' }),
-			el('thead', null, [el('tr', null, [['요청', ''], ['품목', ''], ['수량', 'num'], ['거래처', 'c-p'], ['상태', ''], ['할 일', '']].map(function (h) {
+			el('thead', null, [el('tr', null, [['요청', 'c-t'], ['품목', 'c-i'], ['수량', 'num'], ['거래처', 'c-p'], ['상태', ''], ['할 일', '']].map(function (h) {
 				return el('th', { scope: 'col', class: h[1] === 'num' ? 'num' : h[1] ? P + '__' + h[1] : null, text: h[0] });
 			}))]),
 			tbody
@@ -609,11 +630,11 @@
 				if (r.status !== 'out') {
 					act = el('button', { class: 'dk-btn ' + P + '__act', type: 'button', text: r.status === 'req' ? '준비 시작' : '출고 처리' });
 					act.setAttribute('aria-label', it.name + ' ' + r.qty + '개 ' + act.textContent);
-					dk.on(act, 'click', function () { api.onAct(r); });
+					dk.on(act, 'click', function (e) { api.onAct(r, e.detail === 0 && doc.activeElement === e.currentTarget); });
 					api.buttons[r.id] = act;
 				}
 				var tr = el('tr', { dataset: { id: String(r.id) } }, [
-					el('td', { text: r.time.replace('오늘 ', '') }), el('td', { text: it.name }), el('td', { class: 'num', text: n(r.qty) + '개' }),
+					el('td', { class: P + '__c-t', text: r.time.replace('오늘 ', '') }), el('td', { class: P + '__c-i', text: it.name }), el('td', { class: 'num', text: n(r.qty) + '개' }),
 					el('td', { class: P + '__c-p', text: r.partner }), el('td', null, [K.chip(s[0], s[1])]), el('td', null, [act || el('span', { class: 'dk-muted', text: '끝' })])
 				]);
 				if (r.id === freshId && !dk.reduced) { tr.classList.add('dk-row--new'); setTimeout(function () { tr.classList.remove('dk-row--new'); }, 1300); }
@@ -631,7 +652,7 @@
 		root.appendChild(wrap);
 		var col = el('div', { class: P + '__phonecol' });
 		wrap.appendChild(col);
-		var st = { items: seed(), reqs: seedReqs(), tab: 'stock', q: '', unseen: 0, nid: 10 };
+		var st = { items: seed(), reqs: seedReqs(), tab: 'stock', q: '', unseen: {}, nid: 10 };
 		createApp({ host: col, dk: null, st: st, frame: true, fit: false, clock: function () { return '14:20'; }, quiet: function () { return true; } });
 		var h = root.getBoundingClientRect().height || 250;
 		col.style.transform = 'translateX(-50%) scale(' + Math.min(1, Math.max(0.6, (h - 24) / 380)).toFixed(3) + ')';
@@ -642,10 +663,11 @@
 		var dk = opts.dk, mode = opts.mode === 'pair' || opts.mode === 'full' ? opts.mode : 'mini';
 		var bare = opts.frame === false;
 		if (bare) mode = 'mini';
-		var st = { items: seed(), reqs: seedReqs(), tab: 'stock', q: '', unseen: 0, nid: 10, last: 0 };
+		var st = { items: seed(), reqs: seedReqs(), tab: 'stock', q: '', unseen: {}, nid: 10, last: 0 };
 		var min = 14 * 60 + 17;
 		var clock = function () { min += 3; return Math.floor(min / 60) + ':' + ('0' + min % 60).slice(-2); };
-		var lapOn = true;
+		var lapOn = true, slot = root.parentNode;
+		var restart = function (b) { if (REF && doc.activeElement === b) REF.add(slot); dk.restart(); };
 		var wrap = el('div', { class: P + ' ' + P + '--' + (bare ? 'bare' : mode) });
 		root.appendChild(wrap);
 		var col = el('div', { class: P + '__phonecol' });
@@ -656,7 +678,7 @@
 			wrap.appendChild(link);
 			var dc = el('div', { class: P + '__deskcol' });
 			wrap.appendChild(dc);
-			desk = createDesk(dc, st, dk, mode === 'full');
+			desk = createDesk(dc, st, dk, mode === 'full', restart);
 		}
 		function travel(back) {
 			if (!link || dk.reduced || !window.gsap || !link.offsetWidth) return dk.wait(desk ? 450 : 0);
@@ -666,20 +688,29 @@
 			return dk.wait(450);
 		}
 		var app = createApp({
-			host: col, dk: dk, st: st, frame: !bare, width: mode === 'mini' ? null : 300, clock: clock,
+			host: col, dk: dk, st: st, frame: !bare, width: mode === 'mini' ? null : 300, clock: clock, desk: !!desk, restart: restart, h: mode === 'full' ? 'h2' : 'h3',
 			quiet: function () { return lapOn; },
 			onRequest: function (r) {
-				if (desk) { travel(false).then(function () { desk.render(r.id); hint(); }); return; }
+				if (desk) {
+					travel(false).then(function () {
+						desk.render(r.id);
+						hint();
+						var b = desk.buttons[r.id];   // the next step is in the warehouse window: make sure it is on screen
+						if (b && !st.sheet) b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: dk.reduced ? 'auto' : 'smooth' });
+					});
+					return;
+				}
 				// no warehouse on screen: the warehouse answers by itself
 				dk.wait(2400).then(function () { app.setStatus(r, 'prep'); return dk.wait(4200); }).then(function () { app.setStatus(r, 'out'); });
 			}
 		});
 		if (desk) {
-			desk.onAct = function (r) {
+			desk.onAct = function (r, had) {
 				var next = r.status === 'req' ? 'prep' : 'out';
 				r.status = next;
 				desk.render();
-				travel(true).then(function () { app.setStatus(r, next); hint(); });
+				if (had && desk.buttons[r.id]) desk.buttons[r.id].focus({ preventScroll: true });
+				travel(true).then(function () { app.setStatus(r, next); hint(); if (had && !desk.buttons[r.id]) app.focusNext(); });
 			};
 		}
 		function hint() {
@@ -693,6 +724,7 @@
 		if (opts.pause === false) { /* the host shows its own pause control: ours stays detached */ }
 		else if (bare) { var pad = parseFloat(getComputedStyle(root.parentNode).paddingTop) || 0; status.classList.add(pad >= 40 ? P + '__status--up' : P + '__status--in'); col.appendChild(status); }
 		else app.screen.appendChild(status);
+		if (REF && REF.has(slot)) { REF.delete(slot); app.tabs[st.tab].focus({ preventScroll: true }); }
 
 		var E = app.el;
 		function endState() {   // where the first lap stops: 볼밸브 20A, sheet open, 20개, 새길설비

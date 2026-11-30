@@ -71,7 +71,7 @@
     var doneList = $('[data-done]', map);
     var queueEl = $('[data-queue]', map);
     var chip = $('[data-v="stock-chip"]', map);
-    var receipt = $('.am-receipt', stage);
+    var receipt = $('.am-receipt', map);
     var coach = $('.am-coach', map);
     var approveText = $('.am-approve__t', approveBtn);
     var approveOk = $('.am-approve__ok path', approveBtn);
@@ -327,6 +327,8 @@
     var moment = null;
     function momentStart() {
       if (!live || !world) return;
+      var r = station.ship.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > (window.innerHeight || doc.documentElement.clientHeight)) return;   // only when 출고 is in view
       var others = STATIONS.filter(function (k) { return k !== 'ship'; }).map(function (k) { return station[k]; });
       moment = { others: others };
       put(G.to(others, { opacity: 0.6, duration: 0.25, ease: 'out' }));
@@ -502,8 +504,8 @@
       G.set(p.el, { x: at.x, y: at.y, scale: 0.9, autoAlpha: 0 });
       flashRow('ch-' + p.o.ch);
       var t = G.timeline({ onComplete: done });
-      t.to(p.el, { autoAlpha: 1, scale: 1, duration: 0.22, ease: 'out' })
-        .to(p.el, { x: dock.x, y: dock.y, duration: 0.32, ease: 'inOut' }, '+=0.06');
+      t.to(p.el, { autoAlpha: 1, scale: 1, duration: 0.18, ease: 'out' })
+        .to(p.el, { x: dock.x, y: dock.y, duration: 0.28, ease: 'inOut' }, '+=0.04');
       put(t);
     }
 
@@ -515,11 +517,11 @@
       stOrder(o);
       birth(p, function () {
         hit('order');
-        later(0.15, function () {
+        later(0.1, function () {
           travel(p, 'l12', function () {
             hit('stock');
             stStock(o);
-            later(T.dwell, function () {
+            later(o.first ? 0.25 : T.dwell, function () {
               travel(p, 'l23', function () {
                 hit('ship');
                 waitApproval(o, o.first ? 0.5 : T.approve, function () {
@@ -528,7 +530,7 @@
                   G.set(c.el, { x: geo.D.ship.x, y: geo.D.ship.y, autoAlpha: 0 });
                   var left = 2;
                   var joined = function () { left -= 1; if (!left) finish(); };
-                  later(0.15, function () {
+                  later(0.1, function () {
                     travel(c, 'l34', function () { hit('notice'); stNotice(o); dropParcel(c); joined(); }, true, true);
                     travel(p, 'l35', function () {
                       hit('settle');
@@ -611,7 +613,7 @@
                     handStep('notice', function () { stNotice(o); }, function () {
                       dropParcel(c);
                       travel(p, 'l35', function () {
-                        handStep('settle', function () { stSettle(o); }, function () {
+                        handStep('settle', function () { stSettle(o); if (o.mine) showReceipt(o, p); }, function () {
                           dropParcel(p);
                           addDone(o);
                           inFlight -= 1;
@@ -688,13 +690,56 @@
       S.toast(DONE_MSG);
       sync();
     }
+    /* the visitor's parcel unfolds at 정산 into the four things it changed */
+    function showReceipt(o, p) {
+      if (!receipt) return;
+      var it = ITEMS[o.item];
+      var r = o.r || { from: 0, to: 0 };
+      var set = function (k, v) { var el = $('[data-r="' + k + '"]', receipt); if (el) el.textContent = v; };
+      set('what', what(o));
+      set('stock', it.name + ' ' + num(r.from) + ' → ' + num(r.to) + it.unit);
+      set('inv', o.inv);
+      set('msg', '문자 1통');
+      set('sales', '+' + num(o.amount) + '원');
+      set('hands', mode === 'manual' ? '5' : '1');
+      set('why', mode === 'manual' ? ' (옮겨 적기부터 매출표까지)' : ' (출고 승인)');
+      receipt.hidden = false;
+      if (G && live) {
+        var rows = $$('.am-receipt__list > div, .am-receipt__foot', receipt);
+        G.killTweensOf([receipt].concat(rows));
+        // the parcel flies from the 정산 dock into the card, which unfolds as it lands
+        if (p) {
+          var to = offsetIn(receipt);
+          G.killTweensOf(p.el);
+          G.to(p.el, { x: to.l + 72, y: to.t + 20, scale: 0.9, duration: 0.35, ease: 'inOut' });
+          G.to(p.el, { autoAlpha: 0, duration: 0.15, delay: 0.25, ease: 'out' });
+        }
+        G.fromTo(receipt, { autoAlpha: 0, y: 12, scale: 0.98 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.25, delay: 0.2, ease: 'out', clearProps: 'transform' });
+        G.fromTo(rows, { autoAlpha: 0, y: 4 }, { autoAlpha: 1, y: 0, duration: 0.2, delay: 0.3, ease: 'out', stagger: 0.08, clearProps: 'transform' });
+      }
+    }
+    function hideReceipt(focusBack) {
+      if (!receipt || receipt.hidden) return;
+      var had = receipt.contains(doc.activeElement);
+      var rows = $$('.am-receipt__list > div, .am-receipt__foot', receipt);
+      if (G) G.killTweensOf([receipt].concat(rows));
+      receipt.hidden = true;
+      if (G) G.set([receipt].concat(rows), { clearProps: 'opacity,visibility,transform' });
+      if ((focusBack || had) && !tryBtn.hidden) tryBtn.focus({ preventScroll: true });
+    }
+    if (receipt) {
+      $('.am-receipt__close', receipt).addEventListener('click', function () { hideReceipt(true); });
+      receipt.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); hideReceipt(true); } });
+    }
     function submitUser(item, qty) {
       var it = ITEMS[item];
       userSeq += 1;
       var o = { id: '#내 주문', item: item, qty: qty, ch: 'A', amount: it.price * qty, inv: '5512-0938-' + (userSeq < 10 ? '0' : '') + userSeq, mine: true };
+      hideReceipt(false);
       if (!live) {
         stOrder(o); stStock(o); stShip(o); stNotice(o); stSettle(o); addDone(o);
         flashRow('ch-A');
+        showReceipt(o, null);
         S.toast(DONE_MSG);
         return;
       }
@@ -715,8 +760,17 @@
     /* ---------------------------------------------------------------- start over (mode switch, layout change) */
     function clearStage() {
       killWorld();
-      parcels.forEach(function (p) { G.to(p.el, { autoAlpha: 0, duration: 0.15, ease: 'out', onComplete: function () { p.el.remove(); } }); });
+      // every parcel node, including ones that were halfway through fading out when the clock stopped
+      $$('.am-parcel', layer).forEach(function (n) {
+        G.killTweensOf(n);
+        G.to(n, { autoAlpha: 0, duration: 0.15, ease: 'out', onComplete: function () { if (n.parentNode) n.parentNode.removeChild(n); } });
+      });
       parcels = [];
+      moment = null;
+      G.set(STATIONS.map(function (k) { return station[k]; }), { clearProps: 'opacity' });
+      if (coach) G.set(coach, { autoAlpha: 0 });
+      hideReceipt(false);
+      Object.keys(prog).forEach(function (k) { prog[k].classList.toggle('is-on', false); });
       pile = [];
       approvals = [];
       $$('.am-trail', svg).forEach(function (n) { n.remove(); });
@@ -792,7 +846,7 @@
       setApprove();
       setQueue();
       firstOut = true;
-      schedule(0.6);                          // the first order appears as the panels finish lighting up
+      schedule(0.2);                          // the first order is born while the panels light up
       S.loop.claim(owner);
       stopView = S.inView(stage, { enter: function () { onScreen = true; sync(); }, leave: function () { onScreen = false; sync(); } });
     }
@@ -810,7 +864,8 @@
       pauseBtn.hidden = true;
       approveBtn.hidden = true;
       closeComposer(false);
-      $$('.dk-hint', tryBtn).forEach(function (n) { n.remove(); });
+      hideReceipt(false);
+      $$('.dk-hint', tryBtn).forEach(function (n) { n.parentNode.removeChild(n); });
     }
     function startStill() {
       live = false;
@@ -824,6 +879,7 @@
       renderAll();
       resetSide(true);
       setQueue();
+      hideReceipt(false);
       relayout(true);
     }
     function stopStill() { stage.classList.remove('is-still'); stepTo(0); }
@@ -833,6 +889,7 @@
     function stepTo(k) {
       stepK = k;
       STATIONS.forEach(function (s, i) { station[s].classList.toggle('is-dim', k > 0 && i !== k - 1); });
+      stepBtn.textContent = k > 0 ? '한 단계씩 보기 (' + k + '/' + STATIONS.length + ')' : '한 단계씩 보기';
     }
     stepBtn.addEventListener('click', function () { stepTo((stepK + 1) % (STATIONS.length + 1)); });
 
@@ -977,20 +1034,30 @@
     if (mqDesk.addEventListener) mqDesk.addEventListener('change', orient);
     if ('ResizeObserver' in window) new ResizeObserver(place).observe(list);
     S.fonts.then(place);
-    // the first demo mounts 200px before the stage comes into view
-    S.inView(box, { margin: '200px 0px', once: true, enter: function () { armed = true; mount(); } });
+    // fallback links are only for visitors without scripts; a registered demo replaces them
+    panels.forEach(function (pn) {
+      var slot = $('.demo-slot', pn);
+      if (slot && S.demos.get(slot.getAttribute('data-demo'))) $$('.demo-slot__fallback a', slot).forEach(function (a) { a.tabIndex = -1; });
+    });
+    // the first demo mounts 200px before the stage comes into view, or as soon as keyboard focus enters the section
+    var arm = function () { if (armed) return; armed = true; mount(); };
+    S.inView(box, { margin: '200px 0px', once: true, enter: arm });
+    box.addEventListener('focusin', arm);
   }
 
   /* ================================================================== S3 예시 시나리오: day-compare follows the scroll */
   function initScenario() {
     var slot = $('.am-day__slot');
     if (!slot) return;
-    S.inView(slot, {
-      margin: '200px 0px', once: true,
-      enter: function () {
+    if (S.demos.get('day-compare')) $$('.demo-slot__fallback a', slot).forEach(function (a) { a.tabIndex = -1; });
+    var done = false;
+    var start = function () {
+        if (done) return;
+        done = true;
         if (!S.demos.get('day-compare')) return;      // fallback text until the demo files exist
         var link = null;
-        var drop = function () { if (link) { link.kill(); link = null; } };
+        var drop = function () { if (link) { if (link.scrollTrigger) link.scrollTrigger.kill(); link.kill(); link = null; } };
+        ['pointerdown', 'keydown', 'input', 'change'].forEach(function (t) { slot.addEventListener(t, drop, true); });
         var h = S.demos.mount('day-compare', slot, {
           mode: 'mini', scenario: 'online',
           onEvent: function (e) { if (e && e.type === 'grab') drop(); }
@@ -1006,7 +1073,9 @@
           });
           return drop;
         });
-      }
-    });
+    };
+    S.inView(slot, { margin: '200px 0px', once: true, enter: start });
+    var sec = slot.closest('section');
+    if (sec) sec.addEventListener('focusin', start);
   }
 })();

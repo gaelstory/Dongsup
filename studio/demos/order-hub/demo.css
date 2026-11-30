@@ -6,8 +6,7 @@
    The table box is its own container ("ohbox"): it shows 2-line rows under 520px, six columns, then all eight at 700px. */
 
 .dm-order-hub { height: 100%; min-height: 0; }
-.dm-order-hub.is-full { height: 680px; }
-@container dk (max-width: 999px) { .dm-order-hub.is-full { height: 780px; } }
+.dm-order-hub.is-full { height: clamp(520px, calc(100svh - 210px), 720px); }   /* the main button stays in the first screen (I-2) */
 .dm-order-hub .dk-app__body { display: flex; flex-direction: column; overflow: hidden; }
 .dm-order-hub .dk-app__bar { min-height: calc(44px + 2 * var(--sp-2)); }   /* no jump when the lap's pause button leaves */
 
@@ -72,7 +71,7 @@
 .dm-order-hub__box {
   position: relative;
   flex: 1 1 auto;
-  min-height: 0;
+  min-height: 96px;   /* a row and a half stays visible under the drawer (I-1) */
   overflow: auto;
   overscroll-behavior: contain;
   border: var(--bw) solid var(--line);
@@ -142,7 +141,9 @@
 .dm-order-hub__fill { position: absolute; inset: 0; border-radius: inherit; background: var(--brand); transform-origin: 0 50%; }
 .dm-order-hub__fill.is-low { background: var(--warn); }
 .dm-order-hub__mark { position: absolute; top: calc(-1 * var(--sp-1)); bottom: calc(-1 * var(--sp-1)); width: var(--bw-focus); margin-left: -1px; border-radius: var(--r-xs); background: var(--ink); }
-.dm-order-hub__skunote { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-2); min-height: 0; }
+.dm-order-hub__skunote { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-2); min-height: calc(var(--fs-small) * var(--lh-small)); white-space: nowrap; }   /* reserved: no jump when 기준 아래 appears (I-3) */
+.dm-order-hub__long { display: none; }
+.dm-order-hub__skunote .dm-order-hub__sub { display: none; }
 .dm-order-hub__sub { color: var(--ink-3); font-size: var(--fs-small); line-height: var(--lh-small); }
 .dm-order-hub__flag { display: inline-flex; align-items: flex-start; gap: var(--sp-1); font-size: var(--fs-small); font-weight: 600; line-height: var(--lh-small); }
 .dm-order-hub__flag svg { flex: none; width: 14px; height: 14px; margin-top: 3px; }
@@ -151,8 +152,9 @@
 .dm-order-hub__skunote > .dm-order-hub__sub:only-child { display: none; }
 @container dk (min-width: 560px) {
   .dm-order-hub__skus { gap: var(--sp-2) var(--sp-4); }
-  .dm-order-hub__skunote { min-height: 22px; }
-  .dm-order-hub__skunote > .dm-order-hub__sub:only-child { display: inline; }
+  .dm-order-hub__skunote .dm-order-hub__sub, .dm-order-hub__skunote > .dm-order-hub__sub:only-child { display: inline; }
+  .dm-order-hub__long { display: inline; }
+  .dm-order-hub__short { display: none; }
 }
 @container dk (min-width: 1000px) {
   .dm-order-hub__stock { position: relative; }
@@ -171,9 +173,9 @@
   .dm-order-hub__againtx { display: inline; }
 }
 .dm-order-hub__again svg { width: 18px; height: 18px; }
-.dm-order-hub__drawer { display: grid; gap: var(--sp-3); padding: var(--sp-5) var(--sp-4) var(--sp-4); box-shadow: var(--sh-md); }
-@container dk (min-width: 1000px) {
-  .dm-order-hub__drawer { left: auto; right: var(--sp-5); bottom: var(--sp-5); width: 440px; border-radius: var(--r-md); }
+.dm-order-hub__drawer { display: grid; gap: var(--sp-3); padding: var(--sp-5) var(--sp-4) var(--sp-4); }
+@container dk (min-width: 1000px) {   /* under the table, clear of the stock column, so 도라지청's warning stays in view (I-1) */
+  .dm-order-hub__drawer { left: auto; right: calc(208px + 2 * var(--sp-5)); bottom: var(--sp-5); width: min(480px, 100% - 208px - 156px - 4 * var(--sp-5)); border-radius: var(--r-md); box-shadow: var(--sh-md); }
 }
 .dm-order-hub__dtitle { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); color: var(--ink); font-size: var(--fs-ui); font-weight: 600; line-height: var(--lh-ui); }
 .dm-order-hub__dtext { color: var(--ink-2); font-size: var(--fs-small); line-height: var(--lh-small); max-width: var(--measure); }
@@ -186,6 +188,13 @@
 .dm-order-hub__dl > div { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: var(--sp-3); }
 .dm-order-hub__dl dt { color: var(--ink-3); }
 .dm-order-hub__dl dd { color: var(--ink); font-variant-numeric: tabular-nums; }
+.dm-order-hub__link { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.dm-order-hub__lp { fill: none; stroke: var(--brand); stroke-width: var(--bw-control); stroke-linecap: round; }
+.dm-order-hub__lp.is-warn { stroke: var(--warn); }
+.dm-order-hub__delta { position: absolute; top: 0; left: 0; z-index: 5; color: var(--brand); font-size: var(--fs-small); font-weight: 600; line-height: var(--lh-small); font-variant-numeric: tabular-nums; pointer-events: none; }
+.dm-order-hub__delta.is-warn { color: var(--warn); }
+.dm-order-hub__mark { transform-origin: 50% 50%; }
+.dm-order-hub .dk-hinted:focus-visible { outline: var(--bw-focus) solid var(--focus); outline-offset: 2px; }
 .dm-order-hub__fly {
   position: absolute;
   top: 0;

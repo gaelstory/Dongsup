@@ -5,13 +5,14 @@
    Receivables sit next to the chart so the lap's sorting is seen in a 520-560px mini. */
 
 .dm-owner-dashboard { height: 100%; min-height: 0; }
-.dm-owner-dashboard.is-full { height: 800px; }
-.dm-owner-dashboard .dk-app__bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title tag" "tools tools"; row-gap: var(--sp-2); padding-block: var(--sp-2); }
+.dm-owner-dashboard.is-full { height: clamp(600px, calc(100svh - 200px), 800px); }
+.dm-owner-dashboard .dk-app__bar { display: grid; grid-template-columns: minmax(0, 1fr) 44px auto; grid-template-areas: "title pause tag" "tools tools tools"; row-gap: var(--sp-2); padding-block: var(--sp-2); }
+.dm-owner-dashboard__pause { grid-area: pause; display: flex; width: 44px; height: 44px; }   /* reserved: nothing moves when the pause button leaves */
 .dm-owner-dashboard .dk-app__title { grid-area: title; }
 .dm-owner-dashboard .dk-app__bar > .tag-ex { grid-area: tag; }
 .dm-owner-dashboard .dk-app__tools { grid-area: tools; flex-wrap: wrap; justify-content: space-between; }
 @container dk (min-width: 640px) {
-  .dm-owner-dashboard .dk-app__bar { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "title tools tag"; min-height: calc(44px + 2 * var(--sp-2)); }
+  .dm-owner-dashboard .dk-app__bar { grid-template-columns: minmax(0, 1fr) 44px auto auto; grid-template-areas: "title pause tools tag"; min-height: calc(44px + 2 * var(--sp-2)); }
   .dm-owner-dashboard .dk-app__tools { justify-content: flex-end; }
 }
 .dm-owner-dashboard .dk-app__body { background: var(--bg); }
@@ -19,7 +20,7 @@
 .dm-owner-dashboard__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "fig" "chart" "cost" "recv" "todo";
+  grid-template-areas: "fig" "recv" "chart" "cost" "todo";   /* narrow: what is owed comes before the chart (I-9) */
   gap: var(--sp-3);
   padding: var(--sp-3);
 }
@@ -29,11 +30,21 @@
 @container dk (min-width: 900px) {
   .dm-owner-dashboard__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 }
+@container dk (min-width: 960px) {   /* full screen: everything inside one viewport-high app, no inner scroll at 1440x900 (I-8) */
+  .dm-owner-dashboard.is-full .dm-owner-dashboard__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: "fig fig fig" "chart chart recv" "cost todo recv"; gap: var(--sp-3); }
+  .dm-owner-dashboard.is-full .dm-owner-dashboard__card { gap: var(--sp-2); }
+  .dm-owner-dashboard.is-full .dm-owner-dashboard__costs .dk-hbar { min-height: 32px; }
+  .dm-owner-dashboard.is-full .dm-owner-dashboard__fig { padding-block: var(--sp-4); }
+}
 .dm-owner-dashboard__card, .dm-owner-dashboard__fig { min-width: 0; padding: var(--sp-4); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh-sm); }
 .dm-owner-dashboard__card { position: relative; display: grid; align-content: start; gap: var(--sp-3); overflow: hidden; }
 .dm-owner-dashboard__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--sp-3); }
 .dm-owner-dashboard__h { color: var(--ink); font-size: var(--fs-small); font-weight: 600; line-height: var(--lh-small); }
 .dm-owner-dashboard__read { color: var(--ink-2); font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; }
+.dm-owner-dashboard__ht { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-2); }
+.dm-owner-dashboard__tot { color: var(--ink); font-size: var(--fs-small); font-weight: 600; line-height: var(--lh-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dm-owner-dashboard__ghost { position: absolute; top: 0; left: 0; z-index: 5; color: var(--ink); white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; will-change: transform; }
+.dm-owner-dashboard .dk-hinted:focus-visible { outline: var(--bw-focus) solid var(--focus); outline-offset: 2px; }
 
 /* ---------------------------------------------------------------- the equation: 매출 - 비용 = 남은 돈 */
 .dm-owner-dashboard__fig {
@@ -85,6 +96,7 @@
 .dm-owner-dashboard__costs { grid-area: cost; }
 .dm-owner-dashboard__costs .dk-hbars { gap: var(--sp-1); margin-inline: calc(-1 * var(--sp-2)); }
 .dm-owner-dashboard__cost {
+  grid-template-columns: minmax(4em, auto) minmax(0, 1fr) auto 16px;
   width: 100%;
   min-height: 40px;
   padding: 0 var(--sp-2);
@@ -101,6 +113,7 @@
 }
 @media (hover: hover) and (pointer: fine) { .dm-owner-dashboard__cost:hover { background: var(--surface-2); } }
 .dm-owner-dashboard__cost:focus-visible { outline: var(--bw-focus) solid var(--focus); outline-offset: 0; }
+.dm-owner-dashboard__cost svg { width: 16px; height: 16px; color: var(--ink-3); }
 .dm-owner-dashboard__fill { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--brand); transform-origin: 0 50%; }
 .dm-owner-dashboard__detail { display: grid; align-content: start; gap: var(--sp-3); padding: var(--sp-4); overflow: auto; }
 .dm-owner-dashboard__dlist { margin: 0; padding: 0; list-style: none; border-top: var(--bw) solid var(--line); }
@@ -108,7 +121,7 @@
 .dm-owner-dashboard__detail .dk-btn { justify-self: start; }
 
 /* ---------------------------------------------------------------- receivables */
-.dm-owner-dashboard__recvs { grid-area: recv; }
+.dm-owner-dashboard__recvs { grid-area: recv; container: odrecv / inline-size; }
 .dm-owner-dashboard__recv { margin: 0; padding: 0; list-style: none; border-top: var(--bw) solid var(--line); }
 .dm-owner-dashboard__rrow {
   display: grid;
@@ -125,13 +138,14 @@
 .dm-owner-dashboard__rwho { grid-area: who; color: var(--ink); font-weight: 600; }
 .dm-owner-dashboard__rwon { grid-area: won; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
 .dm-owner-dashboard__rst { grid-area: st; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); }
-.dm-owner-dashboard__dun { min-height: 36px; padding: 0 var(--sp-3); }
-@container dk (min-width: 900px) {
+.dm-owner-dashboard__dun { min-height: 44px; padding: 0 var(--sp-3); }
+@container dk (max-width: 559px) { .dm-owner-dashboard .seg--sm .seg__item { min-height: 44px; } }
+@container odrecv (min-width: 460px) {
   .dm-owner-dashboard__rrow { grid-template-columns: minmax(5.5em, auto) minmax(6.5em, auto) minmax(0, 1fr); grid-template-areas: "who won st"; min-height: 52px; }
   .dm-owner-dashboard__rst { justify-content: flex-end; }
 }
 .dm-owner-dashboard__rsum { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--sp-3); color: var(--ink); font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; }
-.dm-owner-dashboard__draft { display: grid; gap: var(--sp-3); box-shadow: var(--sh-md); }
+.dm-owner-dashboard__draft { display: grid; gap: var(--sp-3); }
 .dm-owner-dashboard__dhead { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
 .dm-owner-dashboard__x { border-color: transparent; }
 .dm-owner-dashboard__x svg { width: 18px; height: 18px; }
@@ -172,19 +186,19 @@
   inset: 0;
   z-index: 9;
   display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
   gap: var(--sp-3);
   padding: var(--sp-4);
   background: var(--scrim);
 }
-.dm-owner-dashboard__layer.is-open { display: flex; }
+.dm-owner-dashboard__layer.is-open { display: grid; }
 .dm-owner-dashboard__a4 {
   display: grid;
   align-content: start;
   gap: var(--sp-3);
-  height: min(560px, 100% - 44px - var(--sp-3));
+  height: 100%;
+  min-height: 0;
   max-width: 100%;
   aspect-ratio: 1 / 1.414;
   padding: var(--sp-5);
@@ -206,13 +220,21 @@
 .dm-owner-dashboard__rtable th, .dm-owner-dashboard__rtable td { padding: 2px 0; border-bottom: var(--bw) solid var(--line); text-align: left; font-weight: 400; }
 .dm-owner-dashboard__rtable .num { text-align: right; }
 .dm-owner-dashboard__rline { font-size: var(--fs-small); line-height: var(--lh-small); }
-.dm-owner-dashboard__aact { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
-.dm-owner-dashboard__aact .dk-btn:not(.dk-btn--primary) { border-color: transparent; }
+.dm-owner-dashboard.is-full .dm-owner-dashboard__a4 { height: min(100%, 720px); }
+.dm-owner-dashboard__aact { display: flex; flex-wrap: nowrap; justify-content: center; gap: var(--sp-2); padding: var(--sp-2); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh-md); }
+.dm-owner-dashboard__again { width: 44px; padding: 0; }
+.dm-owner-dashboard__again svg { width: 18px; height: 18px; }
+.dm-owner-dashboard__againtx { display: none; }
+@container dk (min-width: 560px) {
+  .dm-owner-dashboard__again { width: auto; padding: 0 var(--sp-4); }
+  .dm-owner-dashboard__againtx { display: inline; }
+}
 
 /* ---------------------------------------------------------------- poster */
 .dm-owner-dashboard--poster { height: 100%; padding: var(--sp-4) var(--sp-4) 0; }
 .dm-owner-dashboard--poster .dk-app { height: auto; }
 .dm-owner-dashboard__pbody { display: grid; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4) var(--sp-4); }
 .dm-owner-dashboard--poster .dm-owner-dashboard__fig { grid-area: auto; padding: 0; box-shadow: none; }
+.dm-owner-dashboard--poster .dk-figure--lg { font-size: var(--fs-h2); line-height: var(--lh-h2); }
 .dm-owner-dashboard--poster :is(.dm-owner-dashboard__fa, .dm-owner-dashboard__fb, .dm-owner-dashboard__op) { display: none; }
 .dm-owner-dashboard--poster .dm-owner-dashboard__plot { position: relative; inset: auto; height: 72px; border-bottom: var(--bw) solid var(--line-strong); }

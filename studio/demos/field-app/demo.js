@@ -49,7 +49,6 @@
 	function pp(n, t, kids) { return el('p', { class: cl(n), text: t }, kids); }
 	function bt(cls, t, ic) { return el('button', { class: 'dk-btn' + (cls ? ' ' + cls : ''), type: 'button' }, [ic ? icon(ic) : null, el('span', { text: t })]); }
 	var PRI = 'dk-btn--primary dk-btn--block';
-	// the photo: a wall boiler, three pipes, a valve and a drip (colours from tokens via classes)
 	var ART = '<svg class="' + P + '__art" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' +
 		'<rect class="a-wall" width="160" height="120"/><rect class="a-floor" y="106" width="160" height="14"/>' +
 		'<rect class="a-box" x="48" y="10" width="64" height="58" rx="6"/><rect class="a-panel" x="60" y="22" width="40" height="11" rx="2"/>' +
@@ -59,7 +58,6 @@
 	function art() { var d = doc.createElement('div'); d.innerHTML = ART; return d.firstChild; }
 
 	/* ------------------------------------------------------------ the phone app */
-	// c: { host, dk (null for the poster), st, frame, fit, width, office, clock(), quiet(), restart(btn), h }
 	function createApp(c) {
 		var dk = c.dk, st = c.st, live = !!dk, kit = dk || K, name = P + '-' + (++uid), H = c.h || 'h3';
 		var on = function (t, type, fn) { if (live) dk.on(t, type, fn); };
@@ -128,7 +126,7 @@
 		var camBtn = bt(cl('cam-btn'), '사진 찍기', 'camera'), submit = bt(PRI, '접수하기');
 		on(camBtn, 'click', function () { takePhoto(); });
 		act(submit, function (had) { submitForm(had); });
-		function field(tag, label, kids) { return el(tag, { class: 'dk-field ' + cl('field') }, [el('span', { class: 'dk-label', text: label, 'aria-hidden': tag === 'div' && label === '증상' ? 'true' : null })].concat(kids)); }
+		function field(tag, label, kids) { return el(tag, { class: 'dk-field ' + cl('field') }, [el('span', { class: 'dk-label', text: label, 'aria-hidden': label === '증상' ? 'true' : null })].concat(kids)); }
 		var formView = view([
 			field('label', '고객명', [fName, nameErr]), field('label', '주소', [fAddr]), field('div', '증상', [symBox, symErr]),
 			field('div', '사진', [el('div', { class: cl('photo') }, [shot, el('div', { class: cl('photo-r') }, [shotT, camBtn])])])
@@ -301,7 +299,7 @@
 			}
 			ft.appendChild(ctl.primary);
 		}
-		// customer signature: Canvas 2D (the one canvas the plan allows), 2.5px line, plus a keyboard path
+		// signature: Canvas 2D (the one canvas the plan allows), 2.5px line; [서명 대신 확인] for the keyboard
 		function signPad(j) {
 			var box = el('div', { class: cl('sign') + (j.signed ? ' is-signed' : '') }), cv = el('canvas', { 'aria-hidden': 'true' });
 			var ph = el('p', { class: cl('sign-ph'), 'aria-hidden': 'true', text: j.signed === 'confirm' ? '서명 대신 확인 받음' : '여기에 손가락으로 서명' });
@@ -396,8 +394,8 @@
 		function say(t) {
 			if (!live) return;
 			var f = top().querySelector('.' + cl('foot'));
-			toast.style.bottom = (tabbar.offsetHeight + (f && f.offsetHeight) + 8) + 'px';
 			K.toast(app, t);
+			toast.style.bottom = (tabbar.offsetHeight + (f && f.offsetHeight) + 8) + 'px';
 		}
 		function submitForm(had) {
 			var f = st.form, bad = !f.name.trim() ? fName : !f.sym ? symIn.leak : null;
@@ -643,7 +641,7 @@
 		if (opts.pause === false) { /* host has its own */ }
 		else if (bare) { status.classList.add((parseFloat(getComputedStyle(slot).paddingTop) || 0) >= 40 ? cl('status--up') : cl('status--in')); col.appendChild(status); }
 		else app.screen.appendChild(status);
-		if (REF && REF.has(slot)) { REF.delete(slot); app.tabs ? app.tabs[st.tab].focus({ preventScroll: true }) : 0; }
+		if (REF && REF.has(slot)) { REF.delete(slot); app.tabs[st.tab].focus({ preventScroll: true }); }
 
 		var E = app.el;
 		function fill() { st.form = { name: NEW.name, addr: NEW.addr, sym: NEW.sym, photo: true }; app.showTab('form'); }

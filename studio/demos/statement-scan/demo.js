@@ -12,7 +12,7 @@
       id: 'garam', supplier: '가람상회', seal: '가람', date: '11월 28일', no: '1128-07',
       rows: [['양파', 20, 'kg', 1400], ['대파', 10, '단', 2800], ['계란', 30, '판', 6900], ['두부', 40, '모', 1250], ['깐마늘', 5, 'kg', 9800]],
       asks: [
-        { kind: 'pick', row: 4, field: 'price', shown: '9,8?0', options: [9800, 9300], label: '깐마늘 단가',
+        { kind: 'pick', row: 4, field: 'price', shown: '9,?00', options: [9800, 9300], label: '깐마늘 단가',
           text: '9,800 또는 9,300으로 읽혔습니다. 합계 362,000원과 맞는 값은 9,800입니다.', why: '합계와 맞는 값' },
         { kind: 'match', row: 4, field: 'name', to: '마늘(깐 것)', label: '깐마늘 품목 이름',
           text: '"깐마늘"을 등록된 품목 "마늘(깐 것)"으로 맞출까요?', why: '등록된 품목으로 맞춤' }
@@ -64,21 +64,21 @@
       var y = y0 + i * RH, ty = y + 17;
       p.push('<rect class="s-hl" data-i="' + i + '" x="14" y="' + y + '" width="272" height="' + RH + '"/>');
       p.push('<line class="s-rule" x1="14" x2="286" y1="' + (y + RH) + '" y2="' + (y + RH) + '"/>');
-      p.push('<text class="s-td" x="22" y="' + ty + '">' + r[0] + '</text>');
+      p.push('<text class="s-td" data-r="' + i + '" data-c="0" x="22" y="' + ty + '">' + r[0] + '</text>');
       if (doc.hand && doc.hand.row === i) {
-        p.push('<text class="s-td" x="152" y="' + ty + '" text-anchor="end">' + doc.hand.printed + r[2] + '</text>');
+        p.push('<text class="s-td" data-r="' + i + '" data-c="1" x="152" y="' + ty + '" text-anchor="end">' + doc.hand.printed + r[2] + '</text>');
         p.push('<path class="s-pen" d="M128 ' + (ty - 4) + 'l11 -1"/>');
-        p.push('<path class="s-pen" transform="translate(116 ' + (ty - 13) + ')" d="M7 0C3 1 0 5 .6 9.6c.5 3.6 6.6 3.8 7-.2.3-3-3.5-3.8-7-.4"/>');
+        p.push('<path class="s-pen" transform="translate(114 ' + (ty - 14) + ')" d="M7 0C3 1 0 5 .6 9.6c.5 3.6 6.6 3.8 7-.2.3-3-3.5-3.8-7-.4"/>');
       } else {
-        p.push('<text class="s-td" x="152" y="' + ty + '" text-anchor="end">' + r[1] + r[2] + '</text>');
+        p.push('<text class="s-td" data-r="' + i + '" data-c="1" x="152" y="' + ty + '" text-anchor="end">' + r[1] + r[2] + '</text>');
       }
       if (doc.id === 'garam' && i === 4) {
-        p.push('<text class="s-td" x="212" y="' + ty + '" text-anchor="end">9,8<tspan class="s-faint">0</tspan>0</text>');
-        p.push('<ellipse class="s-smudge" cx="199" cy="' + (ty - 4) + '" rx="7" ry="6" filter="url(#dm-ss-blur' + uid + ')"/>');
+        p.push('<text class="s-td" data-r="' + i + '" data-c="2" x="212" y="' + ty + '" text-anchor="end">9,<tspan class="s-faint">8</tspan>00</text>');
+        p.push('<ellipse class="s-smudge" cx="192.5" cy="' + (ty - 4.5) + '" rx="6.5" ry="6.5" filter="url(#dm-ss-blur' + uid + ')"/>');
       } else {
-        p.push('<text class="s-td" x="212" y="' + ty + '" text-anchor="end">' + num(r[3]) + '</text>');
+        p.push('<text class="s-td" data-r="' + i + '" data-c="2" x="212" y="' + ty + '" text-anchor="end">' + num(r[3]) + '</text>');
       }
-      p.push('<text class="s-td" x="278" y="' + ty + '" text-anchor="end">' + num(amount(r)) + '</text>');
+      p.push('<text class="s-td" data-r="' + i + '" data-c="3" x="278" y="' + ty + '" text-anchor="end">' + num(amount(r)) + '</text>');
     });
     var ty2 = y0 + doc.rows.length * RH + 20;
     p.push('<text class="s-th" x="22" y="' + ty2 + '">합계</text><text class="s-sum" x="278" y="' + ty2 + '" text-anchor="end">' + num(total(doc)) + '원</text>');
@@ -141,7 +141,7 @@
       pp.hl.forEach(function (h) { h.classList.add('is-on'); });
       pp.ask.setAttribute('y', pp.rowY(4));
       pp.ask.classList.add('is-on');
-      var rows = [[0, '1,400'], [3, '1,250'], [4, '9,8?0']].map(function (x) {
+      var rows = [[0, '1,400'], [3, '1,250'], [4, '9,?00']].map(function (x) {
         var r = doc.rows[x[0]];
         return dk.el('p', { class: 'dm-statement-scan__prow' + (x[0] === 4 ? ' dk-check' : '') }, [dk.el('span', { text: r[0] + ' ' + r[1] + r[2] }), dk.el('span', { class: 'num', text: x[1] })]);
       });
@@ -229,9 +229,13 @@
 
       // ------------------------------------------------------------ drawing one statement
       var t = null;
+      var scanToken = 0;   // a scan stops for good once another statement is loaded (B-1)
       function load(i) {
+        scanToken += 1;
+        Array.prototype.forEach.call(grid.querySelectorAll('.dm-statement-scan__ghost'), function (g) { g.remove(); });
         doc = DOCS[i];
         st = stateOf(i);
+        if (st.phase === 'scanning') st.phase = 'idle';   // an unfinished read starts again from the top
         desk.textContent = '';
         pp = paper(dk, doc, uid + '-' + i);
         desk.appendChild(pp.el);
@@ -239,28 +243,51 @@
         t = table(dk, doc.supplier + ' 거래명세서에서 읽은 결과');
         box.appendChild(t.table);
         if (st.phase !== 'idle') {
-          doc.rows.forEach(function (_, k) { t.tbody.appendChild(rowEl(dk, doc, k, st)); pp.hl[k].classList.add('is-on'); });
+          doc.rows.forEach(function (_, k) { t.tbody.appendChild(rowEl(dk, doc, k, readState(k))); pp.hl[k].classList.add('is-on'); });
           pp.scan.classList.add('is-done');
           if (st.phase === 'saved') pp.stamp.classList.add('is-on');
         }
         resTitle.textContent = '읽은 결과';
         draw();
       }
+      // what a row shows: the read values, with the unsure cell as read until it is confirmed
+      function readState(k) {
+        var o = { name: st.name, qty: Object.assign({}, st.qty), price: Object.assign({}, st.price), fixed: st.fixed };
+        doc.asks.forEach(function (q) {
+          if (q.row !== k || q.kind !== 'pick' || st.fixed[k + ':' + q.field]) return;
+          (q.field === 'price' ? o.price : o.qty)[k] = q.shown;
+        });
+        return o;
+      }
       function rowOf(k) { return t.tbody.querySelector('tr[data-i="' + k + '"]'); }
+
+      // narrow: the paper fills the desk width (text about 12px) and the desk shows its table part; while a
+      // question is open the desk zooms on the asked row instead of hiding the paper (I-4)
+      function place() {
+        var narrow = el.clientWidth < 560;
+        el.classList.toggle('is-narrow', narrow);
+        var q = st && st.phase === 'asking' ? curAsk() : null;
+        el.classList.toggle('is-q', !!q);
+        if (!pp) return;
+        if (!narrow) { pp.el.style.transform = ''; return; }
+        var w = pp.el.offsetWidth, s = w / 300;
+        var dh = desk.clientHeight || (q ? 120 : 210);
+        var ty, z = 1;
+        if (q) { z = 1.35; ty = dh / 2 - (pp.rowY(q.row) + 13) * s * z; }
+        else ty = 10 - (TOP - 30) * s;
+        pp.el.style.transform = 'translateY(' + ty.toFixed(1) + 'px) scale(' + z + ') rotate(-2deg)';
+      }
       function draw() {
         var q = st.phase === 'asking' ? curAsk() : null;
-        // marks on the asked cell
         Array.prototype.forEach.call(t.tbody.querySelectorAll('.dk-check'), function (c) { c.classList.remove('dk-check'); });
         pp.ask.classList.toggle('is-on', !!q);
         if (q) {
           var cell = rowOf(q.row) && rowOf(q.row).querySelector(q.field === 'name' ? '.c-name' : q.field === 'qty' ? (box.clientWidth < 360 ? '.c-name' : '.c-qty') : '.c-price');
           if (cell) cell.classList.add('dk-check');
-          var x = q.field === 'name' ? 16 : q.field === 'qty' ? 112 : 160;
-          pp.ask.setAttribute('x', x);
-          pp.ask.setAttribute('width', q.field === 'name' ? 94 : 58);
+          pp.ask.setAttribute('x', q.field === 'name' ? 16 : q.field === 'qty' ? 108 : 160);
+          pp.ask.setAttribute('width', q.field === 'name' ? 96 : q.field === 'qty' ? 50 : 58);
           pp.ask.setAttribute('y', pp.rowY(q.row));
         }
-        // status line and footer
         var n = doc.rows.length;
         status.textContent = st.phase === 'idle' ? '사진을 읽기 전입니다' : st.phase === 'scanning' ? '사진을 읽고 있습니다' :
           st.phase === 'asking' ? n + '줄을 읽었습니다. 확인할 칸 ' + (doc.asks.length - st.done) + '개' :
@@ -268,10 +295,18 @@
         sumEl.textContent = '';
         sumEl.appendChild(dk.el('span', { class: 'dm-statement-scan__sumlab', text: '합계' }));
         sumEl.appendChild(dk.el('b', { text: num(total(doc)) + '원' }));
-        if (st.phase !== 'idle' && st.phase !== 'scanning') sumEl.appendChild(dk.el('span', { class: 'dm-statement-scan__ok' }, [dk.html(icon('<path d="M4.5 10.5 8 14l7.5-8"/>')), dk.el('span', { class: 'dm-statement-scan__oktx', text: '명세서 합계와 같음' })]));
+        if (st.phase !== 'idle' && st.phase !== 'scanning') {
+          var done = st.phase !== 'asking';   // green only once every unsure cell is confirmed (P-5)
+          sumEl.appendChild(dk.el('span', { class: 'dm-statement-scan__ok' + (done ? '' : ' is-wait') }, [
+            done ? dk.html(icon('<path d="M4.5 10.5 8 14l7.5-8"/>')) : null,
+            dk.el('span', { class: 'dm-statement-scan__okl', text: done ? '명세서 합계와 같음' : '금액 합계는 명세서와 같음' }),
+            dk.el('span', { class: 'dm-statement-scan__oks', text: done ? '합계 맞음' : '금액 합계 같음' })
+          ]));
+        }
         save.disabled = st.phase !== 'ready';
         save.textContent = st.phase === 'saved' ? '저장했습니다' : '확인하고 저장';
         drawAsk(q);
+        place();
         if (q) {   // keep the asked row in view inside the table box (never scroll the page)
           var tr = rowOf(q.row);
           if (tr) {
@@ -366,7 +401,7 @@
         st.done += 1;
         st.fixed[q.row + ':' + q.field] = true;
         var tr = rowOf(q.row);
-        if (tr) tr.replaceWith(rowEl(dk, doc, q.row, st));
+        if (tr) tr.replaceWith(rowEl(dk, doc, q.row, readState(q.row)));
         if (st.done >= doc.asks.length) st.phase = 'ready';
         logRows();
         draw();
@@ -377,29 +412,80 @@
       }
 
       // ------------------------------------------------------------ scanning
+      // the read text travels from the paper into its cells; the unsure value stops halfway with the warn border
+      function travel(tr, k) {
+        var texts = pp.svg.querySelectorAll('[data-r="' + k + '"]');
+        if (!texts.length) return Promise.resolve();
+        var g = grid.getBoundingClientRect();
+        var cells = [tr.querySelector('.c-name .v'), null, tr.querySelector('.c-price'), tr.querySelector('.c-amt')];
+        var qcell = tr.querySelector('.c-qty');
+        cells[1] = qcell && qcell.offsetParent ? qcell : tr.querySelector('.c-qi');
+        var unsure = doc.asks.filter(function (q) { return q.kind === 'pick' && q.row === k; })[0];
+        var last = null;
+        Array.prototype.forEach.call(texts, function (tx) {
+          var c = Number(tx.getAttribute('data-c')), cell = cells[c];
+          if (!cell) return;
+          var label = c === 0 ? cell.textContent : c === 1 ? (cell.textContent.trim()) : cell.textContent;
+          var ghost = dk.el('span', { class: 'dm-statement-scan__ghost', 'aria-hidden': 'true', text: label });
+          grid.appendChild(ghost);
+          var gw = ghost.offsetWidth, gh = ghost.offsetHeight;
+          var cr = cell.getBoundingClientRect(), cs = getComputedStyle(cell);
+          var right = c > 0 && cell.tagName === 'TD';
+          var x = right ? cr.right - parseFloat(cs.paddingRight) - gw - g.left : cr.left + (cell.tagName === 'TD' ? parseFloat(cs.paddingLeft) : 0) - g.left;
+          var y = cr.top + cr.height / 2 - gh / 2 - g.top;
+          var sr = tx.getBoundingClientRect();
+          var sx = sr.left + sr.width / 2 - gw / 2 - g.left, sy = sr.top + sr.height / 2 - gh / 2 - g.top;
+          var sc = Math.max(0.5, Math.min(1.6, sr.height / gh));
+          var tl = dk.tl({ onComplete: function () { ghost.remove(); } });
+          tl.set(ghost, { x: sx, y: sy, rotation: -3, scale: sc, opacity: 0 })
+            .to(ghost, { opacity: 1, duration: 0.08, ease: 'none' });
+          if (unsure && ((unsure.field === 'price' && c === 2) || (unsure.field === 'qty' && c === 1))) {
+            tl.to(ghost, { x: (sx + x) / 2, y: (sy + y) / 2, rotation: -1.5, scale: (sc + 1) / 2, duration: 0.25, ease: 'out' })
+              .call(function () { ghost.classList.add('is-unsure'); })
+              .to(ghost, { duration: 0.6 })
+              .to(ghost, { x: x, y: y, rotation: 0, scale: 1, duration: 0.3, ease: 'inOut' });
+          } else {
+            tl.to(ghost, { x: x, y: y, rotation: 0, scale: 1, duration: 0.35, ease: 'inOut' }, 0.03 * c);
+          }
+          last = tl;
+        });
+        return new Promise(function (res) {
+          if (!last) { res(); return; }
+          var done = last.eventCallback('onComplete');
+          last.eventCallback('onComplete', function () { if (done) done(); res(); });
+        });
+      }
       async function scan(instant) {
-        var my = st;
-        my.phase = 'scanning';
+        var tk = scanToken;
+        st.phase = 'scanning';
         draw();
         var n = doc.rows.length;
-        if (!instant && G && !dk.reduced) {
+        var motion = !instant && G && !dk.reduced;
+        if (motion) {
           dk.set(pp.scan, { y: 0, opacity: 1 });
           dk.to(pp.scan, { y: pp.H, duration: 1.4, ease: 'none' });
           await dk.wait(1400);
-          if (my !== st) return;
+          if (tk !== scanToken) return;
           dk.to(pp.scan, { opacity: 0, duration: 0.2 });
         }
         pp.scan.classList.add('is-done');
+        var arrivals = [];
         for (var k = 0; k < n; k++) {
-          if (my !== st) return;   // another statement was chosen meanwhile
+          if (tk !== scanToken) return;   // another statement was chosen meanwhile
           pp.hl[k].classList.add('is-on');
-          var tr = rowEl(dk, doc, k, k === 4 && doc.id === 'garam' ? { name: {}, qty: {}, price: { 4: '9,8?0' } } : (doc.hand && doc.hand.row === k ? { name: {}, qty: { 4: '4 또는 6' }, price: {} } : null));
+          var tr = rowEl(dk, doc, k, readState(k));
           t.tbody.appendChild(tr);
-          if (!instant && !dk.reduced) { tr.classList.add('dk-row--new'); box.scrollTop = box.scrollHeight; await dk.wait(250); }
-          else if (!instant) dk.from(tr, { opacity: 0, duration: 0.15, ease: 'none' });
+          if (motion) {
+            tr.classList.add('is-arriving');
+            box.scrollTop = box.scrollHeight;
+            (function (row, kk) { arrivals.push(travel(row, kk).then(function () { row.classList.remove('is-arriving'); })); })(tr, k);
+            await dk.wait(250);
+          } else if (!instant) dk.from(tr, { opacity: 0, duration: 0.15, ease: 'none' });
         }
-        if (my !== st) return;
-        if (!instant && !dk.reduced) await dk.wait(300);
+        if (motion) await Promise.all(arrivals);
+        if (tk !== scanToken) return;
+        if (motion) await dk.wait(200);
+        if (tk !== scanToken) return;
         st.phase = doc.asks.length ? 'asking' : 'ready';
         draw();
         dk.emit('read', { doc: doc.id });
@@ -453,6 +539,18 @@
         }
         return null;
       }
+      function reveal(x) {   // bring the hinted control into view inside its own scroll box, never the page
+        var sc = x && x.parentElement;
+        while (sc && sc !== root) {
+          var oy = getComputedStyle(sc).overflowY;
+          if ((oy === 'auto' || oy === 'scroll') && sc.scrollHeight > sc.clientHeight + 1) {
+            var r = x.getBoundingClientRect(), b = sc.getBoundingClientRect();
+            if (r.top < b.top) sc.scrollTop -= b.top - r.top + 8; else if (r.bottom > b.bottom) sc.scrollTop += r.bottom - b.bottom + 8;
+            return;
+          }
+          sc = sc.parentElement;
+        }
+      }
       function hint() {
         clearTimeout(hintT);
         hintT = setTimeout(function () {
@@ -461,11 +559,14 @@
           if (tg === hintOn && tg && tg.querySelector('.dk-hint')) return;
           hintOn = tg;
           dk.hint(tg);
+          if (tg) reveal(tg);
         }, 0);
       }
 
       dk.on(save, 'click', doSave);
-      dk.on(again, 'click', function () { dk.restart(); });
+      dk.on(again, 'click', function () { if (root.parentNode) root.parentNode.setAttribute('data-dm-refocus', ''); dk.restart(); });
+      var ro = 'ResizeObserver' in window ? new ResizeObserver(function () { place(); }) : null;
+      if (ro) ro.observe(el);
       if (full) {
         S.seg(seg.querySelector('.seg'), function (v) {
           load(Number(v));
@@ -482,8 +583,10 @@
         await step.wait(700);
         await scan(false);
       }, { controls: a.tools, onStop: function (why) { if (why === 'takeover' && st.phase === 'idle') dk.run(function () { return scan(false); }); hint(); } });
+      var slot = root.parentNode;   // after [처음부터 다시] the keyboard lands on the demo's next step again (I-7)
+      if (slot && slot.hasAttribute('data-dm-refocus')) { slot.removeAttribute('data-dm-refocus'); dk.focus ? dk.focus(box) : box.focus({ preventScroll: true }); }
 
-      return { destroy: function () { clearTimeout(hintT); } };
+      return { destroy: function () { clearTimeout(hintT); if (ro) ro.disconnect(); } };
     }
   });
 })();

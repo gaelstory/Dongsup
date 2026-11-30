@@ -903,7 +903,7 @@
           if (src.js) load(slug, src).then(function (d) { if (d && !find(el)) mount(slug, el); });
         };
         S.inView(el, { margin: '200px 0px', once: true, enter: go });
-        el.addEventListener('focusin', function () { if (!find(el) && defs[slug]) mount(slug, el); });
+        el.addEventListener('focusin', go);   // Tab onto the fallback link mounts (or loads) now; mount() then moves focus inside
       });
     }
     return {

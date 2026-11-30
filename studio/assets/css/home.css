@@ -165,6 +165,14 @@ html.js .pg-home__heroctl { display: flex; }
 }
 @media (max-width: 767px) {
   .board__bars [data-stock="tofu"] { display: none; }
+  .board__card { padding-inline: var(--sp-2); }
+  .board__flag { right: var(--sp-2); padding-inline: var(--sp-2); }
+  .board__rows--money { --rows: 1; }      /* the amount takes the room on a narrow card */
+}
+.board__narrow { display: none; }
+@container board (max-width: 560px) {
+  .board__wide { display: none; }
+  .board__narrow { display: inline; }
 }
 @media (max-width: 1199px) {
   .board__time { display: none; }
@@ -400,14 +408,14 @@ html.js .pg-home__heroctl { display: flex; }
 
 /* ============================================================ S6 demos */
 .pg-home__demoseg { margin-bottom: var(--sp-5); }
-.pg-home__demostage { height: 580px; }
+.pg-home__demostage { height: 660px; }   /* slot ≥560px on phones, ≥520px from 768px (5.1) */
 .pg-home__demoslot { height: 100%; }
 .pg-home__demofoot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-3) var(--sp-7); margin-top: var(--sp-4); }
 .pg-home__demofoot > p:first-child { color: var(--ink-2); max-width: var(--measure); }
 .pg-home__see { color: var(--ink); font-weight: 600; margin-right: var(--sp-2); }
 .pg-home__demolinks { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-5); }
-.pg-home__demolinks a { display: inline-flex; align-items: center; min-height: 44px; }
-@media (min-width: 768px) { .pg-home__demostage { height: 560px; } }
+.pg-home__demolinks a { display: inline-flex; align-items: center; min-height: 48px; }
+@media (min-width: 768px) { .pg-home__demostage { height: 640px; } }
 @media (min-width: 960px) { .pg-home__demostage { height: 680px; } }
 
 /* ============================================================ S8 prices, S9 promise, S11 faq */

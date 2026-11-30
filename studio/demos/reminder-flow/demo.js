@@ -7,7 +7,7 @@
   var S = window.Sondeol;
   if (!S || !S.demos) return;
 
-  var DATES = ['11월 30일 (월)', '12월 1일 (화)', '12월 2일 (수)'];
+  var DATES = ['11월 30일 (월)', '12월 1일 (화)', '12월 2일 (수)', '12월 3일 (목)'];
   var START = 14 * 60;   // the clock opens at 11월 30일 오후 2:00 (minutes since 11/30 00:00)
   var BOOK = [
     { who: '김서윤', day: 1, time: '10:00', what: '커트', reply: 'tap' },
@@ -37,13 +37,23 @@
     var d = Math.floor(t / 1440), h = Math.floor(t % 1440 / 60), m = Math.round(t % 60);
     return { date: DATES[Math.min(d, DATES.length - 1)], time: (h < 12 ? '오전 ' : '오후 ') + (h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m };
   }
-  function message(tpl, b) {
-    return tpl.replace(/\{이름\}/g, b.who).replace(/\{날짜\}/g, '내일').replace(/\{시간\}/g, spoken(b.time)).replace(/\{내용\}/g, b.what);
+  // {날짜} is said from the moment the message leaves: 오늘, 내일 or 모레 (I-6)
+  function message(tpl, b, sentAt) {
+    var rel = b.day - Math.floor((sentAt == null ? sendAt(b) : sentAt) / 1440);
+    var when = ['오늘', '내일', '모레'][rel] || DATES[b.day].replace(/ \(.\)$/, '');
+    return tpl.replace(/\{이름\}/g, b.who).replace(/\{날짜\}/g, when).replace(/\{시간\}/g, spoken(b.time)).replace(/\{내용\}/g, b.what);
   }
-  function chip(dk, b) {
+  function chip(dk, b, onCall) {
     var s = ST[b.st];
     var c = dk.chip(s[0], s[1]);
     if (b.st === 'plan') return dk.el('span', { class: 'dm-reminder-flow__plan' }, [c, dk.el('span', { class: 'dk-muted', text: '전날 18:00' })]);
+    if ((b.st === 'none' || b.st === 'change') && onCall) {   // a person's job: the number is one press away
+      var call = dk.el('button', { class: 'dk-btn dm-reminder-flow__call', type: 'button', 'aria-label': b.who + ' 님께 전화 ' + b.tel }, [
+        dk.html(icon('<path d="M6.2 3.5 8 7.2 6.6 8.6c.8 1.9 2.4 3.5 4.3 4.3l1.4-1.4 3.7 1.8-.6 2.9c-.1.4-.5.8-1 .8C8.6 17 3 11.4 3 5.6c0-.5.4-.9.8-1z"/>')), b.tel
+      ]);
+      call.addEventListener('click', onCall);
+      return dk.el('span', { class: 'dm-reminder-flow__plan' }, [c, call]);
+    }
     return c;
   }
   function clockSvg(dk) {
@@ -103,7 +113,7 @@
       var uid = ++nUid;
       var now = START;
       var tpl = TPL;
-      var rows = BOOK.map(function (b) { return Object.assign({ st: 'plan', msgs: [] }, b); });
+      var rows = BOOK.map(function (b, i) { return Object.assign({ st: 'plan', msgs: [], tel: '010-0000-00' + (11 + i) }, b); });
       var phoneWho = null;       // whose phone is shown
       var mine = [];             // bookings the visitor added
       var log = [];
@@ -131,7 +141,9 @@
       var again = dk.el('button', { class: 'dk-btn dm-reminder-flow__again', type: 'button', 'aria-label': '처음부터 다시' }, [
         dk.html(icon('<path d="M4.6 10a5.4 5.4 0 1 0 1.7-3.9M4.4 3.6v3h3"/>')), dk.el('span', { class: 'dm-reminder-flow__againtx', text: '처음부터 다시', 'aria-hidden': 'true' })
       ]);
+      var sumEl = dk.el('p', { class: 'dm-reminder-flow__sum' });
       w.body.appendChild(box);
+      w.body.appendChild(sumEl);
       w.body.appendChild(dk.el('div', { class: 'dm-reminder-flow__foot' }, [add, phoneBtn, again]));
 
       // ---- add form (drawer inside the sheet)
@@ -200,6 +212,26 @@
         cTime.textContent = c.time;
         skip.disabled = nextTime() == null || busy;
       }
+      function onCall() { dk.toast('실제 화면에서는 눌러서 바로 전화를 겁니다'); }
+      function rowState(b) {
+        if (!b._tr) return;
+        b._tr.classList.toggle('is-done', b.st === 'ok');
+        b._tr.classList.toggle('is-call', b.st === 'none' || b.st === 'change');
+        var cell = b._tr.querySelector('.c-st');
+        cell.textContent = '';
+        cell.appendChild(chip(dk, b, onCall));
+      }
+      function summary() {   // 안내 4건, 사람이 챙길 일 1건: what the flow leaves for a person
+        var sent = rows.filter(function (b) { return b.st !== 'plan'; }).length;
+        var call = rows.filter(function (b) { return b.st === 'none' || b.st === 'change'; }).length;
+        sumEl.textContent = '';
+        if (!sent) { sumEl.appendChild(document.createTextNode('예약 전날 오후 6시에 안내가 나갑니다')); return; }
+        sumEl.appendChild(document.createTextNode('안내 '));
+        sumEl.appendChild(dk.el('b', { text: String(sent) }));
+        sumEl.appendChild(document.createTextNode('건, 사람이 챙길 일 '));
+        sumEl.appendChild(dk.el('b', { class: call ? 'is-warn' : null, text: String(call) }));
+        sumEl.appendChild(document.createTextNode('건'));
+      }
       function drawRow(b, fresh) {
         var tr = rowEl(dk, b);
         if (b._tr) b._tr.replaceWith(tr);
@@ -209,17 +241,18 @@
           t.tbody.insertBefore(tr, after ? after._tr : null);
         }
         b._tr = tr;
+        rowState(b);
         if (fresh) { if (dk.reduced) dk.from(tr, { opacity: 0, duration: 0.15, ease: 'none' }); else tr.classList.add('dk-row--new'); }
         return tr;
       }
       function setSt(b, st) {
         b.st = st;
         if (b._tr) {
+          rowState(b);
           var cell = b._tr.querySelector('.c-st');
-          cell.textContent = '';
-          cell.appendChild(chip(dk, b));
           if (!dk.reduced && G) dk.from(cell.firstChild, { opacity: 0, y: 4, duration: 0.25, ease: 'out' });
         }
+        summary();
         var l = log.filter(function (x) { return x.b === b; })[0];
         if (l) l.result = ST[st][0];
         drawLog();
@@ -238,7 +271,7 @@
       function drawPreview() {
         if (!preview) return;
         var nx = rows.filter(function (b) { return b.st === 'plan'; }).sort(function (a, b) { return mins(a) - mins(b); })[0] || rows[0];
-        preview.textContent = message(tpl, nx);
+        preview.textContent = message(tpl, nx, Math.max(now, sendAt(nx)));
       }
       function drawPhone() {
         thread.textContent = '';
@@ -253,6 +286,15 @@
       }
       function peek(up) {
         el.classList.toggle('is-peek', !!up);
+        rows.forEach(function (b) { if (b._tr) b._tr.classList.toggle('is-selected', !!up && b === phoneWho); });
+        phoneCol.style.top = '';
+        if (up && phoneWho && phoneWho._tr && el.clientWidth < 560) {   // the row of this message stays in sight above the phone (P-8)
+          var r = phoneWho._tr.getBoundingClientRect(), bx = box.getBoundingClientRect();
+          box.scrollTop += r.top - bx.top - (t.table.tHead.offsetHeight || 0);
+          r = phoneWho._tr.getBoundingClientRect();
+          var gtop = grid.getBoundingClientRect().top;
+          phoneCol.style.top = Math.round(Math.min(r.bottom - gtop + 8, grid.clientHeight - 300)) + 'px';
+        }
         phoneBtn.setAttribute('aria-expanded', up ? 'true' : 'false');
         phoneBtn.setAttribute('aria-label', up ? '손님 휴대폰 닫기' : '손님 휴대폰 보기');
       }
@@ -286,7 +328,7 @@
       function at(t) { var c = clockText(t); return c.date.replace(/ \(.\)$/, '') + ' ' + c.time; }
       function send(list, instant) {
         list.forEach(function (b) {
-          b.msgs = [{ out: false, text: message(tpl, b), at: at(sendAt(b) > now ? sendAt(b) : now) }];
+          b.msgs = [{ out: false, text: message(tpl, b, Math.max(now, sendAt(b))), at: at(Math.max(now, sendAt(b))) }];
           log.push({ b: b, at: at(Math.max(now, sendAt(b))), result: ST.sent[0] });
           setSt(b, 'sent');
         });
@@ -334,19 +376,33 @@
       }
 
       // ------------------------------------------------------------ adding a booking
+      // only dates and times still ahead of the clock can be booked (I-6)
+      function slotsFor(d) { return times.filter(function (tm) { return mins({ day: d, time: tm[0] }) > now; }); }
+      function fillTimes() {
+        var d = Number(fDay.s.value), keep = fTime.s.value, ok = slotsFor(d).map(function (x) { return x[0]; });
+        fTime.s.textContent = '';
+        times.forEach(function (tm) { fTime.s.appendChild(dk.el('option', { value: tm[0], text: tm[1], disabled: ok.indexOf(tm[0]) < 0 ? true : null })); });
+        fTime.s.value = ok.indexOf(keep) >= 0 ? keep : ok.indexOf('15:00') >= 0 ? '15:00' : ok[0];
+      }
       function openAdd() {
         var left = MORE.filter(function (n) { return !rows.some(function (b) { return b.who === n; }); });
         if (!left.length) return;
         fName.s.textContent = '';
         left.forEach(function (n) { fName.s.appendChild(dk.el('option', { value: n, text: n })); });
+        var today = Math.floor(now / 1440), days = [];
+        for (var d = Math.max(1, today); d < DATES.length; d++) if (slotsFor(d).length) days.push(d);
+        fDay.s.textContent = '';
+        days.forEach(function (d) { fDay.s.appendChild(dk.el('option', { value: d, text: DATES[d] + (d === today ? ', 오늘' : d === today + 1 ? ', 내일' : '') })); });
+        fDay.s.value = String(days.indexOf(today + 2) >= 0 ? today + 2 : days[days.length - 1]);
+        fillTimes();
         drawer.classList.add('is-open');
         fName.s.focus({ preventScroll: true });
         hint();
       }
       function closeAdd(focus) { drawer.classList.remove('is-open'); if (focus) add.focus({ preventScroll: true }); hint(); }
       function doAdd() {
-        var b = { who: fName.s.value, day: Number(fDay.s.value), time: fTime.s.value, what: fWhat.s.value, st: 'plan', msgs: [], reply: null };
-        if (!b.who) return;
+        var b = { who: fName.s.value, day: Number(fDay.s.value), time: fTime.s.value, what: fWhat.s.value, st: 'plan', msgs: [], reply: null, tel: '010-0000-00' + (11 + BOOK.length + mine.length) };
+        if (!b.who || !b.time || mins(b) <= now) return;
         rows.push(b);
         mine.push(b);
         drawRow(b, true);
@@ -354,7 +410,7 @@
         dk.emit('add', { who: b.who });
         if (sendAt(b) <= now) {
           send([b], false);
-          dk.toast('전날 오후 6시가 지나 안내를 바로 보냈습니다');
+          dk.toast((b.day === Math.floor(now / 1440) ? '오늘 예약이라' : '전날 오후 6시가 지나') + ' 안내를 바로 보냈습니다');
         } else {
           dk.toast(b.who + ' 님 예약을 더했습니다. ' + at(sendAt(b)) + '에 안내가 나갑니다');
         }
@@ -385,6 +441,7 @@
           if (tg === hintOn && tg && tg.querySelector('.dk-hint')) return;
           hintOn = tg;
           dk.hint(tg);
+          if (tg && !p.screen.contains(tg)) { var sc = box.contains(tg) ? box : null; if (sc) { var r = tg.getBoundingClientRect(), bx = sc.getBoundingClientRect(); if (r.bottom > bx.bottom) sc.scrollTop += r.bottom - bx.bottom + 8; } }
         }, 0);
       }
 
@@ -394,7 +451,8 @@
       dk.on(addNo, 'click', function () { closeAdd(true); });
       dk.on(addGo, 'click', doAdd);
       dk.on(drawer, 'keydown', function (e) { if (e.key === 'Escape') closeAdd(true); });
-      dk.on(again, 'click', function () { dk.restart(); });
+      dk.on(again, 'click', function () { if (root.parentNode) root.parentNode.setAttribute('data-dm-refocus', ''); dk.restart(); });
+      dk.on(fDay.s, 'change', fillTimes);
       dk.on(phoneBtn, 'click', function () { peek(!el.classList.contains('is-peek')); hint(); });
       dk.on(yes, 'click', function () { if (phoneWho) { answer(phoneWho, true, false); (skip.disabled ? add : skip).focus({ preventScroll: true }); } });
       dk.on(chg, 'click', function () { if (phoneWho) { answer(phoneWho, false, false); (skip.disabled ? add : skip).focus({ preventScroll: true }); } });
@@ -444,6 +502,10 @@
         await step.wait(900);
       }, { controls: w.tools, onStop: function () { finishTyping(); hint(); } });
       hint();
+
+      summary();
+      var slot = root.parentNode;   // after [처음부터 다시] the keyboard lands on the main button again (I-7)
+      if (slot && slot.hasAttribute('data-dm-refocus')) { slot.removeAttribute('data-dm-refocus'); add.focus({ preventScroll: true }); }
 
       return { destroy: function () { clearTimeout(hintT); } };
     }

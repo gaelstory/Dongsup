@@ -19,10 +19,12 @@
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 184px minmax(0, 1fr);
-  grid-template-areas: "paper" "res";
+  grid-template-rows: 210px auto minmax(0, 1fr);
+  grid-template-areas: "paper" "ask" "res";
 }
-.dm-statement-scan.is-full .dm-statement-scan__grid { flex: none; grid-template-rows: 240px auto; }
+.dm-statement-scan.is-narrow.is-q .dm-statement-scan__grid { grid-template-rows: 120px auto minmax(0, 1fr); }
+.dm-statement-scan.is-full .dm-statement-scan__grid { flex: none; grid-template-rows: 240px auto auto; }
+.dm-statement-scan.is-full.is-narrow.is-q .dm-statement-scan__grid { grid-template-rows: 140px auto auto; }
 @container dk (min-width: 560px) {
   .dm-statement-scan__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "paper res" "paper ask"; }
   .dm-statement-scan.is-full .dm-statement-scan__grid { height: 540px; grid-template-rows: minmax(0, 1fr) auto; }
@@ -47,15 +49,17 @@
   box-shadow: var(--sh-lg);
 }
 .dm-statement-scan__svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.dm-statement-scan.is-narrow .dm-statement-scan__desk { place-items: start center; }
+.dm-statement-scan.is-narrow .dm-statement-scan__paper { width: calc(100cqw - 2 * var(--sp-3)); transform-origin: 50% 0; transition: transform var(--t-panel) var(--ease-out); }
 .dm-statement-scan__svg text { font-family: var(--f-body); fill: var(--ink); }
 .dm-statement-scan__svg .s-paper { fill: var(--v-paper); }
-.dm-statement-scan__svg .s-title { font-size: 17px; font-weight: 600; letter-spacing: .3em; }
-.dm-statement-scan__svg .s-lab { font-size: 9px; fill: var(--ink-3); }
-.dm-statement-scan__svg .s-val { font-size: 11px; font-weight: 600; }
+.dm-statement-scan__svg .s-title { font-size: 18px; font-weight: 600; letter-spacing: .3em; }
+.dm-statement-scan__svg .s-lab { font-size: 10px; fill: var(--ink-3); }
+.dm-statement-scan__svg .s-val { font-size: 12px; font-weight: 600; }
 .dm-statement-scan__svg .s-head { fill: var(--v-memo); }
-.dm-statement-scan__svg .s-th { font-size: 10px; font-weight: 600; fill: var(--ink-2); }
-.dm-statement-scan__svg .s-td { font-size: 11px; }
-.dm-statement-scan__svg .s-sum { font-size: 12px; font-weight: 600; }
+.dm-statement-scan__svg .s-th { font-size: 11px; font-weight: 600; fill: var(--ink-2); }
+.dm-statement-scan__svg .s-td { font-size: 13px; }
+.dm-statement-scan__svg .s-sum { font-size: 13px; font-weight: 600; }
 .dm-statement-scan__svg .s-rule { stroke: var(--line); stroke-width: 1; }
 .dm-statement-scan__svg .s-rule--b { stroke: var(--line-strong); }
 .dm-statement-scan__svg .s-hl { fill: var(--brand-tint); opacity: 0; transition: opacity var(--t-menu) var(--ease-out); }
@@ -104,21 +108,22 @@
 .dm-statement-scan__table .is-fixed .v, .dm-statement-scan__table .is-fixed-qi .c-qi { color: var(--ok); font-weight: 600; }
 .dm-statement-scan__table .is-fixed .v::after, .dm-statement-scan__table .is-fixed-qi .c-qi::after { content: " 확인"; color: var(--ok); font-size: var(--fs-small); font-weight: 500; }
 .dm-statement-scan__table tr.is-new { background: var(--brand-tint); }
+.dm-statement-scan__table tr.is-arriving td, .dm-statement-scan__table tr.is-arriving td * { color: transparent; }
+.dm-statement-scan__ghost { position: absolute; top: 0; left: 0; z-index: 5; padding: 0 2px; border-radius: var(--r-xs); color: var(--ink); font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; will-change: transform; }
+.dm-statement-scan__ghost.is-unsure { outline: var(--bw-control) solid var(--warn); background: var(--warn-tint); color: var(--warn); font-weight: 600; }
+.dm-statement-scan .dk-hinted:focus-visible { outline: var(--bw-focus) solid var(--focus); outline-offset: 2px; }
 
 /* ---------------------------------------------------------------- the question */
 .dm-statement-scan__ask {
-  grid-area: paper;
-  z-index: 2;
+  grid-area: ask;
   display: none;
-  align-content: center;
+  align-content: start;
   gap: var(--sp-2);
   padding: var(--sp-3);
-  background: var(--surface);
   border-bottom: var(--bw) solid var(--line);
-  overflow: auto;
 }
 .dm-statement-scan__ask.is-on { display: grid; }
-@container dk (max-width: 559px) { .dm-statement-scan__ask.is-note { display: none; } }   /* in the band only a question covers the paper */
+@container dk (max-width: 559px) { .dm-statement-scan__ask.is-note { display: none; } }   /* narrow: only a question takes the band under the paper */
 @container dk (min-width: 560px) {
   .dm-statement-scan__ask { grid-area: ask; align-content: start; margin: 0 var(--sp-4) var(--sp-3); padding: var(--sp-3) 0 0; border-top: var(--bw) solid var(--line); border-bottom: 0; overflow: visible; }
 }
@@ -135,13 +140,18 @@
 .dm-statement-scan__sumlab { grid-column: 1 / -1; }
 .dm-statement-scan__sum b { color: var(--ink); font-size: var(--fs-ui); font-weight: 600; line-height: var(--lh-ui); white-space: nowrap; }
 .dm-statement-scan__sumlab { color: var(--ink-3); }
-.dm-statement-scan__ok { display: inline-flex; align-items: center; gap: var(--sp-1); color: var(--ok); font-weight: 600; }
+.dm-statement-scan__ok { display: inline-flex; align-items: center; gap: var(--sp-1); color: var(--ok); font-weight: 600; white-space: nowrap; }
+.dm-statement-scan__ok.is-wait { color: var(--ink-3); font-weight: 500; }
 .dm-statement-scan__ok svg { width: 14px; height: 14px; flex: none; }
-.dm-statement-scan__oktx { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dm-statement-scan__okl { display: none; }
+.dm-statement-scan__oks { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* narrow: the check icon alone, its words for screen readers (P-6) */
+.dm-statement-scan__ok.is-wait { display: none; }
 @container dk (min-width: 560px) {
   .dm-statement-scan__sum { grid-template-columns: none; grid-auto-flow: column; }
   .dm-statement-scan__sumlab { grid-column: auto; }
-  .dm-statement-scan__oktx { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .dm-statement-scan__okl { display: inline; }
+  .dm-statement-scan__oks { display: none; }
+  .dm-statement-scan__ok.is-wait { display: inline-flex; }
 }
 .dm-statement-scan__sum { position: relative; }
 .dm-statement-scan__btns { display: flex; gap: var(--sp-2); }

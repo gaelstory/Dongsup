@@ -10,6 +10,7 @@
 	var S = window.Sondeol;
 	if (!S || !S.demos || !S.dk) return;
 	var K = S.dk, el = K.el, doc = document, P = 'dm-approval-app', uid = 0;
+	var MARK = window.WeakMap ? new WeakMap() : null;   // slot -> 'focus' (restarted from the keyboard) or 'resize'
 
 	/* ------------------------------------------------------------ data (예시) */
 	var ME = '장태오', LEAD = '김서윤';
@@ -66,6 +67,8 @@
 	function createRole(c) {
 		var dk = c.dk, st = c.st, live = !!dk, role = c.role, name = P + '-' + (++uid);
 		var on = function (t, type, fn) { if (live) dk.on(t, type, fn); };
+		// keyboard clicks (detail 0) pass had=true, so the action can move focus to the next step
+		var act = function (b, fn) { on(b, 'click', function (e) { fn(e.detail === 0 && doc.activeElement === b); }); };
 		var layer = el('div', { class: P + '__role', dataset: { role: role } });
 		var stack = el('div', { class: P + '__stack' });
 		layer.appendChild(stack);
@@ -76,7 +79,7 @@
 			stack.appendChild(s);
 			return s;
 		}
-		function largeHead(title, sub) { return el('div', { class: P + '__lhead' }, [el('h3', { class: P + '__ltitle', text: title }), sub]); }
+		function largeHead(title, sub) { return el('div', { class: P + '__lhead' }, [el(c.ctx.h || 'h3', { class: P + '__ltitle', text: title }), sub]); }
 		function view(children) { return el('div', { class: 'dk-phone__view ' + P + '__view' }, children); }
 		function foot(children) { return el('div', { class: P + '__foot' }, children); }
 		function avatar(who) { return el('span', { class: P + '__av', 'aria-hidden': 'true', text: who.charAt(0) }); }
@@ -161,14 +164,14 @@
 			on(amount, 'change', function () { c.ctx.next(); });
 			on(reason, 'change', function () { c.ctx.next(); });
 			on(camBtn, 'click', function () { snap(); });
-			on(post, 'click', function () { submit(); });
+			act(post, function (had) { submit(had); });
 			var formView = view([
 				el('div', { class: 'dk-field ' + P + '__field' }, [el('span', { class: 'dk-label', 'aria-hidden': 'true', text: '종류' }), kinds]),
 				el('label', { class: 'dk-field ' + P + '__field' }, [el('span', { class: 'dk-label', text: '금액' }), el('span', { class: P + '__moneywrap' }, [amount, el('span', { text: '원' })]), amountErr]),
 				el('label', { class: 'dk-field ' + P + '__field' }, [el('span', { class: 'dk-label', text: '사유' }), reason, reasonErr]),
 				el('div', { class: 'dk-field ' + P + '__field' }, [el('span', { class: 'dk-label', text: '영수증' }), el('div', { class: P + '__photo' }, [shot, el('div', { class: P + '__photo-r' }, [shotT, camBtn])])])
 			]);
-			roots.form.appendChild(el('div', { class: P + '__nav' }, [el('span'), el('h3', { class: P + '__ntitle', text: '새 요청' }), el('span')]));
+			roots.form.appendChild(el('div', { class: P + '__nav' }, [el('span'), el(c.ctx.h || 'h3', { class: P + '__ntitle', text: '새 요청' }), el('span')]));
 			roots.form.appendChild(formView);
 			roots.form.appendChild(foot([post]));
 			renders.form = function () {
@@ -179,7 +182,7 @@
 				else { shot.classList.remove('has-photo'); shotT.textContent = '사진 없음'; camBtn.lastChild.textContent = '사진 찍기'; }
 			};
 			api.f = { amount: amount, reason: reason, camBtn: camBtn, post: post, view: formView, shot: shot };
-			var submit = function () {
+			var submit = function (had) {
 				var a = +String(f.amount).replace(/[^\d]/g, '');
 				amountErr.hidden = a > 0; reasonErr.hidden = !!f.reason.trim();
 				if (!(a > 0)) amount.setAttribute('aria-invalid', 'true');
@@ -194,7 +197,9 @@
 				c.ctx.changed({ type: 'request', req: r, from: api });
 				showTab('mine');
 				openDetail(r, null);
+				if (had) c.ctx.focus();
 			};
+			api.submit = submit;
 			// [사진 찍기] for the receipt: a soft flash, then the paper lands in the slot
 			var snap = function () {
 				if (st.busy || !live) return Promise.resolve();
@@ -306,7 +311,7 @@
 			on(back, 'click', function () { pop(); c.ctx.next(); });
 			var body = el('div', { class: P + '__dbody' });
 			var ft = foot([]);
-			slide.appendChild(el('div', { class: P + '__nav' }, [back, el('h3', { class: P + '__ntitle', text: role === 'lead' ? r.who : kind(r.kind), tabindex: '-1' }), el('span')]));
+			slide.appendChild(el('div', { class: P + '__nav' }, [back, el(c.ctx.h || 'h3', { class: P + '__ntitle', text: role === 'lead' ? r.who : kind(r.kind), tabindex: '-1' }), el('span')]));
 			slide.appendChild(view([body]));
 			slide.appendChild(ft);
 			var ctl = { req: r, body: body, foot: ft };
@@ -326,12 +331,12 @@
 					var no = el('button', { class: 'dk-btn', type: 'button', text: '반려' });
 					var ok = el('button', { class: 'dk-btn dk-btn--primary', type: 'button', text: '승인' });
 					on(no, 'click', function () { openSheet(r, no); });
-					on(ok, 'click', function () { decide(r, 'ok'); });
+					act(ok, function (had) { decide(r, 'ok', null, had); });
 					ft.appendChild(el('div', { class: P + '__two' }, [no, ok]));
 					ctl.primary = ok; ctl.reject = no;
 				} else if (role === 'emp' && r.mine && r.status !== 'wait' && live) {
 					var again = el('button', { class: 'dk-btn dk-btn--block', type: 'button', text: '처음부터 다시' });
-					on(again, 'click', function () { dk.restart(); });
+					on(again, 'click', function () { c.ctx.restart(again); });
 					ft.appendChild(again);
 					ctl.primary = again;
 				}
@@ -340,17 +345,30 @@
 			push(slide, opener, ctl);
 			c.ctx.next();
 		}
-		function decide(r, s, note) {
-			var t = c.ctx.clock();
-			r.status = s;
-			r.decidedToday = true;
-			r.log.push(s === 'ok' ? ['팀장 승인', t] : ['반려', t, note]);
-			r.newLog = r.log.length - 1;
-			if (s === 'no') r.note = note;
+		// the decision is stamped on the request (0.96 -> 1, tilted 2deg, 250ms), then the list takes over
+		function decide(r, s, note, had) {
+			if (api.busy) return;
+			var t = c.ctx.clock(), d = api.top();
+			api.busy = true;
 			closeSheet();
-			pop();
-			c.ctx.say(api, (s === 'ok' ? '승인했습니다. ' : '반려했습니다. ') + r.who + ' 님에게 알림이 갑니다.');
-			c.ctx.changed({ type: 'decide', req: r, from: api });
+			if (d && live) {
+				var mk = el('p', { class: P + '__stamp is-' + s, 'aria-hidden': 'true', text: (s === 'ok' ? '승인 ' : '반려 ') + t });
+				d.body.appendChild(mk);
+				[].forEach.call(d.foot.querySelectorAll('button'), function (b) { b.disabled = true; });
+				dk.fromTo(mk, { opacity: 0, scale: dk.reduced ? 1 : 0.96, rotation: -2 }, { opacity: 1, scale: 1, rotation: -2, duration: dk.reduced ? 0.15 : 0.25, ease: 'out' });
+			}
+			(d && live ? dk.wait(700) : Promise.resolve()).then(function () {
+				api.busy = false;
+				r.status = s;
+				r.decidedToday = true;
+				r.log.push(s === 'ok' ? ['팀장 승인', t] : ['반려', t, note]);
+				r.newLog = r.log.length - 1;
+				if (s === 'no') r.note = note;
+				pop();
+				c.ctx.say(api, (s === 'ok' ? '승인했습니다. ' : '반려했습니다. ') + r.who + ' 님에게 알림이 갑니다.');
+				c.ctx.changed({ type: 'decide', req: r, from: api });
+				if (had) c.ctx.focus();
+			});
 		}
 
 		/* ---------------- 반려 sheet: the reason is required */
@@ -368,9 +386,9 @@
 			var go = el('button', { class: 'dk-btn dk-btn--primary', type: 'button', text: '반려하기' });
 			on(ta, 'input', function () { if (ta.value.trim()) { err.hidden = true; ta.removeAttribute('aria-invalid'); } });
 			on(cancel, 'click', function () { closeSheet(); c.ctx.next(); });
-			on(go, 'click', function () {
+			act(go, function (had) {
 				if (!ta.value.trim()) { err.hidden = false; ta.setAttribute('aria-invalid', 'true'); if (live) ta.focus({ preventScroll: true }); c.ctx.next(); return; }
-				decide(r, 'no', ta.value.trim());
+				decide(r, 'no', ta.value.trim(), had);
 			});
 			sheet.appendChild(el('span', { class: P + '__grab', 'aria-hidden': 'true' }));
 			sheet.appendChild(el('div', { class: P + '__sbody' }, [
@@ -425,6 +443,8 @@
 		api.showTab = showTab;
 		api.openDetail = openDetail;
 		api.top = function () { return api.layers.length ? api.layers[api.layers.length - 1].ctl : null; };
+		// the toast sits just above the bottom controls (tab bar, and the action bar when there is one)
+		api.bottom = function () { var f = top().querySelector('.' + P + '__foot'); return tabbar.offsetHeight + (f && f.offsetHeight) + 8; };
 		api.row = function (id) { return stack.querySelector('.' + P + '__row[data-id="' + id + '"]'); };
 		api.renders = renders;
 		Object.keys(roots).forEach(function (k) { if (k === api.tab) renders[k](); });
@@ -488,14 +508,17 @@
 		var two = mode !== 'mini' && root.clientWidth >= 720;
 		var st = { reqs: seed(), form: { kind: NEW.kind, amount: NEW.amount, reason: NEW.reason, receipt: false }, nid: 10, last: 0, role: two ? null : 'lead', seen: true };
 		var times = ['14:02', '14:05', '14:07', '14:09', '14:12', '14:14', '14:17', '14:19', '14:22', '14:25'], ti = 0;
-		var lapOn = true;
+		var lapOn = true, slot = root.parentNode;
 		var wrap = el('div', { class: P + ' ' + P + '--' + (bare ? 'bare' : two ? 'two' : mode === 'mini' ? 'mini' : 'one') });
 		root.appendChild(wrap);
 		var phones = [];
 		var ctx = {
 			clock: function () { return times[Math.min(ti++, times.length - 1)]; },
-			say: function (roleApi, t) { var p = phoneOf(roleApi); if (p) K.toast(p.app, t); },
+			say: function (ra, t) { var p = phoneOf(ra); if (p) { K.toast(p.app, t); p.toast.style.bottom = ra.bottom() + 'px'; } },
 			next: function () { hint(); },
+			focus: function () { var t = target(); if (t && t.tagName === 'LABEL') t = t.querySelector('input'); if (t) t.focus({ preventScroll: true }); },
+			restart: function (b) { if (MARK && doc.activeElement === b) MARK.set(slot, 'focus'); dk.restart(); },
+			h: mode === 'full' ? 'h2' : 'h3',
 			changed: function (ch) {
 				var r = ch.req;
 				phones.forEach(function (p) { Object.keys(p.roles).forEach(function (k) { p.roles[k].refresh(); }); });
@@ -544,7 +567,7 @@
 			pe.roles.emp.showTab('form');
 			if (mode === 'full') {
 				var again = el('button', { class: 'dk-btn ' + P + '__restart', type: 'button', text: '처음부터 다시' });
-				dk.on(again, 'click', function () { dk.restart(); });
+				dk.on(again, 'click', function () { ctx.restart(again); });
 				wrap.appendChild(el('div', { class: P + '__tools' }, [again]));
 			}
 		} else {
@@ -662,7 +685,7 @@
 				i += 1;
 				input.value = text.slice(0, i);
 				if (after) after(input.value);
-				return step.wait(95).then(next);
+				return step.wait(two ? 60 : 95).then(next);
 			}
 			return next();
 		}
@@ -671,7 +694,7 @@
 				var e = roleApi('emp');
 				st.form.amount = NEW.amount; st.form.reason = NEW.reason; st.form.kind = NEW.kind; st.form.receipt = true;
 				e.showTab('form');
-				e.f.view.scrollTop = e.f.view.scrollHeight;
+				e.submit();
 			} else {
 				var l = roleApi('lead');
 				l.showTab('wait');
@@ -681,7 +704,7 @@
 		function stop(reason) {
 			lapOn = false;
 			if (typing) { typing.input.value = typing.text; if (typing.after) typing.after(typing.text); typing = null; }
-			[].forEach.call(wrap.querySelectorAll('.' + P + '__touch'), function (t) { t.style.opacity = '0'; });
+			[].forEach.call(wrap.querySelectorAll('.' + P + '__touch'), function (t) { if (window.gsap) window.gsap.killTweensOf(t); t.style.opacity = '0'; });
 			[].forEach.call(wrap.querySelectorAll('.is-pressed, .is-typing'), function (x) { x.classList.remove('is-pressed', 'is-typing'); });
 			if (reason === 'reduced') endState();
 			hint();
@@ -692,16 +715,17 @@
 			roleApi('emp').renders.form();
 			dk.auto(async function (step) {
 				var e = roleApi('emp');
-				await step.wait(900);
+				await step.wait(600);
 				await tap(step, e.f.amount);
 				await type(step, e.f.amount, '96000', function (v) { e.f.amount.value = v ? K.num(+v) : ''; st.form.amount = e.f.amount.value; });
-				await step.wait(250);
+				await step.wait(150);
 				await tap(step, e.f.reason);
 				await type(step, e.f.reason, NEW.reason, function (v) { st.form.reason = v; });
-				await step.wait(300);
-				reveal(e.f.view, e.f.camBtn); await step.wait(300);
+				reveal(e.f.view, e.f.camBtn); await step.wait(200);
 				await tap(step, e.f.camBtn); await e.snap();
-				await step.wait(500);
+				await step.wait(250);
+				await tap(step, e.f.post); e.submit();
+				await step.wait(1300);
 			}, { controls: status, onStop: stop });
 		} else {
 			dk.auto(async function (step) {
@@ -715,9 +739,13 @@
 		// two phones need room: if the space changes across that line, draw again
 		var ro = null;
 		if (mode !== 'mini' && window.ResizeObserver) {
-			ro = new ResizeObserver(function () { var w = root.clientWidth; if (w && (w >= 720) !== two) { ro.disconnect(); dk.restart(); } });
+			ro = new ResizeObserver(function () { var w = root.clientWidth; if (w && (w >= 720) !== two) { ro.disconnect(); if (MARK) MARK.set(slot, 'resize'); dk.restart(); } });
 			ro.observe(root);
 		}
+		var mark = MARK && MARK.get(slot), first = roleApi(two ? 'emp' : 'lead');
+		if (mark) MARK.delete(slot);
+		if (mark === 'focus') first.tabs[first.tab].focus({ preventScroll: true });
+		if (mark === 'resize') dk.wait(300).then(function () { ctx.say(first, '화면 폭이 바뀌어 처음부터 다시 그렸습니다.'); });
 		return { destroy: function () { if (ro) ro.disconnect(); } };
 	}
 

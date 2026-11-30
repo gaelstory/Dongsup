@@ -480,10 +480,12 @@ main:focus { outline: none; }
   box-shadow: 0 0 0 2px currentColor;
   color: var(--brand);
   opacity: 0;
-  animation: hint-ring 2s var(--ease-out) 2;
+  animation: hint-ring 2s var(--ease-out) 2, hint-ring-slow 6s var(--ease-out) 4s infinite;   /* two quick rings, then one every 6s */
 }
 :is(.stage:not(.stage--light), .cta-band, .on-stage) .hint-dot::after { color: var(--brand-on-stage); }
 @keyframes hint-ring { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(3); opacity: 0; } }
+@keyframes hint-ring-slow { 0% { transform: scale(1); opacity: .9; } 33% { transform: scale(3); opacity: 0; } 100% { transform: scale(3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hint-dot::after { animation: none !important; transform: scale(1.9); opacity: .45; } }
 
 /* ============================================================ logo (1.4) */
 .logo {

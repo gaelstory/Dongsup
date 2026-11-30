@@ -1,8 +1,7 @@
-/* 손덜 데모 stock-app (PLAN-v2.md 5.8): lays out kit parts. Tokens only; every selector starts with .dm-stock-app.
-   Constraint brief: one filled primary per screen ([출고 요청], [요청 보내기]); stock numbers tabular and right-aligned;
-   부족 is a warn chip with words; pushed screen 400ms in on the drawer curve, sheet the same, both 250ms out. */
+/* 손덜 데모 stock-app (PLAN-v2.md 5.8). Tokens only, selectors under .dm-stock-app. One filled primary per screen;
+   numbers tabular; 부족 in words; slide and sheet 400ms in, 250ms out. */
 
-/* ============================================================ frame and layout */
+/* frame and layout */
 .dm-stock-app { position: relative; height: 100%; min-height: 0; }
 .dm-stock-app__phonecol { position: relative; height: 100%; min-height: 0; }
 .dm-stock-app--bare { display: flex; flex-direction: column; flex: 1 1 auto; }
@@ -17,9 +16,8 @@
 .dm-stock-app__screen.is-under { transform: translateX(-24%); transition: transform var(--t-panel) var(--ease-drawer), visibility 0s; }
 .dm-stock-app .dk-slide { z-index: 2; box-shadow: var(--sh-lg); }
 .dm-stock-app .is-drag { transition: none !important; }
-.dm-stock-app__edge { position: absolute; top: 52px; bottom: 0; left: 0; z-index: 3; width: 20px; touch-action: none; cursor: grab; }
-.dm-stock-app__app > .dk-toast { top: var(--sp-2); bottom: auto; z-index: 11; transform: translate(-50%, -12px); }
-.dm-stock-app__app > .dk-toast.is-on { transform: translate(-50%, 0); }
+.dm-stock-app__edge { position: absolute; top: 52px; bottom: 0; left: 0; z-index: 3; width: 16px; touch-action: none; cursor: grab; }
+.dm-stock-app__app > .dk-toast { z-index: 11; }
 
 .dm-stock-app__status { position: absolute; top: 0; right: var(--sp-2); z-index: 4; display: flex; align-items: center; height: 44px; }
 .dm-stock-app__status--up { top: -44px; }
@@ -28,7 +26,7 @@
 .dm-stock-app__status .dk-btn::before { content: ""; position: absolute; inset: 6px; border-radius: var(--r-pill); background: var(--surface-2); }
 .dm-stock-app__status .dk-btn svg { position: relative; width: 16px; height: 16px; }
 
-/* ============================================================ heads, views */
+/* heads, views */
 .dm-stock-app__i { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .dm-stock-app__lhead { flex: none; padding: var(--sp-2) var(--sp-4) var(--sp-2); }
 .dm-stock-app__ltitle { font-family: var(--f-display); font-size: var(--fs-h3); font-weight: 700; line-height: var(--lh-h3); letter-spacing: -0.01em; }
@@ -50,7 +48,7 @@
 .dm-stock-app__q { padding-left: 38px; border-radius: var(--r-pill); background: var(--surface-2); border-color: transparent; }
 .dm-stock-app__q::-webkit-search-cancel-button { -webkit-appearance: none; }
 .dm-stock-app__q.is-typing, .dm-stock-app__q.is-pressed { border-color: var(--brand); background: var(--surface); }
-.dm-stock-app__searchrow .dk-btn--icon { border-radius: var(--r-pill); }
+.dm-stock-app__searchrow .dk-btn--icon { flex: none; min-width: 48px; border-radius: var(--r-pill); }
 
 /* list */
 .dm-stock-app__row { width: calc(100% + 2 * var(--sp-4)); margin-inline: calc(-1 * var(--sp-4)); padding-inline: var(--sp-4); gap: var(--sp-3); }
@@ -60,7 +58,7 @@
 .dm-stock-app__qty-n { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dm-stock-app__empty { display: grid; justify-items: start; gap: var(--sp-3); padding: var(--sp-6) 0; color: var(--ink-2); }
 
-/* ============================================================ 품목 상세 */
+/* 품목 상세 */
 .dm-stock-app__hero { display: grid; gap: var(--sp-1); padding: var(--sp-3) 0 var(--sp-1); }
 .dm-stock-app__figrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-2); }
 .dm-stock-app__fig { color: var(--ink); }
@@ -81,7 +79,7 @@
   100% { background-color: transparent; }
 }
 
-/* ============================================================ 내 요청 */
+/* 내 요청 */
 .dm-stock-app__reqs { display: grid; gap: var(--sp-3); padding-top: var(--sp-1); }
 .dm-stock-app__req { display: grid; gap: var(--sp-1); padding: var(--sp-3); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh-sm); }
 .dm-stock-app__req.is-fresh { animation: dm-stock-app-fresh 1.4s var(--ease-out) both; }
@@ -92,23 +90,10 @@
 .dm-stock-app__track li { padding-top: var(--sp-2); border-top: var(--bw-focus) solid var(--line); color: var(--ink-3); font-size: var(--fs-small); line-height: var(--lh-small); transition: border-color var(--t-menu) var(--ease-out); }
 .dm-stock-app__track li.is-on { border-top-color: var(--brand); color: var(--ink); font-weight: 500; }
 .dm-stock-app__end { display: grid; justify-items: start; gap: var(--sp-2); padding: var(--sp-4) 0 var(--sp-2); color: var(--ink-2); font-size: var(--fs-small); }
-.dm-stock-app__badge {
-  position: absolute;
-  top: var(--sp-1);
-  left: calc(50% + 6px);
-  min-width: 20px;
-  padding: 0 var(--sp-1);
-  border-radius: var(--r-pill);
-  background: var(--danger);
-  color: var(--on-brand);
-  font-size: var(--fs-small);
-  font-weight: 600;
-  line-height: var(--lh-small);
-  text-align: center;
-}
+.dm-stock-app__badge { position: absolute; top: var(--sp-1); left: calc(50% + 6px); min-width: 20px; padding: 0 var(--sp-1); border-radius: var(--r-pill); background: var(--danger); color: var(--on-brand); font-size: var(--fs-small); font-weight: 600; line-height: var(--lh-small); text-align: center; }
 .dm-stock-app .dk-tabbar__item { position: relative; }
 
-/* ============================================================ sheet */
+/* sheet */
 .dm-stock-app__scrim { position: absolute; inset: 0; z-index: 6; background: var(--scrim); opacity: 0; visibility: hidden; transition: opacity var(--t-menu) var(--ease-out), visibility 0s linear var(--t-menu); }
 .dm-stock-app__scrim.is-on { opacity: 1; visibility: visible; transition: opacity var(--t-panel) var(--ease-out), visibility 0s; }
 .dm-stock-app__sheet { display: flex; flex-direction: column; max-height: 94%; padding: 0; }
@@ -121,26 +106,8 @@
 .dm-stock-app__close { border-color: transparent; background: var(--surface-2); border-radius: var(--r-pill); }
 .dm-stock-app__sbody .dm-stock-app__sec { margin-top: var(--sp-4); }
 .dm-stock-app__sfoot { flex: none; padding: var(--sp-2) var(--sp-4) var(--sp-4); }
-.dm-stock-app__sheet.is-drag { transition: none !important; }
 .dm-stock-app__opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
-.dm-stock-app__opt {
-  position: relative;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  min-height: 44px;
-  padding: var(--sp-1) var(--sp-2);
-  border: var(--bw-control) solid var(--line-strong);
-  border-radius: var(--r-sm);
-  color: var(--ink);
-  font-size: var(--fs-small);
-  font-weight: 500;
-  line-height: var(--lh-small);
-  text-align: center;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform var(--t-press) var(--ease-out), background-color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
-}
+.dm-stock-app__opt { position: relative; display: grid; place-content: center; justify-items: center; min-height: 44px; padding: var(--sp-1) var(--sp-2); border: var(--bw-control) solid var(--line-strong); border-radius: var(--r-sm); color: var(--ink); font-size: var(--fs-small); font-weight: 500; line-height: var(--lh-small); text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform var(--t-press) var(--ease-out), background-color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out); }
 .dm-stock-app__opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; -webkit-appearance: none; appearance: none; }
 .dm-stock-app__opt-s { color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .dm-stock-app__opt:has(input:checked) { border-color: var(--brand); background: var(--brand-tint); color: var(--brand-deep); font-weight: 600; }
@@ -159,26 +126,7 @@
 .dm-stock-app .dk-btn--primary.is-pressed { background: var(--brand-deep); }
 
 /* notification banner */
-.dm-stock-app__banner {
-  position: absolute;
-  top: var(--sp-2);
-  left: var(--sp-2);
-  right: var(--sp-2);
-  z-index: 10;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--sp-2);
-  padding: var(--sp-3);
-  border-radius: var(--r-md);
-  background: var(--surface);
-  box-shadow: var(--sh-lg);
-  color: var(--ink);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
-  transform: translateY(calc(-100% - var(--sp-6)));
-  visibility: hidden;
-  transition: transform var(--t-menu) var(--ease-out), visibility 0s linear var(--t-menu);
-}
+.dm-stock-app__banner { position: absolute; top: var(--sp-2); left: var(--sp-2); right: var(--sp-2); z-index: 10; display: flex; align-items: flex-start; gap: var(--sp-2); padding: var(--sp-3); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh-lg); color: var(--ink); font-size: var(--fs-small); line-height: var(--lh-small); transform: translateY(calc(-100% - var(--sp-6))); visibility: hidden; transition: transform var(--t-menu) var(--ease-out), visibility 0s linear var(--t-menu); }
 .dm-stock-app__banner.is-on { transform: none; visibility: visible; transition: transform var(--t-panel) var(--ease-drawer), visibility 0s; }
 .dm-stock-app__banner-i { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--brand); color: var(--on-brand); }
 .dm-stock-app__banner-i svg { width: 18px; height: 18px; }
@@ -202,7 +150,7 @@
 /* autoplay finger */
 .dm-stock-app__touch { position: absolute; top: 0; left: 0; z-index: 12; width: 40px; height: 40px; border: var(--bw-focus) solid var(--brand); border-radius: 50%; box-shadow: 0 0 0 4px var(--brand-tint); opacity: 0; pointer-events: none; }
 
-/* ============================================================ pair and full: phone + warehouse window */
+/* pair and full: phone + warehouse window */
 .dm-stock-app--pair, .dm-stock-app--full { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); height: auto; }
 .dm-stock-app--pair .dm-stock-app__phonecol, .dm-stock-app--full .dm-stock-app__phonecol { height: 600px; }
 .dm-stock-app__link { display: none; }
@@ -210,9 +158,12 @@
 .dm-stock-app__obody { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-4); }
 .dm-stock-app__twrap { border: var(--bw) solid var(--line); border-radius: var(--r-sm); }
 .dm-stock-app__table td { white-space: nowrap; }
-.dm-stock-app__act { min-height: 36px; padding: 0 var(--sp-3); }
+.dm-stock-app__act { padding: 0 var(--sp-3); }
 .dm-stock-app__onote { color: var(--ink-3); font-size: var(--fs-small); line-height: var(--lh-small); max-width: var(--measure); }
-.dm-stock-app__restart { min-height: 32px; padding: 0 var(--sp-3); }
+.dm-stock-app__restart { padding: 0 var(--sp-3); }
+.dm-stock-app .dk-win__bar { min-height: 56px; }
+.dm-stock-app__wait { padding: var(--sp-2) 0; color: var(--ink-2); font-size: var(--fs-small); line-height: var(--lh-small); }
+.dm-stock-app__opt:has(input:disabled) { border-color: var(--line); background: var(--surface-2); color: var(--ink-3); cursor: not-allowed; }
 .dm-stock-app__c-p { display: none; }
 @container dk (min-width: 560px) { .dm-stock-app__c-p { display: table-cell; } }
 @container dk (min-width: 760px) {
@@ -227,14 +178,13 @@
 }
 @container dk (min-width: 960px) { .dm-stock-app__c-p { display: table-cell; } }
 
-/* ============================================================ hover, reduced motion */
+/* hover, reduced motion */
 @media (hover: hover) and (pointer: fine) {
-  .dm-stock-app__opt:hover { border-color: var(--ink); }
-  .dm-stock-app__opt:has(input:checked):hover { border-color: var(--brand); }
+  .dm-stock-app__opt:not(:has(input:checked, input:disabled)):hover { border-color: var(--ink); }
   .dm-stock-app__back:hover { color: var(--brand-deep); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dm-stock-app__app > .dk-toast { transform: translate(-50%, 0); }
+  .dm-stock-app .dk-hint::after { transform: scale(2.4); }
   .dm-stock-app__screen.is-under { transform: none; }
   .dm-stock-app__out.is-fresh, .dm-stock-app__req.is-fresh { animation: none; }
   .dm-stock-app__banner { transform: none; opacity: 0; transition: opacity 150ms linear, visibility 0s linear 150ms !important; }
@@ -244,3 +194,13 @@
 .dm-stock-app .dk-win__bar { flex-wrap: wrap; }
 .dm-stock-app .dk-win__title { min-width: fit-content; }
 .dm-stock-app .dk-win__tools { margin-left: auto; }
+/* under 760px the warehouse window sits above the phone as a low strip; 품목 stays pinned while the table scrolls */
+@container dk (max-width: 759px) {
+  .dm-stock-app--pair .dm-stock-app__deskcol, .dm-stock-app--full .dm-stock-app__deskcol { order: -1; }
+  .dm-stock-app .dk-win__bar { min-height: 40px; }
+  .dm-stock-app__obody { padding: var(--sp-2) var(--sp-3) var(--sp-3); }
+  .dm-stock-app__onote, .dm-stock-app__restart, .dm-stock-app__c-t, .dm-stock-app__table tbody tr:nth-child(n+3) { display: none; }
+  .dm-stock-app__table th, .dm-stock-app__table td { padding: 0 var(--sp-2); }
+  .dm-stock-app__table .dm-stock-app__c-i { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+  .dm-stock-app__table thead .dm-stock-app__c-i { z-index: 2; background: var(--surface-2); }
+}

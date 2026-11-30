@@ -5,13 +5,15 @@
 
 .dm-followup-board { position: relative; height: 100%; min-height: 0; }
 .dm-followup-board--full { height: 640px; }
-.dm-followup-board--poster { height: 100%; pointer-events: none; }
+.dm-followup-board--poster { height: 100%; overflow: hidden; overflow: clip; pointer-events: none; }
+.dm-followup-board__scale { width: 820px; transform-origin: 0 0; container: dk / inline-size; }
 .dm-followup-board .dk-win { height: 100%; }
 .dm-followup-board .dk-win__body { overflow: hidden; overflow: clip; }
 .dm-followup-board__i { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.dm-followup-board__restart { min-height: 32px; padding: 0 var(--sp-3); }
+.dm-followup-board__restart { padding: 0 var(--sp-3); }
+.dm-followup-board .dk-win__bar { min-height: 56px; }
 
-/* ============================================================ body: board (+ side panel on wide full screens) */
+/* body: board (+ side panel on wide full screens) */
 .dm-followup-board__body { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: 100%; min-height: 0; }
 .dm-followup-board__main { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .dm-followup-board__board {
@@ -25,6 +27,7 @@
   scroll-snap-type: x proximity;
   scroll-padding-inline: var(--sp-3);
   scrollbar-width: thin;
+  flex: 1 0 auto;
 }
 .dm-followup-board__col {
   display: flex;
@@ -46,7 +49,7 @@
 .dm-followup-board__empty { padding: var(--sp-4) var(--sp-2); color: var(--ink-3); font-size: var(--fs-small); text-align: center; }
 .dm-followup-board__end { display: grid; justify-items: start; gap: var(--sp-2); padding: 0 var(--sp-4) var(--sp-4); color: var(--ink-2); font-size: var(--fs-small); max-width: var(--measure); }
 
-/* ============================================================ cards */
+/* cards */
 .dm-followup-board__card { gap: 2px; padding: var(--sp-3) var(--sp-2) var(--sp-2) var(--sp-3); transition: box-shadow var(--t-fast) var(--ease-out), opacity var(--t-fast) var(--ease-out); }
 .dm-followup-board__card.is-selected { box-shadow: 0 0 0 var(--bw-focus) var(--brand); }
 .dm-followup-board__card.is-pending { opacity: 0; }
@@ -109,7 +112,7 @@
   .dm-followup-board__move:hover::before { border-color: var(--brand); }
 }
 
-/* ============================================================ messenger pile (first lap) */
+/* messenger pile (first lap) */
 .dm-followup-board__chats { position: absolute; top: var(--sp-10); left: var(--sp-4); z-index: 6; display: grid; gap: var(--sp-2); width: min(236px, calc(100% - var(--sp-7))); pointer-events: none; }
 .dm-followup-board__chats-t { color: var(--ink-2); font-size: var(--fs-small); font-weight: 600; }
 .dm-followup-board__bubble {
@@ -127,7 +130,7 @@
 }
 .dm-followup-board__bubble-n { font-weight: 600; }
 
-/* ============================================================ detail panel */
+/* detail panel */
 .dm-followup-board__panel {
   position: absolute;
   top: 0;
@@ -164,11 +167,12 @@
 .dm-followup-board__draftbox { margin-top: var(--sp-2); padding: var(--sp-3); border-radius: var(--r-md); background: var(--brand-tint); }
 .dm-followup-board__draftbox .dm-followup-board__sec { margin-top: 0; color: var(--brand-deep); }
 .dm-followup-board__draft { min-height: 112px; }
+.dm-followup-board__draft + .dk-error { margin-top: var(--sp-1); }
 .dm-followup-board__note { margin: var(--sp-2) 0; color: var(--ink-2); font-size: var(--fs-small); }
 .dm-followup-board__btns { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .dm-followup-board__btns .dk-btn { flex: 1 1 auto; }
 
-/* ============================================================ wider containers */
+/* wider containers */
 @container dk (min-width: 560px) {
   .dm-followup-board__board { grid-auto-columns: minmax(220px, 44%); }
 }
@@ -182,8 +186,9 @@
   .dm-followup-board--full .dm-followup-board__close { display: none; }
 }
 
-/* ============================================================ reduced motion */
+/* reduced motion */
 @media (prefers-reduced-motion: reduce) {
+  .dm-followup-board .dk-hint::after { transform: scale(2.4); }
   .dm-followup-board__panel { transform: none; opacity: 0; transition: opacity 150ms linear, visibility 0s linear 150ms !important; }
   .dm-followup-board__panel.is-open { opacity: 1; transition: opacity 150ms linear, visibility 0s !important; }
   .dm-followup-board--full .dm-followup-board__panel { opacity: 1; }

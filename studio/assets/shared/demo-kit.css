@@ -243,6 +243,7 @@
 .dk-btn [data-icon="play"] { display: none; }
 .dk-btn[data-paused="true"] [data-icon="pause"] { display: none; }
 .dk-btn[data-paused="true"] [data-icon="play"] { display: block; }
+.dk-pause.is-spent { visibility: hidden; pointer-events: none; }
 .dk-pause--float { position: absolute; top: var(--sp-2); right: var(--sp-2); z-index: 6; box-shadow: var(--sh-sm); border-color: transparent; }
 
 .dk-figure {
@@ -337,11 +338,12 @@
   inset: 0;
   border-radius: 50%;
   box-shadow: 0 0 0 2px var(--brand);
-  animation: dk-ring 2s var(--ease-out) 2;   /* two pulses (4s), then a still dot */
+  animation: dk-ring 2s var(--ease-out) 2, dk-ring-slow 6s var(--ease-out) 4s infinite;   /* two pulses, then one every 6s */
   opacity: 0;
 }
 @keyframes dk-ring { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(3); opacity: 0; } }
-.dk-hinted { outline: var(--bw-focus) solid var(--brand-tint); outline-offset: 2px; }
+@keyframes dk-ring-slow { 0% { transform: scale(1); opacity: .9; } 33% { transform: scale(3); opacity: 0; } 100% { transform: scale(3); opacity: 0; } }
+.dk-hinted:not(:focus-visible) { outline: var(--bw-focus) solid var(--brand-tint); outline-offset: 2px; }   /* the focus ring always wins */
 
 /* ============================================================ fields, lists, cards */
 .dk-field { display: grid; gap: var(--sp-1); }
@@ -481,7 +483,12 @@ button.dk-list__item { cursor: pointer; transition: background-color var(--t-fas
   margin-inline: auto;
   padding: var(--sp-7) max(var(--gutter), env(safe-area-inset-right, 0px)) var(--sp-11) max(var(--gutter), env(safe-area-inset-left, 0px));
 }
+.dk-page { --dk-chrome: 190px; --dk-full-h: min(800px, max(480px, calc(100svh - var(--dk-chrome)))); }
 .dk-stage { min-height: 560px; }
+html:not(.js) .dk-stage { min-height: 0; }   /* no script: just the fallback text, no long empty panel */
+/* a long demo opts out with .dk-free on its own element (day-compare, statement-scan, reminder-flow and the
+   stacked phone + window layouts are long by design and listed here until their demos carry .dk-free) */
+.dk-page .demo-slot[data-mode="full"] .demo-root > :not(.dk-toast, .dk-pause, .dk-free, .dm-day-compare, .dm-statement-scan, .dm-reminder-flow, .dm-field-app--full, .dm-stock-app--full) { max-height: var(--dk-full-h); }
 .dk-about { display: grid; gap: var(--sp-8); margin-top: var(--sp-9); }
 .dk-about h2 { font-family: var(--f-display); font-size: var(--fs-h3); font-weight: 700; line-height: var(--lh-h3); margin-bottom: var(--sp-3); }
 .dk-about ul, .dk-more ul { margin: 0; padding: 0; list-style: none; }

@@ -9,13 +9,16 @@
   if (!S || !S.demos) return;
 
   var MAN = 10000;
-  var DAILY = [150, 178, 164, 181, 201, 102, 93, 159, 172, 167, 185, 213, 110, 97, 158, 176, 182, 192, 227, 116, 101, 162, 169, 179, 188, 220, 119, 105, 166, 188];
+  // 11월 2026 starts on a Sunday: restaurants order least on Mon/Tue and most for Fri/Sat (sum 4,820 = 48,200,000원)
+  var DAILY = [150, 102, 93, 159, 164, 201, 185, 158, 97, 110, 162, 167, 213, 188, 166, 101, 119, 169, 172, 227, 192, 176, 105, 116, 178, 179, 220, 188, 181, 182];
+  var WD = ['일', '월', '화', '수', '목', '금', '토'];
+  function day(d) { return '11월 ' + d + '일 (' + WD[(d - 1) % 7] + ')'; }
   var COSTS = ['매입', '인건비', '임차료', '배송비', '기타'];
   var P = {
-    week: { label: '이번 주', name: '11월 24일부터 30일', bars: DAILY.slice(23), ticks: [[0, '24일'], [1, '25일'], [2, '26일'], [3, '27일'], [4, '28일'], [5, '29일'], [6, '30일']], key: function (i) { return '11월 ' + (24 + i) + '일'; },
+    week: { label: '이번 주', name: '11월 24일부터 30일', bars: DAILY.slice(23), ticks: [[0, '24일'], [1, '25일'], [2, '26일'], [3, '27일'], [4, '28일'], [5, '29일'], [6, '30일']], key: function (i) { return day(24 + i); },
       costs: [5820000, 2290000, 510000, 470000, 380000],
       detail: [[['누리유통 식자재', 2900000], ['다온식품', 1700000], ['가람상회 채소와 양념', 1220000]], [['정직원 급여 (1주 몫)', 1680000], ['아르바이트', 610000]], [['매장과 창고 월세 (1주 몫)', 510000]], [['택배', 320000], ['퀵 배송', 90000], ['화물', 60000]], [['카드 수수료', 180000], ['전기와 수도', 100000], ['소모품', 100000]]] },
-    month: { label: '이번 달', name: '11월', bars: DAILY, ticks: [[0, '1일'], [9, '10일'], [19, '20일'], [29, '30일']], key: function (i) { return '11월 ' + (i + 1) + '일'; },
+    month: { label: '이번 달', name: '11월', bars: DAILY, ticks: [[0, '1일'], [9, '10일'], [19, '20일'], [29, '30일']], key: function (i) { return day(i + 1); },
       costs: [24100000, 9800000, 2200000, 1950000, 1600000],
       detail: [[['누리유통 식자재', 9800000], ['다온식품', 6400000], ['가람상회 채소와 양념', 4300000], ['포장재', 2150000], ['그 밖의 매입', 1450000]],
         [['정직원 3명 급여', 7200000], ['아르바이트 2명', 1640000], ['4대 보험 회사 부담', 640000], ['야근 수당', 200000], ['식대', 120000]],
@@ -35,7 +38,7 @@
     { who: '온누리반점', won: 620000, late: 0, due: '12월 5일' },
     { who: '한솔분식', won: 1240000, late: 12, due: '11월 18일' }
   ];
-  var TODO = ['한솔분식 대금 1,240,000원이 12일 지났습니다. 독촉 문구를 확인합니다', '도라지청 재고 18병, 기준 20병 아래. 발주서 초안을 승인합니다', '미래급식 배즙 10박스를 오늘 출고합니다'];
+  var TODO = ['한솔분식 대금 1,240,000원이 12일 지났습니다. 입금 안내 문구를 확인합니다', '도라지청 재고 18병, 기준 20병 아래. 발주서 초안을 승인합니다', '미래급식 배즙 10박스를 오늘 출고합니다'];
   var nUid = 0;
 
   function icon(paths) {
@@ -59,7 +62,7 @@
       dk.el('span', { class: 'dm-owner-dashboard__op dm-owner-dashboard__op2', 'aria-hidden': 'true', text: '=' }),
       dk.el('p', { class: 'dm-owner-dashboard__fc' }, [dk.el('span', { class: 'dk-label dm-owner-dashboard__herolab', text: '남은 돈' }), c])
     ]);
-    return { el: el, a: a, b: b, c: c, la: la };
+    return { el: el, a: a, b: b, c: c, la: la, ops: el.querySelectorAll('.dm-owner-dashboard__op') };
   }
   function setFigures(f, p, label) {
     f.la.textContent = label + ' 매출';
@@ -108,18 +111,22 @@
       var closeBtn = dk.el('button', { class: 'dk-btn dk-btn--primary', type: 'button', text: '월말 마감' });
       a.tools.appendChild(seg);
       a.tools.appendChild(closeBtn);
+      var pauseSlot = dk.el('span', { class: 'dm-owner-dashboard__pause' });   // keeps its place when the lap's pause button leaves (B-2)
+      a.bar.insertBefore(pauseSlot, a.tools);
 
       // ---- figures
       var f = figures(dk, P[per], P[per].label);
 
       // ---- chart
       var cTitle = dk.el('span', { class: 'dm-owner-dashboard__h' });
+      var cSum = dk.el('b', { class: 'dm-owner-dashboard__tot' });
+      var kSum = dk.el('b', { class: 'dm-owner-dashboard__tot' });
       var readout = dk.el('span', { class: 'dm-owner-dashboard__read' });
       var plot = dk.el('div', { class: 'dm-owner-dashboard__plot', tabindex: '0', role: 'slider', 'aria-valuemin': '1' });
       var grid1 = dk.el('span', { class: 'dm-owner-dashboard__gl' }), grid2 = dk.el('span', { class: 'dm-owner-dashboard__gl' });
       var axis = dk.el('div', { class: 'dk-axis dm-owner-dashboard__axis', 'aria-hidden': 'true' });
       var chart = dk.el('section', { class: 'dm-owner-dashboard__card dm-owner-dashboard__chart', 'aria-label': '매출 막대' }, [
-        dk.el('p', { class: 'dm-owner-dashboard__head' }, [cTitle, readout]),
+        dk.el('p', { class: 'dm-owner-dashboard__head' }, [dk.el('span', { class: 'dm-owner-dashboard__ht' }, [cTitle, cSum]), readout]),
         dk.el('div', { class: 'dm-owner-dashboard__plotwrap' }, [grid1, grid2, plot]),
         axis
       ]);
@@ -132,7 +139,8 @@
         var fill = dk.el('span', { class: 'dm-owner-dashboard__fill' });
         var val = dk.el('span', { class: 'dk-hbar__value' });
         var row = dk.el('button', { class: 'dk-hbar dm-owner-dashboard__cost', type: 'button', 'aria-haspopup': 'true' }, [
-          dk.el('span', { class: 'dk-hbar__label', text: name }), dk.el('span', { class: 'dk-hbar__track' }, [fill]), val
+          dk.el('span', { class: 'dk-hbar__label', text: name }), dk.el('span', { class: 'dk-hbar__track' }, [fill]), val,
+          dk.html(icon('<path d="M8 5.5 12.5 10 8 14.5"/>'))
         ]);
         dk.on(row, 'click', function () { openDetail(i); });
         costRows.push({ row: row, fill: fill, val: val });
@@ -144,18 +152,18 @@
       var detail = dk.el('div', { class: 'dk-slide dm-owner-dashboard__detail', role: 'region', 'aria-label': '비용 내역' }, [dTitle, dList, dBack]);
       var costTitle = dk.el('span', { class: 'dm-owner-dashboard__h' });
       var cost = dk.el('section', { class: 'dm-owner-dashboard__card dm-owner-dashboard__costs', 'aria-label': '비용이 나간 곳' }, [
-        dk.el('p', { class: 'dm-owner-dashboard__head' }, [costTitle, dk.el('span', { class: 'dm-owner-dashboard__read', text: '줄을 누르면 내역' })]), costList, detail
+        dk.el('p', { class: 'dm-owner-dashboard__head' }, [dk.el('span', { class: 'dm-owner-dashboard__ht' }, [costTitle, kSum])]), costList, detail
       ]);
 
       // ---- receivables
       var recvList = dk.el('ul', { class: 'dm-owner-dashboard__recv' });
       var recvSum = dk.el('p', { class: 'dm-owner-dashboard__rsum' });
-      var draftText = dk.el('textarea', { class: 'dk-textarea', rows: '4', readonly: true, 'aria-label': '독촉 문구 초안' });
+      var draftText = dk.el('textarea', { class: 'dk-textarea', rows: '4', readonly: true, 'aria-label': '입금 안내 문구 초안' });
       var dEdit = dk.el('button', { class: 'dk-btn', type: 'button', text: '고치기' });
       var dSend = dk.el('button', { class: 'dk-btn dk-btn--primary', type: 'button', text: '보내기 승인' });
       var dClose = dk.el('button', { class: 'dk-btn dk-btn--icon dm-owner-dashboard__x', type: 'button', 'aria-label': '초안 닫기' }, [dk.html(icon('<path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/>'))]);
       var dWho = dk.el('p', { class: 'dm-owner-dashboard__h' });
-      var draft = dk.el('div', { class: 'dk-drawer dm-owner-dashboard__draft', role: 'region', 'aria-label': '독촉 문구 초안' }, [
+      var draft = dk.el('div', { class: 'dk-drawer dm-owner-dashboard__draft', role: 'region', 'aria-label': '입금 안내 문구 초안' }, [
         dk.el('div', { class: 'dm-owner-dashboard__dhead' }, [dWho, dClose]), draftText,
         dk.el('div', { class: 'dm-owner-dashboard__dact' }, [dEdit, dSend])
       ]);
@@ -220,6 +228,7 @@
         var p = P[per];
         var mx = Math.max.apply(null, p.costs);
         costTitle.textContent = '비용이 나간 곳, ' + p.label;
+        kSum.textContent = S.dk.won(costs(p));
         costRows.forEach(function (c, i) {
           var from = c.fill._v;
           c.fill._v = p.costs[i] / mx;
@@ -234,9 +243,9 @@
         recv.forEach(function (r) {
           var st = r.late ? dk.chip(r.late + '일 지남', r.late > 7 ? 'danger' : 'warn') : dk.chip('기한 ' + r.due, 'idle');
           var act = null;
-          if (r.late && dunned[r.who]) act = dk.chip('독촉 보냄', 'info');
+          if (r.late && dunned[r.who]) act = dk.chip('입금 안내 보냄', 'info');
           else if (r.late) {
-            act = dk.el('button', { class: 'dk-btn dm-owner-dashboard__dun', type: 'button', text: '독촉 문구 만들기', 'aria-label': r.who + ' 독촉 문구 만들기' });
+            act = dk.el('button', { class: 'dk-btn dm-owner-dashboard__dun', type: 'button', text: '입금 안내 문구 만들기', 'aria-label': r.who + ' 입금 안내 문구 만들기' });
             dk.on(act, 'click', function () { openDraft(r); });
           }
           r._li = dk.el('li', { class: 'dm-owner-dashboard__rrow' }, [
@@ -290,7 +299,7 @@
       var draftFor = null;
       function openDraft(r) {
         draftFor = r;
-        dWho.textContent = r.who + ' 독촉 문구 초안';
+        dWho.textContent = r.who + ' 입금 안내 문구 초안';
         draftText.value = dun(r);
         draftText.readOnly = true;
         dEdit.hidden = false;
@@ -321,8 +330,10 @@
         var rrecv = dk.el('p', { class: 'dm-owner-dashboard__rline' }, ['받을 돈 ' + S.dk.won(RECV.reduce(function (s, r) { return s + r.won; }, 0)) + ', 기한 지난 곳 ' + late.length + '곳 ' + S.dk.won(late.reduce(function (s, r) { return s + r.won; }, 0))]);
         var close = dk.el('button', { class: 'dk-btn', type: 'button', text: '닫기' });
         var pdf = dk.el('button', { class: 'dk-btn dk-btn--primary', type: 'button', text: 'PDF로 저장' });
-        var again = dk.el('button', { class: 'dk-btn', type: 'button', text: '처음부터 다시' });
-        dk.on(again, 'click', function () { dk.restart(); });
+        var again = dk.el('button', { class: 'dk-btn dm-owner-dashboard__again', type: 'button', 'aria-label': '처음부터 다시' }, [
+          dk.html(icon('<path d="M4.6 10a5.4 5.4 0 1 0 1.7-3.9M4.4 3.6v3h3"/>')), dk.el('span', { class: 'dm-owner-dashboard__againtx', text: '처음부터 다시', 'aria-hidden': 'true' })
+        ]);
+        dk.on(again, 'click', function () { if (root.parentNode) root.parentNode.setAttribute('data-dm-refocus', ''); dk.restart(); });
         var sheet = dk.el('article', { class: 'dm-owner-dashboard__a4' }, [
           dk.el('header', { class: 'dm-owner-dashboard__ahead' }, [dk.el('p', { class: 'dm-owner-dashboard__atitle', text: '11월 마감 보고서' }), dk.el('span', { class: 'tag-ex', text: '예시' })]),
           dk.el('p', { class: 'dk-muted dm-owner-dashboard__asub', text: '11월 1일부터 30일까지, 남은 돈은 매출의 17.7%' }),
@@ -347,7 +358,8 @@
           rep.parts.forEach(function (t, i) {
             var s = src[i].getBoundingClientRect(), d = t.getBoundingClientRect();
             if (!s.width || !d.width) return;
-            dk.from(t, { x: s.left - d.left, y: s.top - d.top, scaleX: s.width / d.width, scaleY: s.height / d.height, transformOrigin: '0 0', opacity: 0.3, duration: 0.85, delay: 0.1 + i * 0.08, ease: 'inOut' });
+            var k = Math.min(s.width / d.width, s.height / d.height);   // one scale for both axes: no stretched text
+            dk.from(t, { x: s.left + s.width / 2 - (d.left + d.width * k / 2), y: s.top + s.height / 2 - (d.top + d.height * k / 2), scale: k, transformOrigin: '0 0', opacity: 0, duration: 0.6, delay: 0.1 + i * 0.08, ease: 'out' });
           });
         } else if (dk.reduced) dk.from(rep.layer, { opacity: 0, duration: 0.15, ease: 'none' });
         rep.pdf.focus({ preventScroll: true });
@@ -382,7 +394,18 @@
           if (tg === hintOn && tg && tg.querySelector('.dk-hint')) return;
           hintOn = tg;
           dk.hint(tg);
+          if (tg && !rep.layer.contains(tg)) reveal(tg);
         }, 0);
+      }
+      function reveal(x) {   // the hinted control comes into view inside the app body, never by scrolling the page (I-11)
+        var b = a.body.getBoundingClientRect(), r = x.getBoundingClientRect();
+        if (r.top < b.top) a.body.scrollTop -= b.top - r.top + 12;
+        else if (r.bottom > b.bottom) a.body.scrollTop += r.bottom - b.bottom + 12;
+      }
+      function heads() {
+        cTitle.textContent = P[per].label + ' 매출';
+        cSum.textContent = S.dk.won(sales(P[per]));
+        kSum.textContent = S.dk.won(costs(P[per]));
       }
 
       // ------------------------------------------------------------ wiring
@@ -390,7 +413,7 @@
         per = v;
         if (v === 'q') seenQ = true;
         setFigures(f, P[per], P[per].label);
-        cTitle.textContent = P[per].label + ' 매출';
+        heads();
         drawChart(true);
         drawCosts(true);
         if (detailFor >= 0) openDetail(detailFor);
@@ -408,8 +431,8 @@
         dunned[r.who] = true;
         closeDraft(false);
         drawRecv();
-        dk.toast('승인한 문구로 ' + r.who + '에 독촉 문자를 보냈습니다');
-        dk.emit('dun', { who: r.who });
+        dk.toast('승인한 문구로 ' + r.who + '에 입금 안내 문자를 보냈습니다');
+        dk.emit('notice', { who: r.who });
         var nx = recv.filter(function (x) { return x.late && !dunned[x.who]; })[0];
         (nx && nx._btn ? nx._btn : closeBtn).focus({ preventScroll: true });
       });
@@ -437,36 +460,62 @@
       });
 
       // ------------------------------------------------------------ first frame and the lap
-      cTitle.textContent = P[per].label + ' 매출';
+      heads();
       setFigures(f, P[per], P[per].label);
       drawChart(false);
       drawCosts(false);
       drawRecv();
+      var ghosts = [];
+      var hidden = [f.a.parentNode, f.b.parentNode].concat(Array.prototype.slice.call(f.ops));
       function finishIntro() {
         if (introDone) return;
         introDone = true;
+        ghosts.forEach(function (g) { g.remove(); });
+        hidden.forEach(function (x) { x.style.opacity = ''; });
         setFigures(f, P[per], P[per].label);
         if (bars && G) dk.set(bars.rects, { scaleY: 1 });
         sortRecv(false);
       }
+      // a total from its card flies into its place in the equation (same scale on both axes)
+      function flyTotal(from, to) {
+        var b = a.body.getBoundingClientRect(), s = from.getBoundingClientRect(), d = to.getBoundingClientRect();
+        if (!s.width || !d.width) return;
+        var g = dk.el('span', { class: 'dm-owner-dashboard__ghost', 'aria-hidden': 'true', text: to.textContent });
+        var cs = getComputedStyle(to);
+        g.style.font = cs.font;
+        g.style.letterSpacing = cs.letterSpacing;
+        a.body.appendChild(g);
+        ghosts.push(g);
+        var x1 = d.left - b.left + a.body.scrollLeft, y1 = d.top - b.top + a.body.scrollTop;
+        var k = Math.min(1, s.height / d.height);
+        dk.fromTo(g, { x: s.left - b.left + a.body.scrollLeft, y: s.top - b.top + a.body.scrollTop, scale: k, transformOrigin: '0 0' },
+          { x: x1, y: y1, scale: 1, duration: 0.6, ease: 'inOut', onComplete: function () { g.remove(); to.parentNode.style.opacity = ''; } });
+      }
       if (dk.reduced) finishIntro();
       else if (G) {
-        [f.a, f.b, f.c].forEach(function (x) { x.textContent = '0원'; });
+        f.c.textContent = '0원';
+        hidden.forEach(function (x) { x.style.opacity = '0'; });
         dk.set(bars.rects, { scaleY: 0, transformOrigin: '50% 100%' });
       }
       dk.auto(async function (step) {
-        await step.wait(500);
+        await step.wait(400);
         var p = P[per];
-        dk.count(f.a, sales(p), { from: 0, dur: 0.8, format: S.dk.won });
-        dk.count(f.b, costs(p), { from: 0, dur: 0.8, format: S.dk.won });
+        dk.to(bars.rects, { scaleY: 1, duration: 0.6, ease: 'out', stagger: 0.02 });
+        await step.wait(500);
+        flyTotal(cSum, f.a);
+        flyTotal(kSum, f.b);
+        await step.wait(650);
+        dk.to(f.ops, { opacity: 1, duration: 0.2, ease: 'out' });
         dk.count(f.c, sales(p) - costs(p), { from: 0, dur: 0.8, format: S.dk.won });
-        dk.to(bars.rects, { scaleY: 1, duration: 0.6, ease: 'out', stagger: 0.025 });
-        await step.wait(1700);
+        await step.wait(1300);
+        a.body.scrollTop = Math.max(0, a.body.scrollTop);   // the receivables sit in view in every layout (I-9)
         sortRecv(true);
         await step.wait(900);
         introDone = true;
-      }, { controls: a.tools, onStop: function () { finishIntro(); hint(); } });
+      }, { controls: pauseSlot, onStop: function () { finishIntro(); hint(); } });
       hint();
+      var slot = root.parentNode;   // after [처음부터 다시] the keyboard lands on 월말 마감 again (I-7)
+      if (slot && slot.hasAttribute('data-dm-refocus')) { slot.removeAttribute('data-dm-refocus'); closeBtn.focus({ preventScroll: true }); }
 
       return { destroy: function () { clearTimeout(hintT); } };
     }

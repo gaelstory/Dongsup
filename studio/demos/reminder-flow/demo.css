@@ -53,7 +53,22 @@
 .dm-reminder-flow__table th:first-child, .dm-reminder-flow__table td:first-child { padding-left: var(--sp-4); }
 .dm-reminder-flow__table .c-date, .dm-reminder-flow__table .c-time, .dm-reminder-flow__table .c-what { color: var(--ink-2); }
 .dm-reminder-flow__table .c-who { font-weight: 600; }
-.dm-reminder-flow__plan { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.dm-reminder-flow__plan { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); }
+/* answered rows step back, rows that need a person grow and carry their number (the flow's conclusion) */
+.dm-reminder-flow__table tbody td { transition: color var(--t-panel) var(--ease-out), height var(--t-panel) var(--ease-out); }
+.dm-reminder-flow__table tr.is-done td, .dm-reminder-flow__table tr.is-done .c-who { color: var(--ink-3); }
+.dm-reminder-flow__table tr.is-call td { height: 64px; }
+.dm-reminder-flow__table tr.is-call .c-who { color: var(--ink); }
+.dm-reminder-flow__call { gap: var(--sp-1); padding: 0 var(--sp-3); font-variant-numeric: tabular-nums; }
+.dm-reminder-flow__call svg { width: 16px; height: 16px; }
+.dm-reminder-flow__sum { flex: none; padding: var(--sp-2) var(--sp-4); border-top: var(--bw) solid var(--line); color: var(--ink-2); font-size: var(--fs-small); line-height: var(--lh-ui); }
+.dm-reminder-flow__sum b { margin: 0 2px; color: var(--ink); font-size: var(--fs-ui); font-weight: 600; font-variant-numeric: tabular-nums; }
+.dm-reminder-flow__sum b.is-warn { color: var(--warn); }
+@container dk (min-width: 820px) {
+  .dm-reminder-flow__sum { padding: var(--sp-4); font-size: var(--fs-ui); }
+  .dm-reminder-flow__sum b { font-family: var(--f-display); font-size: var(--fs-h3); font-weight: 700; line-height: var(--lh-h3); }
+}
+.dm-reminder-flow .dk-hinted:focus-visible { outline: var(--bw-focus) solid var(--focus); outline-offset: 2px; }
 @container rfbox (max-width: 459px) {
   .dm-reminder-flow__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .dm-reminder-flow__table, .dm-reminder-flow__table tbody { display: block; }
@@ -66,7 +81,8 @@
     padding: var(--sp-2) var(--sp-3);
     border-bottom: var(--bw) solid var(--line);
   }
-  .dm-reminder-flow__table td { display: block; height: auto; padding: 0 !important; border: 0; }
+  .dm-reminder-flow__table td, .dm-reminder-flow__table tr.is-call td { display: block; height: auto; padding: 0 !important; border: 0; }
+  .dm-reminder-flow__table tbody tr.is-call { padding-block: var(--sp-3); }
   .dm-reminder-flow__table .c-who { grid-area: who; }
   .dm-reminder-flow__table .c-what { grid-area: what; }
   .dm-reminder-flow__table .c-date { grid-area: date; }
@@ -85,7 +101,7 @@
   .dm-reminder-flow__again { width: auto; padding: 0 var(--sp-4); }
   .dm-reminder-flow__againtx { display: inline; }
 }
-.dm-reminder-flow__drawer { display: grid; gap: var(--sp-3); box-shadow: var(--sh-md); }
+.dm-reminder-flow__drawer { display: grid; gap: var(--sp-3); }
 .dm-reminder-flow__dtitle { color: var(--ink); font-size: var(--fs-ui); font-weight: 600; line-height: var(--lh-ui); }
 .dm-reminder-flow__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
 @container dk (min-width: 820px) { .dm-reminder-flow__fields { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -100,7 +116,8 @@
   right: 0;
   bottom: calc(44px + 2 * var(--sp-2) + var(--bw));
   z-index: 6;
-  height: min(344px, 100% - 132px);
+  height: auto;
+  top: calc(100% - 344px);
   padding-top: var(--sp-4);
   overflow: hidden;
   border-radius: var(--r-md) var(--r-md) 0 0;
@@ -112,11 +129,12 @@
 .dm-reminder-flow.is-peek .dm-reminder-flow__phone { transform: none; visibility: visible; transition: transform var(--t-panel) var(--ease-drawer), visibility 0s; }
 .dm-reminder-flow__phone .dk-phone--fit { height: auto; min-height: calc(100% + 120px); }
 @container dk (min-width: 560px) {
-  .dm-reminder-flow__phone { position: relative; inset: auto; z-index: auto; height: auto; padding: 0; overflow: visible; border-radius: 0; background: none; transform: none; visibility: visible; transition: none; }
+  .dm-reminder-flow__phone { position: relative; inset: auto !important; z-index: auto; height: auto; padding: 0; overflow: visible; border-radius: 0; background: none; transform: none; visibility: visible; transition: none; }
   .dm-reminder-flow__phone .dk-phone--fit { height: calc(100% - 2 * var(--dk-bezel)); min-height: 0; }
 }
 @container dk (min-width: 820px) { .dm-reminder-flow__phone { --dk-screen-w: 236px; } }
 .dm-reminder-flow__phone .dk-phone__tag { left: var(--sp-2); }
+@container dk (max-width: 559px) { .dm-reminder-flow__phone .dm-reminder-flow__phead { display: none; } }   /* the highlighted row names the customer */
 .dm-reminder-flow__phead { flex: none; padding-top: var(--sp-1); border-bottom: var(--bw) solid var(--line); }
 .dm-reminder-flow__pname { display: grid; line-height: var(--lh-small); }
 .dm-reminder-flow__pname .dk-list__sub { font-weight: 400; }

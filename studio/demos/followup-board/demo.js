@@ -9,17 +9,19 @@
 	var S = window.Sondeol;
 	if (!S || !S.demos || !S.dk) return;
 	var K = S.dk, el = K.el, doc = document, P = 'dm-followup-board';
+	var REF = window.WeakSet ? new WeakSet() : null;   // slots restarted from the keyboard get their focus back
 
 	/* ------------------------------------------------------------ data (예시: 인테리어) */
 	var STAGES = [['ask', '문의'], ['quote', '견적 보냄'], ['deal', '계약'], ['done', '완료']];
 	function stageName(s) { for (var i = 0; i < STAGES.length; i++) if (STAGES[i][0] === s) return STAGES[i][1]; return ''; }
+	function order(s) { for (var i = 0; i < STAGES.length; i++) if (STAGES[i][0] === s) return i; return -1; }
 	function nextStage(s) { for (var i = 0; i < STAGES.length - 1; i++) if (STAGES[i][0] === s) return STAGES[i + 1][0]; return null; }
 	function seed() {
 		return [
-			{ id: 1, name: '김서윤', title: '욕실 리모델링 견적', stage: 'ask', when: '오늘', rank: 3, quote: 5600000,
+			{ id: 1, name: '김서윤', title: '욕실 리모델링 견적', stage: 'ask', when: '오늘', rank: 1, quote: 5600000,
 				thread: [['in', '욕실 전체 리모델링 견적 받을 수 있을까요? 4평 정도예요.', '오늘 10:12'], ['in', '타일은 밝은 색으로 생각하고 있어요.', '오늘 10:14']],
 				draft: '김서윤 님, 문의 감사합니다. 4평 욕실 전체 리모델링은 현장을 보고 정확한 견적을 드립니다. 이번 주 중 방문 가능한 시간을 알려 주세요.', memo: '' },
-			{ id: 2, name: '이도현', title: '주방 싱크대 교체', stage: 'ask', when: '3일 전', rank: 1, late: true, quote: 1300000,
+			{ id: 2, name: '이도현', title: '주방 싱크대 교체', stage: 'ask', when: '3일 전', rank: 3, late: true, quote: 1300000,
 				thread: [['in', '주방 싱크대 교체 가능한가요? 상판도 같이요.', '11월 27일 19:40'], ['in', '사진 보내 드립니다. 길이는 2m 정도예요.', '11월 27일 19:42'], ['in', '언제쯤 견적 받을 수 있을까요?', '11월 28일 09:05']],
 				draft: '이도현 님, 답이 늦어 죄송합니다. 보내 주신 사진으로 보면 싱크대와 상판 교체는 130만 원 안팎입니다. 방문 가능한 날을 알려 주시면 정확한 견적을 드리겠습니다.', memo: '상판 길이 2m, 방문 전 확인' },
 			{ id: 3, name: '박지호', title: '베란다 확장', stage: 'ask', when: '어제', rank: 2, quote: 3900000,
@@ -71,7 +73,8 @@
 		var api = { win: w.win, tools: w.tools, cols: {}, cards: {} };
 		if (c.mode === 'full' && live) {
 			var again = el('button', { class: 'dk-btn ' + P + '__restart', type: 'button', text: '처음부터 다시' });
-			on(again, 'click', function () { dk.restart(); });
+			on(again, 'click', function () { c.restart(again); });
+			api.restart = again;
 			w.tools.appendChild(again);
 		}
 		var body = el('div', { class: P + '__body' });
@@ -85,7 +88,7 @@
 			var list = el('div', { class: P + '__cards' });
 			var empty = el('p', { class: P + '__empty', text: s[0] === 'ask' ? '새 문의가 여기에 모입니다.' : '카드가 없습니다.' });
 			var col = el('section', { class: P + '__col', role: 'listitem', 'aria-label': s[1], dataset: { stage: s[0] } }, [
-				el('div', { class: P + '__colhead' }, [el('h3', { class: P + '__colname', text: s[1] }), count, sum]), list, empty
+				el('div', { class: P + '__colhead' }, [el(c.h || 'h3', { class: P + '__colname', text: s[1] }), count, sum]), list, empty
 			]);
 			board.appendChild(col);
 			api.cols[s[0]] = { el: col, list: list, count: count, sum: sum, empty: empty };
@@ -107,7 +110,7 @@
 			var nx = nextStage(cd.stage);
 			var move = nx ? el('button', { class: P + '__move', type: 'button', 'aria-label': cd.name + ' 카드를 ' + stageName(nx) + ' 단계로', title: '다음 단계로: ' + stageName(nx) }, [icon('next')]) : null;
 			var card = el('article', { class: 'dk-card ' + P + '__card' + (cd.late ? ' is-late' : '') + (st.open === cd.id ? ' is-selected' : ''), dataset: { id: String(cd.id) } }, [
-				el('div', { class: P + '__card-top' }, [el('h4', { class: P + '__card-n' }, [open]), el('span', { class: P + '__when', text: cd.stage === 'ask' || cd.stage === 'quote' ? cd.when : '' })]),
+				el('div', { class: P + '__card-top' }, [el(c.h === 'h2' ? 'h3' : 'h4', { class: P + '__card-n' }, [open]), el('span', { class: P + '__when', text: cd.stage === 'ask' || cd.stage === 'quote' ? cd.when : '' })]),
 				el('p', { class: P + '__card-t', text: cd.title }),
 				el('div', { class: P + '__card-bot' }, [
 					el('span', { class: P + '__card-info' }, [cd.amount ? el('span', { class: P + '__amt', text: K.won(cd.amount) }) : null, chip,
@@ -181,10 +184,8 @@
 			flip(before, sp);
 			if (st.open === cd.id) fillPanel(cd);
 			if (live) { dk.toast(cd.name + ' 카드를 ' + stageName(stage) + ro(stageName(stage)) + ' 옮겼습니다.'); dk.emit('move', { id: cd.id, from: from, to: stage }); }
-			if (hadFocus) {
-				var f = inPanel ? api.p.move || api.p.close : api.cards[cd.id] && (api.cards[cd.id].move || api.cards[cd.id].open);
-				if (f) f.focus({ preventScroll: true });
-			}
+			if (hadFocus && inPanel) c.focus();
+			else if (hadFocus && api.cards[cd.id]) (api.cards[cd.id].move || api.cards[cd.id].open).focus({ preventScroll: true });
 			c.next();
 		}
 		function ro(word) { var k = (word.charCodeAt(word.length - 1) - 0xAC00) % 28; return k > 0 && k !== 8 ? '으로' : '로'; }
@@ -219,7 +220,8 @@
 					}
 					ghost.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(1.5deg)';
 					var col = colAt(ev.clientX, ev.clientY);
-					if (col !== over) { if (over) over.classList.remove('is-over'); over = col; if (over && over.dataset.stage !== cd.stage) over.classList.add('is-over'); }
+					if (col && order(col.dataset.stage) <= order(cd.stage)) col = null;   // cards only move forward
+					if (col !== over) { if (over) over.classList.remove('is-over'); over = col; if (over) over.classList.add('is-over'); }
 				}
 				function up(ev) {
 					if (ev.pointerId !== pid) return;
@@ -233,7 +235,7 @@
 					var r = ghost.getBoundingClientRect();
 					ghost.remove();
 					card.classList.remove('is-placeholder');
-					if (over && over.dataset.stage !== cd.stage) moveCard(cd, over.dataset.stage, null, r);
+					if (over) moveCard(cd, over.dataset.stage, null, r);
 					else { flip({}, (function () { var o = {}; o[cd.id] = r; return o; })()); c.next(); }
 				}
 				window.addEventListener('pointermove', move);
@@ -248,7 +250,7 @@
 			api.p = {};
 			var close = el('button', { class: 'dk-btn dk-btn--icon ' + P + '__close', type: 'button', 'aria-label': '상세 닫기' }, [icon('close')]);
 			on(close, 'click', function () { closePanel(); });
-			pHead.appendChild(el('div', { class: P + '__ptitle' }, [el('h3', { class: P + '__pname', text: cd.name, tabindex: '-1' }), K.chip(stageName(cd.stage), 'idle')]));
+			pHead.appendChild(el('div', { class: P + '__ptitle' }, [el(c.h || 'h3', { class: P + '__pname', text: cd.name, tabindex: '-1' }), K.chip(stageName(cd.stage), 'idle')]));
 			pHead.appendChild(close);
 			pBody.appendChild(el('p', { class: P + '__q', text: cd.title + (cd.amount ? ', ' + K.won(cd.amount) : '') }));
 			if (cd.late) pBody.appendChild(el('p', { class: P + '__alert' }, [K.chip('3일째 답 없음', 'danger'), el('span', { text: '마지막 문의에 아직 답하지 않았습니다.' })]));
@@ -267,6 +269,7 @@
 			var nx = nextStage(cd.stage);
 			var mv = nx ? el('button', { class: 'dk-btn', type: 'button' }, [el('span', { text: '다음 단계로: ' + stageName(nx) })]) : null;
 			if (mv) on(mv, 'click', function () { moveCard(cd, nx, mv); });
+			var kb = function (b, fn) { on(b, 'click', function (e) { var had = e.detail === 0; fn(); if (had) c.focus(); }); };
 			if (needsReply(cd) && cd.draft) {
 				if (st.drafting === cd.id) {
 					var ta = el('textarea', { class: 'dk-textarea ' + P + '__draft', rows: '4', 'aria-label': '답장 초안' });
@@ -275,20 +278,22 @@
 					var edit = el('button', { class: 'dk-btn', type: 'button' }, [icon('pen'), el('span', { text: '고치기' })]);
 					var send = el('button', { class: 'dk-btn dk-btn--primary', type: 'button' }, [icon('send'), el('span', { text: '보내기 승인' })]);
 					on(edit, 'click', function () { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); });
-					on(send, 'click', function () { approve(cd); });
-					pBody.appendChild(el('div', { class: P + '__draftbox' }, [el('p', { class: P + '__sec', text: '답장 초안' }), ta,
+					var err = el('p', { class: 'dk-error', hidden: true, text: '보낼 내용을 적어 주세요' });
+					on(ta, 'input', function () { if (ta.value.trim()) { err.hidden = true; ta.removeAttribute('aria-invalid'); } });
+					kb(send, function () { approve(cd); });
+					pBody.appendChild(el('div', { class: P + '__draftbox' }, [el('p', { class: P + '__sec', text: '답장 초안' }), ta, err,
 						el('p', { class: P + '__note', text: '승인해야 고객에게 나갑니다.' }), el('div', { class: P + '__btns' }, [edit, send])]));
-					api.p.send = send; api.p.ta = ta;
+					api.p.send = send; api.p.ta = ta; api.p.err = err;
 					if (mv) pFoot.appendChild(mv);
 				} else {
 					var mk = el('button', { class: 'dk-btn dk-btn--primary', type: 'button' }, [icon('pen'), el('span', { text: '답장 초안 만들기' })]);
-					on(mk, 'click', function () { makeDraft(cd); });
+					kb(mk, function () { makeDraft(cd); });
 					pFoot.appendChild(mk);
 					if (mv) pFoot.appendChild(mv);
 					api.p.make = mk;
 				}
 			} else if (mv) {
-				mv.classList.add('dk-btn--primary');
+				if (cd.stage === 'ask' || cd.stage === 'quote') mv.classList.add('dk-btn--primary');
 				pFoot.appendChild(mv);
 			}
 			api.p.move = mv;
@@ -316,8 +321,8 @@
 			c.next();
 		}
 		function approve(cd) {
-			var text = (st.draftText || cd.draft).trim();
-			if (!text) return;
+			var text = st.draftText.trim();
+			if (!text) { api.p.err.hidden = false; api.p.ta.setAttribute('aria-invalid', 'true'); api.p.ta.focus({ preventScroll: true }); return; }
 			var msg = ['out', text, '오늘 ' + c.clock(), true];
 			cd.thread.push(msg);
 			cd.late = false; cd.follow = false; cd.replied = true;
@@ -369,22 +374,26 @@
 
 	/* ------------------------------------------------------------ poster */
 	function poster(root) {
-		var wrap = el('div', { class: P + ' ' + P + '--poster', inert: '' });
+		var wrap = el('div', { class: P + ' ' + P + '--poster', inert: '' }), sc = el('div', { class: P + '__scale' });
 		root.appendChild(wrap);
-		var cards = seed();
-		createBoard({ host: wrap, dk: null, st: { cards: cards, open: null }, mode: 'mini', next: function () {}, clock: function () { return '15:20'; } });
+		wrap.appendChild(sc);
+		var r = root.getBoundingClientRect(), k = (r.width || 400) / 820;
+		sc.style.cssText = 'height:' + Math.round((r.height || 250) / k) + 'px;transform:scale(' + k.toFixed(4) + ')';
+		createBoard({ host: sc, dk: null, st: { cards: seed(), open: null }, mode: 'mini', next: function () {}, clock: function () { return '15:20'; } });
 	}
 
 	/* ------------------------------------------------------------ mount */
 	function mount(root, opts) {
 		var dk = opts.dk, mode = opts.mode === 'pair' || opts.mode === 'full' ? opts.mode : 'mini';
 		var st = { cards: seed(), open: null, drafting: null, draftText: '' };
-		var lapOn = true;
+		var lapOn = true, slot = root.parentNode;
 		var min = 15 * 60 + 18;
 		var wrap = el('div', { class: P + ' ' + P + '--' + mode });
 		root.appendChild(wrap);
 		var asks = st.cards.filter(function (cd) { return cd.stage === 'ask'; });
-		var b = createBoard({ host: wrap, dk: dk, st: st, mode: mode, next: function () { hint(); },
+		var b = createBoard({ host: wrap, dk: dk, st: st, mode: mode, next: function () { hint(); }, h: mode === 'full' ? 'h2' : 'h3',
+			restart: function (x) { if (REF && doc.activeElement === x) REF.add(slot); dk.restart(); },
+			focus: function () { var t = target(); if (t && t.classList.contains(P + '__card')) t = t.querySelector('button'); if (t) t.focus({ preventScroll: true }); },
 			clock: function () { min += 2; return Math.floor(min / 60) + ':' + ('0' + min % 60).slice(-2); } });
 
 		function hint() {
@@ -399,22 +408,19 @@
 				var cd = st.cards.filter(function (x) { return x.id === st.open; })[0];
 				if (p.send) return p.send;
 				if (p.make) return p.make;
-				if (cd && cd.replied && cd.stage === 'ask') return p.move;
-				var other = urgent();
-				if (other) return getComputedStyle(p.close).display !== 'none' ? p.close : b.cards[other.id].el;
-				return p.move || p.close;
+				if (cd && cd.replied && (cd.stage === 'ask' || cd.stage === 'quote')) return p.move;
+				var other = urgent(), overlay = getComputedStyle(p.close).display !== 'none';
+				if (other) return overlay ? p.close : b.cards[other.id].el;
+				return overlay ? p.close : b.restart || showEnd();
 			}
 			var u = urgent();
-			if (u) return b.cards[u.id].el;
-			var ask = st.cards.filter(function (x) { return x.stage === 'ask'; })[0];
-			if (ask) return b.cards[ask.id].move;
-			return showEnd();
+			return u ? b.cards[u.id].el : b.restart || showEnd();
 		}
 		function urgent() { return sortCards(st.cards.filter(function (x) { return x.late || x.follow; }))[0] || null; }
 		function showEnd() {
 			if (!b.end.firstChild) {
 				var again = el('button', { class: 'dk-btn', type: 'button', text: '처음부터 다시' });
-				dk.on(again, 'click', function () { dk.restart(); });
+				dk.on(again, 'click', function () { if (REF && doc.activeElement === again) REF.add(slot); dk.restart(); });
 				b.end.appendChild(el('p', { text: '답이 늦은 고객이 없습니다. 다른 카드도 옮겨 보거나 처음부터 다시 볼 수 있습니다.' }));
 				b.end.appendChild(again);
 			}
@@ -443,7 +449,8 @@
 		// a takeover lands mid-lap: settle the data now, draw after the visitor's own click has run
 		function stop(reason) {
 			lapOn = false;
-			if (reason === 'done') { hint(); return; }
+			// a wide full screen opens the late card in the side panel, so the panel is never an empty column
+			if (reason === 'done') { if (mode === 'full' && getComputedStyle(b.panel).position === 'relative') b.openPanel(st.cards.filter(function (x) { return x.id === 2; })[0], null); hint(); return; }
 			if (chats) { chats.remove(); chats = null; }
 			st.cards.forEach(function (cd) { cd.pending = false; if (cd.id === 2 && !cd.replied && cd.stage === 'ask') cd.late = true; });
 			var n0 = b.renders;

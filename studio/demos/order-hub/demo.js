@@ -56,7 +56,8 @@
   function stockOf(orders, id) {
     return orders.reduce(function (s, o) { return o.item === id ? s - o.qty : s; }, ITEMS[id].morning);
   }
-  function stChip(dk, o) { return o.status === 'done' ? dk.chip('출고 완료', 'ok') : dk.chip('출고 대기', 'idle'); }
+  // 출고 대기 -> 송장 준비됨 (the invoice number is in) -> 출고 완료; the 출고 대기 filter keeps both open states
+  function stChip(dk, o) { return o.status === 'done' ? dk.chip('출고 완료', 'ok') : o.inv ? dk.chip('송장 준비됨', 'info') : dk.chip('출고 대기', 'idle'); }
 
   // one table row (also used by the poster)
   function rowEl(dk, o, full) {
@@ -180,6 +181,8 @@
       ]);
 
       var grid = dk.el('div', { class: 'dm-order-hub__grid' }, [srcs, stock, main]);
+      var said = dk.el('p', { class: 'visually-hidden', 'aria-live': 'polite' });   // the draft is announced once (P-2)
+      el.appendChild(said);
       a.body.appendChild(grid);
 
       // ---- buttons
@@ -222,11 +225,21 @@
         orders.forEach(function (o) { c[groupOf(o.src)] += 1; });
         GROUPS.forEach(function (g) { srcCount[g.id].textContent = '오늘 ' + c[g.id] + '건'; });
       }
-      function totals() {
+      function totals() {   // the line follows the filter, so it matches the rows on screen (P-3)
         if (!sum) return;
-        var shownRows = orders.filter(function (o) { return o._row; });
-        var won = shownRows.reduce(function (s, o) { return s + o.amount; }, 0);
-        sum.textContent = '오늘 ' + shownRows.length + '건, 합계 ' + dk.won(won);
+        var all = orders.filter(function (o) { return o._row; });
+        var vis = all.filter(function (o) { return filter === 'all' || o.status === filter; });
+        var won = vis.reduce(function (s, o) { return s + o.amount; }, 0);
+        sum.textContent = filter === 'all' ? '오늘 ' + all.length + '건, 합계 ' + dk.won(won) :
+          (filter === 'done' ? '출고 완료 ' : '출고 대기 ') + vis.length + '건, ' + dk.won(won) + ' (오늘 전체 ' + all.length + '건)';
+      }
+      function setInv(o) {
+        o.inv = invNo(o.n);
+        if (!o._row) return;
+        o._row.querySelector('.c-inv').textContent = o.inv;
+        var c = o._row.querySelector('.c-st');
+        c.textContent = '';
+        c.appendChild(stChip(dk, o));
       }
       function applyFilter(tr, o) { tr.hidden = filter !== 'all' && o.status !== filter; }
       function insertRow(o, instant) {
@@ -253,7 +266,8 @@
           note.appendChild(dk.el('span', { class: 'dm-order-hub__flag is-ok' }, [dk.html(svg('<path d="M4.5 10.5 8 14l7.5-8"/>')), '발주 완료']));
           note.appendChild(dk.el('span', { class: 'dm-order-hub__sub', text: '입고 예정 3일 뒤' }));
         } else if (n < it.base) {
-          note.appendChild(dk.el('span', { class: 'dm-order-hub__flag is-warn' }, [dk.html(svg('<path d="M10 3.5 17 16H3zM10 8.5v3.5M10 14.2v.1"/>')), '기준 ' + it.base + ' 아래']));
+          note.appendChild(dk.el('span', { class: 'dm-order-hub__flag is-warn' }, [dk.html(svg('<path d="M10 3.5 17 16H3zM10 8.5v3.5M10 14.2v.1"/>')),
+            dk.el('span', { class: 'dm-order-hub__long', text: '기준 ' + it.base + ' 아래' }), dk.el('span', { class: 'dm-order-hub__short', text: '기준 아래' })]));
         } else note.appendChild(dk.el('span', { class: 'dm-order-hub__sub', text: '기준 ' + it.base }));
         if (animate && from != null && from !== n && G && !dk.reduced) {
           dk.count(skus[id].val, n, { from: from, dur: 0.4, format: function (v) { return dk.num(v) + it.unit; } });
@@ -281,10 +295,37 @@
         draft.open = true;
         drawDraft();
         drawer.classList.add('is-open');
+        addBtn.classList.remove('dk-btn--primary');   // one filled button while the draft waits (P-1)
+        said.textContent = '발주서 초안이 준비되었습니다. ' + ITEMS[draft.item].supplier + ' 앞, ' + ITEMS[draft.item].name + ' ' + draft.qty + ITEMS[draft.item].unit;
         dk.emit('draft', { item: draft.item });
         hint();
       }
-      function closeDraft() { draft.open = false; drawer.classList.remove('is-open'); }
+      function closeDraft() { draft.open = false; drawer.classList.remove('is-open'); addBtn.classList.add('dk-btn--primary'); }
+
+      // a cobalt line from the new row to its stock bar and a floating "-3"; orange when the line is crossed
+      var linkSvg = null;
+      function link(o, warn) {
+        var tr = o._row, sku = skus[o.item];
+        if (!tr || tr.hidden || !G || dk.reduced) return;
+        var g = grid.getBoundingClientRect(), r1 = tr.querySelector('.c-item').getBoundingClientRect(), bar = sku.fill.parentNode.getBoundingClientRect();
+        if (!r1.width || !bar.width) return;
+        if (!linkSvg) { linkSvg = dk.el('svg', { class: 'dm-order-hub__link', 'aria-hidden': 'true', focusable: 'false' }); grid.appendChild(linkSvg); }
+        linkSvg.setAttribute('viewBox', '0 0 ' + Math.round(g.width) + ' ' + Math.round(g.height));
+        var x1 = r1.left - g.left + Math.min(r1.width, 72), y1 = r1.top + r1.height / 2 - g.top;
+        var x2 = bar.left - g.left + bar.width * Math.max(0.03, Math.min(1, stockOf(orders, o.item) / MAX)), y2 = bar.top + bar.height / 2 - g.top;
+        var mx = (x1 + x2) / 2;
+        var path = dk.el('path', { class: 'dm-order-hub__lp' + (warn ? ' is-warn' : ''), d: 'M' + x1.toFixed(1) + ' ' + y1.toFixed(1) + 'C' + mx.toFixed(1) + ' ' + y1.toFixed(1) + ' ' + mx.toFixed(1) + ' ' + y2.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1) });
+        linkSvg.appendChild(path);
+        var len = path.getTotalLength();
+        dk.set(path, { strokeDasharray: len, strokeDashoffset: len });
+        dk.tl({ onComplete: function () { path.remove(); } }).to(path, { strokeDashoffset: 0, duration: 0.35, ease: 'out' }).to(path, { opacity: 0, duration: 0.2, ease: 'out' }, '+=0.3');
+        var vr = sku.val.getBoundingClientRect();
+        var dEl = dk.el('span', { class: 'dm-order-hub__delta' + (warn ? ' is-warn' : ''), 'aria-hidden': 'true', text: '−' + o.qty });
+        grid.appendChild(dEl);
+        var dx = vr.right - g.left - dEl.offsetWidth, dy = vr.top - g.top - dEl.offsetHeight + 2;
+        dk.tl({ onComplete: function () { dEl.remove(); } }).fromTo(dEl, { x: dx, y: dy + 6, opacity: 0 }, { y: dy - 6, opacity: 1, duration: 0.3, ease: 'out' }, 0.25).to(dEl, { y: dy - 12, opacity: 0, duration: 0.3, ease: 'out' }, '+=0.35');
+        if (warn) dk.fromTo(sku.el.querySelector('.dm-order-hub__mark'), { scaleY: 1.8 }, { scaleY: 1, duration: 0.35, ease: 'out', delay: 0.35 });
+      }
 
       function showDetail(o) {
         if (!slide) return;
@@ -331,19 +372,19 @@
         if (instant || dk.reduced || !G) {
           insertRow(o, instant);
           showStock(o.item, false);
-          o.inv = invNo(o.n);
-          if (o._row) o._row.querySelector('.c-inv').textContent = o.inv;
+          setInv(o);
           if (crossed) openDraft();
           return;
         }
         dk.run(async function () {
           await fly(o);
           insertRow(o);
-          await dk.wait(300);
+          await dk.wait(250);
+          link(o, crossed);
+          await dk.wait(200);
           showStock(o.item, true);
           await dk.wait(600);
-          o.inv = invNo(o.n);
-          if (o._row) o._row.querySelector('.c-inv').textContent = o.inv;
+          setInv(o);
           if (crossed) { await dk.wait(300); openDraft(); }
         });
       }
@@ -372,6 +413,18 @@
 
       // ------------------------------------------------------------ "다음에 누를 곳" (always one)
       var hintT = 0, hintOn = null;
+      function reveal(x) {   // the hinted control comes into view inside its own scroll box, never the page (I-11)
+        var sc = x.parentElement;
+        while (sc && sc !== root) {
+          var oy = getComputedStyle(sc).overflowY;
+          if ((oy === 'auto' || oy === 'scroll') && sc.scrollHeight > sc.clientHeight + 1) {
+            var r = x.getBoundingClientRect(), b = sc.getBoundingClientRect();
+            if (r.top < b.top) sc.scrollTop -= b.top - r.top + 8; else if (r.bottom > b.bottom) sc.scrollTop += r.bottom - b.bottom + 8;
+            return;
+          }
+          sc = sc.parentElement;
+        }
+      }
       function pick() {
         if (draft.open) return approve;
         if (current) return current.status === 'wait' ? shipBtn : closeBtn;
@@ -386,12 +439,13 @@
           if (tg === hintOn && tg && tg.querySelector('.dk-hint')) return;
           hintOn = tg;
           dk.hint(tg);
+          if (tg) reveal(tg);
         }, 0);
       }
 
       // ------------------------------------------------------------ wiring
       dk.on(addBtn, 'click', function () { addNext(false); });
-      dk.on(again, 'click', function () { dk.restart(); });
+      dk.on(again, 'click', function () { if (root.parentNode) root.parentNode.setAttribute('data-dm-refocus', ''); dk.restart(); });
       dk.on(edit, 'click', function () {
         draft.editing = true;
         edit.hidden = true;
@@ -412,6 +466,7 @@
         S.seg(seg, function (v) {
           filter = v;
           orders.forEach(function (o) { if (o._row) applyFilter(o._row, o); });
+          totals();
           if (current && current._row && current._row.hidden) hideDetail(false);
         });
         dk.on(excel, 'click', function () { dk.toast('실제 시스템에서는 지금 보이는 표가 엑셀 파일로 저장됩니다'); });
@@ -431,6 +486,7 @@
           cell.textContent = '';
           cell.appendChild(stChip(dk, o));
           applyFilter(o._row, o);
+          totals();
           dk.toast(o.who + ' 주문을 출고 완료로 바꿨습니다');
           if (o._row.hidden) hideDetail(false); else showDetail(o);
           closeBtn.focus({ preventScroll: true });
@@ -457,6 +513,9 @@
         }
       }, { controls: a.tools, onStop: function () { hint(); } });
       hint();
+
+      var slot = root.parentNode;   // after [처음부터 다시] the keyboard lands on the main button again (I-7)
+      if (slot && slot.hasAttribute('data-dm-refocus')) { slot.removeAttribute('data-dm-refocus'); addBtn.focus({ preventScroll: true }); }
 
       return { destroy: function () { clearTimeout(hintT); } };
     }
