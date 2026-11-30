@@ -3,6 +3,15 @@
 PLAN.md says *what* to build. This file says *how*, and it wins on anything technical.
 Every page must also be publishable later as a Claude Artifact, which is why some rules look strict.
 
+## v2 (손덜 site, PLAN-v2.md): what changes for the studio pages
+PLAN-v2.md replaces PLAN.md, and its section 0.3 lists where it differs from the rules below. In short, for the studio
+pages (not the `work/` mockups): five pages plus `demos/` instead of one `studio/index.html`; the shared shell lives in
+`assets/css/site.css`, `assets/js/site.js`, `assets/js/calc.js`, `assets/shared/demo-kit.*` and `partials/`, and
+`studio/SHELL-CONTRACT.md` is the reference for its classes, tokens and API; no hamburger menu (four tabs always visible,
+so the `aria-expanded` menu rule does not apply); no Lenis or Three.js on studio pages; no `<iframe>`, demos mount into the
+page; internal links name the file (`../apps/index.html`); titles stay 2-4 words (`손덜 업무앱 제작`); the shell between
+`<!-- shell:… -->` markers is written by `node studio/tools/sync-shell.mjs <page>`, never by hand.
+
 ## Files
 
 - Studio homepage: `studio/index.html`, styles in `studio/assets/css/`, scripts in `studio/assets/js/`,
