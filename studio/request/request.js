@@ -290,7 +290,7 @@
       if (it.hpPlan && HP[it.hpPlan]) picks.push(HP[it.hpPlan]);
       if (it.scale) {
         var apps = sv.indexOf('apps') >= 0 && sv.indexOf('automation') < 0;
-        picks.push(it.scale === 'large' ? (apps ? '대형 업무앱(별도 상담)' : '대형 관리 시스템(별도 상담)') : (apps ? '소규모 업무앱(500,000원부터)' : '소규모 시스템(500,000원부터)'));
+        picks.push(it.scale === 'large' ? (apps ? '대형 업무앱(별도 상담)' : '대형 관리 시스템(별도 상담)') : (apps ? '업무앱만 따로(500,000원부터)' : '소규모 시스템(500,000원부터)'));
       }
       if (!picks.length && named.length) picks.push(named.map(function (s) { return SERVICE[s]; }).join(', '));
       var works = (it.likedWorks || []).map(function (slug) { var b = form.querySelector('input[name="likedWorks"][data-slug="' + slug + '"]'); return b ? b.value : ''; }).filter(Boolean);

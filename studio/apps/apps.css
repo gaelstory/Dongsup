@@ -516,7 +516,9 @@
 .pg-apps .pg-apps-price__large > .btn { justify-self: start; }
 .pg-apps .pg-apps-price__more { margin-top: var(--sp-10); row-gap: var(--sp-9); align-items: start; }
 .pg-apps .pg-apps-price__h { margin-bottom: var(--sp-4); }
-.pg-apps .pg-apps-price__extra td .price__vat { display: block; }
+.pg-apps .pg-apps-price__bundle { display: grid; gap: var(--sp-4); justify-items: start; padding: var(--sp-7) var(--sp-6); border: var(--bw) solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.pg-apps .pg-apps-price__bundle .pg-apps-price__h { margin-bottom: 0; }
+.pg-apps .pg-apps-price__bundle-lede { font-size: var(--fs-lead); line-height: var(--lh-lead); font-weight: 600; color: var(--ink); max-width: var(--measure); }
 .pg-apps .pg-apps-price__notes { display: grid; gap: var(--sp-8); align-content: start; }
 .pg-apps .pg-apps-price__run { display: grid; gap: var(--sp-3); }
 .pg-apps .pg-apps-price__run > p:last-child { color: var(--ink-2); max-width: var(--measure); }
