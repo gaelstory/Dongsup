@@ -21,6 +21,7 @@
       else header.removeAttribute('data-open');
       btn.setAttribute('aria-expanded', String(open));
       document.documentElement.style.overflow = open ? 'hidden' : '';
+      document.body.style.overflow = open ? 'hidden' : '';
       label.textContent = open ? '메뉴 닫기' : '메뉴 열기';
       if (!open && focusBack) btn.focus();
     }
@@ -29,9 +30,13 @@
       if (e.key === 'Escape' && header.hasAttribute('data-open')) set(false, true);
     });
     panel.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+    var swallowAt = 0;
     document.addEventListener('pointerdown', function (e) {
-      if (header.hasAttribute('data-open') && !header.contains(e.target)) set(false);
+      if (header.hasAttribute('data-open') && !header.contains(e.target)) { swallowAt = performance.now(); set(false); }
     });
+    // the touch that closes the menu must not also scroll the page behind it
+    document.addEventListener('touchstart', function (e) { if (performance.now() - swallowAt < 80 && e.cancelable) e.preventDefault(); }, { passive: false, capture: true });
+    document.addEventListener('touchmove', function (e) { if (header.hasAttribute('data-open') && e.cancelable) e.preventDefault(); }, { passive: false });
     window.matchMedia('(min-width: 900px)').addEventListener('change', function () { set(false); });
   }
 

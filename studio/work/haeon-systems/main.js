@@ -26,6 +26,7 @@ function setMenu(open, focusFirst = true) {
   header.classList.toggle('is-open', open);
   menuBtn.setAttribute('aria-expanded', String(open));
   document.documentElement.style.overflow = open ? 'hidden' : '';
+  document.body.style.overflow = open ? 'hidden' : '';
   menuLabel.textContent = open ? '메뉴 닫기' : '메뉴 열기';
   if (open && focusFirst) requestAnimationFrame(() => nav.querySelector('a').focus());
 }
@@ -36,7 +37,11 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && menuOpen()) { setMenu(false, false); menuBtn.focus(); }
 });
 // a tap outside the header, or on the dimmed layer the open header draws below itself, closes the menu
-document.addEventListener('pointerdown', (e) => { if (menuOpen() && (!header.contains(e.target) || e.target === header)) setMenu(false, false); });
+let swallowAt = 0;
+document.addEventListener('pointerdown', (e) => { if (menuOpen() && (!header.contains(e.target) || e.target === header)) { swallowAt = performance.now(); setMenu(false, false); } });
+// the touch that closes the menu must not also scroll the page behind it
+document.addEventListener('touchstart', (e) => { if (performance.now() - swallowAt < 80 && e.cancelable) e.preventDefault(); }, { passive: false, capture: true });
+document.addEventListener('touchmove', (e) => { if (menuOpen() && e.cancelable) e.preventDefault(); }, { passive: false });
 header.addEventListener('focusout', (e) => { if (menuOpen() && e.relatedTarget && !header.contains(e.relatedTarget)) setMenu(false, false); });
 window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => { if (e.matches) setMenu(false, false); });
 
