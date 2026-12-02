@@ -360,7 +360,7 @@
       function openReport() {
         closed = true;
         rep.layer.classList.add('is-open');
-        closeBtn.textContent = '마감 보고서 보기';
+        if (full || el.clientWidth >= 640) closeBtn.textContent = '마감 보고서 보기';   // a phone mini keeps 월말 마감: the longer words would wrap the bar and grow the mini (P-6)
         dk.emit('close-month', {});
         if (G && !dk.reduced) {
           var src = [f.el, chart, cost, recvSec];
@@ -539,6 +539,7 @@
       }
 
       var ro = !full && window.ResizeObserver ? new ResizeObserver(function () { clipRecv(); }) : null;
+      if (!full && S.fonts && S.fonts.then) S.fonts.then(function () { if (dk.alive) clipRecv(); });   // rows settle once the fonts are in (P-10)
       if (ro) ro.observe(recvSec);
       return { destroy: function () { clearTimeout(hintT); if (ro) ro.disconnect(); } };
     }

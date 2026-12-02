@@ -102,6 +102,8 @@
 .dm-day-compare.is-vert .dm-day-compare__plane { top: 0; grid-template-rows: none; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .dm-day-compare.is-vert .dm-day-compare__lane { border-bottom: 0; border-right: var(--bw) solid var(--line); }
 .dm-day-compare.is-vert .dm-day-compare__b { top: var(--s); bottom: auto; left: 2px; right: 2px; width: auto; height: var(--w); min-width: 0; min-height: 3px; align-items: flex-start; justify-content: center; text-align: center; }
+.dm-day-compare__cl > span { padding: 0 var(--sp-1); border-radius: var(--r-xs); background: var(--brand-tint); }
+.dm-day-compare__cl { position: absolute; left: 2px; right: 2px; z-index: 1; display: grid; place-items: center; color: var(--brand-deep); font-size: var(--fs-small); font-weight: 600; line-height: var(--lh-ui); white-space: nowrap; pointer-events: none; }
 .dm-day-compare.is-vert .dm-day-compare__bl { padding: 2px 0 0; line-height: var(--lh-ui); white-space: normal; word-break: keep-all; }   /* the block's own inset is the side margin */
 
 /* ---------------------------------------------------------------- full: assumptions */
@@ -118,10 +120,13 @@
 .dm-day-compare .dk-hinted:focus-visible { outline: var(--bw-focus) solid var(--focus); outline-offset: 2px; }
 
 /* ---------------------------------------------------------------- poster: a still of 다시 짜면, always wide */
-.dm-day-compare--poster { height: 100%; padding: var(--sp-4) var(--sp-4) 0; }
-.dm-day-compare--poster .dm-day-compare__body { padding: var(--sp-3) var(--sp-4); }
-.dm-day-compare--poster .dm-day-compare__bhost { height: 150px; }
-.dm-day-compare--poster .dm-day-compare__board { --names: 88px; }
+.dm-day-compare--poster { display: flex; flex-direction: column; height: 100%; padding: var(--sp-3) var(--sp-3) 0; }   /* the board takes what the card leaves: no cut rows at 320 (P-3) */
+.dm-day-compare--poster .dk-app { flex: 1 1 auto; min-height: 0; }
+.dm-day-compare--poster .dk-app__body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.dm-day-compare--poster .dm-day-compare__body { flex: 1 1 auto; min-height: 0; padding: var(--sp-2) var(--sp-3) var(--sp-3); }
+.dm-day-compare--poster .dm-day-compare__bhost { flex: 1 1 auto; min-height: 0; height: auto; max-height: 150px; }
+.dm-day-compare--poster .dm-day-compare__board { --names: 88px; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+.dm-day-compare--poster .dm-day-compare__name { line-height: 1; }
 .dm-day-compare--poster .dm-day-compare__hr:not(:nth-child(3n+1)) > span { display: none; }
 .dm-day-compare--poster .dm-day-compare__lunch span { padding: 0; }
 

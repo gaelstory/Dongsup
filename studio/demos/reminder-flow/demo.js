@@ -486,6 +486,9 @@
       // ------------------------------------------------------------ first frame
       var first = rows[0];
       rows.forEach(function (b) { drawRow(b, false); });
+      revealRow();
+      var ro = 'ResizeObserver' in window ? new ResizeObserver(function () { revealRow(); }) : null;   // rows change height with the width
+      if (ro) ro.observe(box);
       drawClock();
       drawPhone();
       drawLog();
@@ -537,7 +540,7 @@
         setTimeout(function () { if (dk.alive && !root.contains(document.activeElement)) add.focus({ preventScroll: true }); }, 0);
       }
 
-      return { destroy: function () { clearTimeout(hintT); } };
+      return { destroy: function () { clearTimeout(hintT); if (ro) ro.disconnect(); } };
     }
   });
 })();

@@ -1,4 +1,4 @@
-/* 손덜 데모 field-app (PLAN-v2.md 5.7). Tokens only, selectors under .dm-field-app. */
+/* 손덜 데모 field-app (PLAN-v2.md 5.7). Tokens only. */
 
 .dm-field-app { position: relative; height: 100%; min-height: 0; }
 .dm-field-app--mini { height: 520px; max-height: 100%; }
@@ -86,7 +86,7 @@
 .dm-field-app .a-drop { fill: var(--brand); }
 .dm-field-app .a-puddle { fill: var(--brand-tint); }
 
-/* camera: 0.5s viewfinder, flash, the shot flies into the slot */
+/* camera */
 .dm-field-app__cam { position: absolute; inset: 0; z-index: 8; display: none; overflow: hidden; }
 .dm-field-app__cam.is-on { display: block; }
 .dm-field-app__cam-bg { position: absolute; inset: 0; background: var(--stage); }
@@ -195,10 +195,13 @@
   .dm-field-app__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .dm-field-app__table tbody tr:nth-child(n+3), .dm-field-app__counts, .dm-field-app__onote, .dm-field-app__restart { display: none; }
 }
-/* mini and pair (embedded, contract v3): every phone screen fits its view */
+/* mini and pair (contract v3): every phone screen fits its view */
 .dm-field-app--m .dm-field-app__row { min-height: 52px; padding-block: var(--sp-1); }
-.dm-field-app--m .dm-field-app__form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3) var(--sp-2); align-content: start; padding-bottom: var(--sp-2); }
+.dm-field-app--m .dm-field-app__form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3) var(--sp-2); align-content: start; align-items: start; padding-bottom: var(--sp-2); }
+.dm-field-app--m .dk-phone__view { overflow: hidden; }
+.dm-field-app--m .dk-error { white-space: nowrap; }
 .dm-field-app--m .dm-field-app__form > * { margin: 0; }
+.dm-field-app--m .dm-field-app__form:has(.dk-error:not([hidden])) { row-gap: var(--sp-1); padding-bottom: 0; }
 .dm-field-app--m .dm-field-app__form > :nth-child(n+3) { grid-column: 1 / -1; }
 .dm-field-app--m .dm-field-app__shot { width: 48px; height: 48px; }
 .dm-field-app--m .dm-field-app__list > :nth-child(n+6), .dm-field-app--m .dm-field-app__form > :nth-child(n+3) > .dk-label, .dm-field-app--m .dm-field-app__shot-t,

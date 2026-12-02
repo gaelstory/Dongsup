@@ -223,20 +223,43 @@
 
       // labels that fit their block, measured on the real text: the full label, the short one, ①② (full screen,
       // wide), or nothing. Upright, the long free-time sentence is never tried and "다른 일" is the last resort.
+      var rng = document.createRange();
+      function textW(l) { rng.selectNodeContents(l); var cs = getComputedStyle(l); return rng.getBoundingClientRect().width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight); }
       function fit() {
         if (!bd || !bd.track.getBoundingClientRect().width) return;
         var vert = el.classList.contains('is-vert');
         Array.prototype.forEach.call(bd.track.querySelectorAll('.dm-day-compare__bl'), function (l) {
           var b = l.parentNode, free = b.classList.contains('dm-day-compare__b--free');
-          var c = free ? [vert ? '' : l.dataset.full, l.dataset.short, '다른 일'] : [l.dataset.full, l.dataset.short, full && !vert ? l.dataset.n : ''];
+          var chk = b.classList.contains('dm-day-compare__b--chk');   // last resorts: 다른 일, ✓ (a check), 반복 (repeated work)
+          var c = free ? [vert ? '' : l.dataset.full, l.dataset.short, '다른 일'] : [l.dataset.full, l.dataset.short, full && !vert ? l.dataset.n : '', chk ? '✓' : '반복'];
           var chosen = '';
           for (var i = 0; i < c.length && !chosen; i++) {
             if (!c[i] || (i && c[i] === c[i - 1])) continue;
             l.textContent = c[i];
-            l.classList.toggle('is-num', c[i] === l.dataset.n);
-            if (l.scrollWidth <= l.clientWidth + 1 && l.offsetHeight <= b.clientHeight + 1) chosen = c[i];
+            l.classList.toggle('is-num', c[i] === l.dataset.n || c[i] === '✓');
+            if ((vert ? l.scrollWidth <= l.clientWidth + 1 : textW(l) <= b.clientWidth - 4) && l.offsetHeight <= b.clientHeight + 1) chosen = c[i];   // across: 4px clear of the box end (P-12)
           }
           if (!chosen) { l.textContent = ''; l.classList.remove('is-num'); }
+        });
+        // upright: a run of check blocks too short for any word gets one mark across the run, "✓ 4" (P-2)
+        Array.prototype.forEach.call(bd.track.querySelectorAll('.dm-day-compare__cl'), function (x) { x.remove(); });
+        if (vert && bd.after) Array.prototype.forEach.call(bd.after.children, function (lane) {
+          var run = [];
+          var flush = function () {
+            var last = run[run.length - 1];
+            if (run.length && run.every(function (x) { return !x.textContent; }) && last.offsetTop + last.offsetHeight - run[0].offsetTop >= 22) {
+              var mark = lane.appendChild(dk.el('span', { class: 'dm-day-compare__cl', 'aria-hidden': 'true',
+                style: { top: run[0].offsetTop + 'px', height: last.offsetTop + last.offsetHeight - run[0].offsetTop + 'px' } }, [dk.el('span', { text: '✓' + (run.length > 1 ? ' ' + run.length : '') })]));
+              mark._s = run[0]._s;
+            }
+            run = [];
+          };
+          Array.prototype.filter.call(lane.children, function (x) { return x.classList.contains('dm-day-compare__b--chk'); }).sort(function (x, y) { return x._s - y._s; }).forEach(function (x) {
+            var prev = run[run.length - 1];
+            if (prev && Math.abs(x.offsetTop - prev.offsetTop - prev.offsetHeight) > 2) flush();
+            run.push(x);
+          });
+          flush();
         });
       }
       function layout() {
@@ -254,7 +277,7 @@
         return {
           now: q(bd.now, '.dm-day-compare__b').sort(byStart),
           free: q(bd.after, '.dm-day-compare__b--free').sort(byStart),
-          chk: q(bd.after, '.dm-day-compare__b--chk').sort(byStart)
+          chk: q(bd.after, '.dm-day-compare__b--chk, .dm-day-compare__cl').sort(byStart)
         };
       }
       // back to the CSS state: whole planes by opacity, no inline styles left on the blocks
@@ -262,7 +285,7 @@
         if (tl) { tl.kill(); tl = null; }
         if (bd && G) {
           var p = parts();
-          G.set(p.now.concat(p.free, p.chk), { clearProps: 'clipPath,opacity,transform' });
+          G.set(p.now.concat(p.free, p.chk), { clearProps: 'clipPath,opacity,transform,transformOrigin' });
           G.set([bd.now, bd.after], { clearProps: 'opacity' });
         }
         el.classList.toggle('is-after', state === 'after');

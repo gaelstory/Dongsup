@@ -296,21 +296,48 @@
   };
   // I-2: on a full-screen demo page (never in a mini on a page), bring the hinted control into view unless the
   // visitor scrolled by hand in the last 600ms. scroll-margin (demo-kit.css) keeps it clear of the top bar.
-  var handAt = 0;
-  ['wheel', 'touchmove', 'keydown'].forEach(function (t) { window.addEventListener(t, function () { handAt = Date.now(); }, { passive: true, capture: true }); });
+  var handAt = 0, current = null, tries = 0, settle = 0;
+  var coarse = window.matchMedia ? window.matchMedia('(pointer: coarse)') : { matches: false };
+  // a hand scroll also ends the "bring it back" care for the current hint: the visitor moved away on purpose
+  ['wheel', 'touchmove', 'keydown'].forEach(function (t) { window.addEventListener(t, function () { handAt = Date.now(); tries = 3; }, { passive: true, capture: true }); });
+  function outOfView(el) {
+    var r = el.getBoundingClientRect(), vh = window.innerHeight || doc.documentElement.clientHeight;
+    var bar = doc.querySelector('.dk-top');
+    var top = bar && getComputedStyle(bar).position !== 'static' ? Math.max(0, bar.getBoundingClientRect().bottom) + 8 : 8;
+    return r.top < top || r.bottom > vh - 16;
+  }
+  function bring(el) {
+    try { el.scrollIntoView({ block: 'center', behavior: S.reduced ? 'auto' : 'smooth' }); } catch (err) { el.scrollIntoView(); }
+  }
   function follow(el) {
     if (!doc.body.classList.contains('dk-page') || !el.closest('.demo-slot[data-mode="full"]')) return;
-    if (Date.now() - handAt < 600) return;
-    var t0 = Date.now();
-    function go() {
-      if (!el.isConnected || !el.classList.contains('dk-hinted') || handAt > t0 - 600 && Date.now() - handAt < 600) return;
-      var r = el.getBoundingClientRect(), vh = window.innerHeight || doc.documentElement.clientHeight;
-      if (r.top >= 110 && r.bottom <= vh - 24) return;
-      try { el.scrollIntoView({ block: 'center', behavior: S.reduced ? 'auto' : 'smooth' }); } catch (err) { el.scrollIntoView(); }
-    }
-    requestAnimationFrame(go);
-    setTimeout(go, 700);     // once more after drawers and windows have finished moving the control
+    current = el;
+    tries = 0;
+    // wait until the control stops moving (a drawer or a sheet may still be carrying it), then bring it into view
+    var t0 = Date.now(), last = null;
+    (function poll() {
+      if (current !== el || !el.isConnected || !el.classList.contains('dk-hinted')) return;
+      var top = Math.round(el.getBoundingClientRect().top);
+      if (last !== null && Math.abs(top - last) <= 1) {
+        if (Date.now() - handAt >= 600 && outOfView(el)) bring(el);
+        return;
+      }
+      last = top;
+      if (Date.now() - t0 < 2000) setTimeout(poll, 60);
+      else if (Date.now() - handAt >= 600 && outOfView(el)) bring(el);
+    })();
   }
+  // touch screens: when a scroll that no hand made (a script, scroll restoration, a layout change) leaves the hinted
+  // control off screen, it comes back once the page settles. At most three times per hint.
+  window.addEventListener('scroll', function () {
+    if (!current || !coarse.matches) return;
+    clearTimeout(settle);
+    settle = setTimeout(function () {
+      if (!current || !current.isConnected || !current.classList.contains('dk-hinted')) { current = null; return; }
+      if (Date.now() - handAt < 600 || tries >= 3) return;
+      if (outOfView(current)) { tries++; bring(current); }
+    }, 250);
+  }, { passive: true });
   function $$within(root, sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); }
   // dk.reveal(el): bring el into view inside the nearest inner scroll box only; the page itself never scrolls
   dk.reveal = function (el) {

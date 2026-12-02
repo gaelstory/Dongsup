@@ -1,4 +1,4 @@
-/* 손덜 데모 field-app: 현장 접수 앱 (PLAN-v2.md 5.7), phone + (pair/full) office table. Data invented (예시).
+/* 손덜 데모 field-app: 현장 접수 앱 (PLAN-v2.md 5.7), phone + (pair/full) office table.
 	 opts: mode, frame:false (host's phone), auto:false, screen:'form', prefill:true, pause:false, seedJob (see mount). */
 (function () {
 	'use strict';
@@ -568,7 +568,7 @@
 			dk.to(link.firstChild, { opacity: 0, duration: 0.15, delay: 0.5 });
 			return dk.wait(500);
 		}
-		// a new 접수: a copy of the phone row flies into the table
+		// a new 접수 flies into the table
 		api.add = function (j, from) {
 			return queue(function () {
 				var row = tr(j);
@@ -622,7 +622,6 @@
 		var duo = mode !== 'mini', prefill = opts.prefill === true;
 		var st = { jobs: seed(), tab: prefill || opts.screen === 'form' || duo && opts.auto !== false ? 'form' : 'today', made: 0, last: 0, busy: false,
 			form: prefill ? { name: NEW.name, addr: NEW.addr, sym: NEW.sym, photo: true } : { name: '', addr: '', sym: '', photo: false } };
-		// seedJob: drawn into table, counts and phone alike
 		var sj = duo && opts.seedJob;
 		if (sj) {
 			var sy = SYMS.filter(function (x) { return x.label === sj.symptom; })[0] || SYMS[3], k = { '작업 중': 'work', '완료': 'done' }[sj.status] || 'new';
@@ -659,7 +658,7 @@
 			app.hintNext();
 		}
 		if (prefill || opts.auto === false) { lapOn = false; app.hintNext(); return {}; }
-		// mini stops at [접수하기]; pair/full press it so the office row lands within ~5s
+		// mini stops at [접수하기]; pair/full press it
 		var ms = duo ? 55 : 85;
 		dk.auto(async function (step) {
 			await step.wait(duo ? 600 : 900);

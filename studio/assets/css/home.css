@@ -397,6 +397,10 @@ html.js .pg-home__heroctl { display: flex; flex-wrap: nowrap; gap: var(--sp-2); 
 .svc__line { position: absolute; inset: 0; background: var(--line-strong); }
 .svc__dot { position: absolute; left: -5px; top: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--brand); opacity: 0; }
 .svc__pause { position: absolute; top: 0; right: 0; z-index: 2; }
+@media (max-width: 959px) {   /* N-1: the pause gets its own row above the list instead of covering the first text */
+  .svc { padding-top: 56px; }
+  .svc__rail { top: calc(40px + 56px); }
+}
 /* drawing parts: one stroke colour per region (--fig), the highlighted region turns brand */
 .svc .f-stroke { fill: none; stroke: var(--fig); stroke-width: 2; }
 .svc .f-surface { fill: var(--face); stroke: var(--fig); stroke-width: 2; }
@@ -485,3 +489,14 @@ html.js .pg-home__heroctl { display: flex; flex-wrap: nowrap; gap: var(--sp-2); 
 @container board (max-width: 310px) { .board__card[data-card="order"] .board__rows li > span:last-child { display: none; } }
 @container board (max-width: 250px) { .board__dot { display: none; } }
 .pg-home__stage .stage__label { flex-wrap: wrap; }
+
+/* P-4: phones held sideways (342px tall): the hero stage fits the screen, its bar on one line */
+@media (orientation: landscape) and (max-height: 480px) {
+  .pg-home__stage { height: calc(100svh - 16px); min-height: 0; }
+  .pg-home__stage .stage__bar { flex-direction: row; flex-wrap: nowrap; align-items: center; }
+}
+@container board (max-height: 230px) {   /* the sideways board: big numbers, the one low stock line, the last message */
+  .board__rows, .board__todo li:nth-child(n+2) { display: none; }
+  .board__rows--log { display: grid; --rows: 1; }
+  .board__bars li:not(.is-low) { display: none; }
+}

@@ -137,7 +137,7 @@
     visibility: hidden;
     transition: opacity var(--t-menu) var(--ease-out), transform var(--t-menu) var(--ease-out), visibility 0s linear var(--t-menu);
   }
-  .dm-reminder-flow.is-peek .dm-reminder-flow__phone { opacity: 1; transform: none; visibility: visible; transition: opacity var(--t-panel) var(--ease-drawer), transform var(--t-panel) var(--ease-drawer), visibility 0s; }
+  .dm-reminder-flow.is-peek .dm-reminder-flow__phone { opacity: 1; transform: none; visibility: visible; transition: opacity var(--t-exit) var(--ease-out), transform var(--t-panel) var(--ease-drawer), visibility 0s; }   /* opaque almost at once: nothing shows through (P-7) */
   .dm-reminder-flow__phone .dk-phone { display: block; width: auto; max-width: none; height: auto; max-height: none; padding: 0; border-radius: 0; background: none; box-shadow: none; }
   .dm-reminder-flow__phone .dk-phone__screen { aspect-ratio: auto; padding-top: 0; border-radius: 0; overflow: visible; background: none; }
   .dm-reminder-flow__phone .dk-phone__island, .dm-reminder-flow__phone .dk-phone__tools { display: none; }
