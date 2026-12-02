@@ -715,5 +715,6 @@ html:not(.js) .qa__a { grid-template-rows: 1fr; }
   :root { --fs-1: 13px; --fs-2: 14px; }
   .inbox__pile .chip, .tray__chips .chip { min-height: 44px; height: auto; }
   .tray__chips { min-height: 44px; }
+  .c-chip .chip { min-height: 44px; height: auto; }
   input[type="range"] { min-height: 44px; }
 }

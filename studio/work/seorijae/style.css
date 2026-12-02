@@ -835,5 +835,5 @@ html.shot .acc__panel, html.shot .promo { transition: none; }
 
 /* phones: small labels and tab names at 13px+ (12px and 11px steps lifted) */
 @media (max-width: 767px) {
-  :root { --fs-2xs: 12px; --fs-xs: 13px; }
+  :root { --fs-2xs: 13px; --fs-xs: 13px; }
 }
