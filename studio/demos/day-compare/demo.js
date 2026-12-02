@@ -1,10 +1,11 @@
-/* day-compare: 다시 짠 하루 (PLAN-v2.md 5.6), the body of the three "5명 → 2명" design examples.
+/* day-compare: 다시 짠 하루 (PLAN-v3.md 3), the body of the three "5명 → 2명" design examples.
    It must read as a design example, never as a customer result: the bar says 예시 데이터, the full figures carry 예시,
    the full page states the 2.9 sentence and shows every assumption.
-   One timeline, two planes: "지금" underneath and "다시 짜면" on top, clipped from the left up to the handle.
-   split 0 = all 지금, 1 = all 다시 짜면 (SHELL-CONTRACT 6: mount() returns { destroy, setSplit }).
-   The handle sweeps the day from the left, so the range input, the handle and setSplit all move the same way.
-   Under 560px the day runs top to bottom (five columns) and a [지금] [다시 짜면] segment switches the planes.
+   One control at every width: the [지금 | 다시 짜면] segment above the timetable. The two days lie on top of each
+   other and the switch is a morph: the repeated work wipes away, the free time and the checks appear.
+   The mini takes its natural height (no slot height, nothing clipped). Under 560px the day runs top to bottom,
+   44px an hour. It plays once by itself when the timetable is half in view; reduced motion starts on 다시 짜면.
+   mount() returns { destroy, show(state), setSplit(p) }; setSplit only maps p onto the two states (old pages).
    Every figure (people, hours) is computed from the blocks below, so it always matches the timeline. */
 (function () {
   'use strict';
@@ -55,6 +56,7 @@
   var KIND = { r: ['dm-day-compare__b--rep', '반복 업무'], c: ['dm-day-compare__b--chk', '확인 업무'], f: ['dm-day-compare__b--free', '다른 일 할 시간'] };
   var NUM = ['①', '②', '③', '④', '⑤'];
   var FREE = '다른 일을 할 수 있는 시간';
+  var AUTO_ONCE = true;   // one play when the timetable is half in view, mini and full screen (PLAN-v3 3.4)
   var nUid = 0;
 
   function hm(m) { var h = Math.floor(m / 60), r = m % 60; return (h ? h + '시간' : '') + (h && r ? ' ' : '') + (r ? r + '분' : ''); }
@@ -65,18 +67,18 @@
     sc.after.forEach(function (b) { if (b[3] === 'c') { aftP[b[0]] = 1; aftM += b[2] - b[1]; } });
     return { np: Object.keys(nowP).length, ap: Object.keys(aftP).length, nm: nowM, am: aftM };
   }
+  function pct(m) { return (m / DAY * 100).toFixed(3) + '%'; }
   function blockEl(dk, b, kind, n) {
     var label = kind === 'f' ? FREE : kind === 'c' ? b[4] : b[3];
-    var short = kind === 'f' ? '다른 일 할 시간' : b[4];
     var el = dk.el('div', {
       class: 'dm-day-compare__b ' + KIND[kind][0],
-      style: { '--s': (b[1] / DAY * 100).toFixed(3) + '%', '--w': ((b[2] - b[1]) / DAY * 100).toFixed(3) + '%' },
-      title: KIND[kind][1] + ': ' + (kind === 'f' ? FREE : label) + ', ' + clock(b[1]) + '부터 ' + clock(b[2]) + '까지'
-    }, [dk.el('span', { class: 'dm-day-compare__bl', 'data-full': label, 'data-short': short, 'data-n': n || null })]);
-    el._len = b[2] - b[1];
+      style: { '--s': pct(b[1]), '--w': pct(b[2] - b[1]) },
+      title: KIND[kind][1] + ': ' + label + ', ' + clock(b[1]) + '부터 ' + clock(b[2]) + '까지'
+    }, [dk.el('span', { class: 'dm-day-compare__bl', 'data-full': label, 'data-short': kind === 'f' ? KIND.f[1] : b[4], 'data-n': n || null })]);
+    el._s = b[1];
     return el;
   }
-  // a person with several short check blocks gets ①②③…, spelled out under the board (P-16)
+  // a person with several short check blocks gets ①②③…, spelled out under the board (full screen, wide)
   function numbered(sc) {
     var by = {};
     sc.after.forEach(function (b) { if (b[3] === 'c') (by[b[0]] = by[b[0]] || []).push(b); });
@@ -94,24 +96,15 @@
     (which === 'now' ? sc.now : sc.after).forEach(function (b) { lanes[b[0]].appendChild(blockEl(dk, b, which === 'now' ? 'r' : b[3], nb.map.get(b))); });
     return dk.el('div', { class: 'dm-day-compare__plane dm-day-compare__plane--' + which, 'aria-hidden': 'true' }, lanes);
   }
-  function board(dk, sc) {
+  function board(dk, sc, only) {
     var hours = dk.el('div', { class: 'dm-day-compare__hours', 'aria-hidden': 'true' });
-    for (var h = 9; h <= 18; h++) hours.appendChild(dk.el('span', { class: 'dm-day-compare__hr', style: { '--s': ((h - 9) * 60 / DAY * 100).toFixed(3) + '%' } }, [dk.el('span', { text: String(h) })]));
-    var lunch = dk.el('div', { class: 'dm-day-compare__lunch', 'aria-hidden': 'true' }, [dk.el('span', { text: '점심' })]);
-    var now = plane(dk, sc, 'now'), after = plane(dk, sc, 'after');
+    for (var h = 9; h <= 18; h++) hours.appendChild(dk.el('span', { class: 'dm-day-compare__hr', style: { '--s': pct((h - 9) * 60) } }, [dk.el('span', { text: String(h) })]));
+    var now = only ? null : plane(dk, sc, 'now'), after = plane(dk, sc, 'after');
     var names = dk.el('div', { class: 'dm-day-compare__names', 'aria-hidden': 'true' }, sc.people.map(function (p) {
       return dk.el('span', { class: 'dm-day-compare__name' }, [dk.el('span', { class: 'dm-day-compare__nf', text: p[0] }), dk.el('span', { class: 'dm-day-compare__ns', text: p[1] })]);
     }));
-    var knob = dk.el('span', { class: 'dm-day-compare__knob', 'aria-hidden': 'true' });
-    knob.innerHTML = '<svg viewBox="0 0 20 20" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 6 3.5 10l4 4M12.5 6l4 4-4 4"/></svg>';
-    var handle = dk.el('div', { class: 'dm-day-compare__handle', 'aria-hidden': 'true' }, [
-      dk.el('span', { class: 'dm-day-compare__side dm-day-compare__side--l', text: '다시 짜면' }),
-      dk.el('span', { class: 'dm-day-compare__side dm-day-compare__side--r', text: '지금' }),
-      knob
-    ]);
-    var track = dk.el('div', { class: 'dm-day-compare__track' }, [hours, lunch, now, after, handle]);
-    var el = dk.el('div', { class: 'dm-day-compare__board', style: { '--v': '0' } }, [names, track]);
-    return { el: el, track: track, knob: knob, handle: handle };
+    var track = dk.el('div', { class: 'dm-day-compare__track' }, [hours, dk.el('div', { class: 'dm-day-compare__lunch', 'aria-hidden': 'true' }, [dk.el('span', { text: '점심' })]), now, after].filter(Boolean));
+    return { el: dk.el('div', { class: 'dm-day-compare__board' }, [names, track]), track: track, now: now, after: after };
   }
   function figs(dk, tag) {   // tag: full only; the mini and the poster already say 예시 데이터 in the bar
     function one(label) {
@@ -119,13 +112,12 @@
       return { el: dk.el('p', { class: 'dm-day-compare__fig' }, [dk.el('span', { class: 'dk-label', text: label }), dk.el('span', { class: 'dm-day-compare__pair' }, [b, dk.el('span', { class: 'dm-day-compare__arrow', 'aria-hidden': 'true', text: '→' }), a])]), b: b, a: a };
     }
     var p = one('반복 업무를 맡은 사람'), t = one('하루 반복 업무');
-    var legend = dk.el('ul', { class: 'dm-day-compare__legend', 'aria-label': '범례' }, ['r', 'c', 'f'].map(function (k) {
+    return { el: dk.el('div', { class: 'dm-day-compare__figs' }, [p.el, t.el, tag ? dk.el('span', { class: 'tag-ex dm-day-compare__tag', text: '예시' }) : null]), p: p, t: t };
+  }
+  function legend(dk) {
+    return dk.el('ul', { class: 'dm-day-compare__legend', 'aria-label': '범례' }, ['r', 'c', 'f'].map(function (k) {
       return dk.el('li', null, [dk.el('span', { class: 'dm-day-compare__sw ' + KIND[k][0], 'aria-hidden': 'true' }), KIND[k][1]]);
     }).concat([dk.el('li', { class: 'dm-day-compare__blank', text: '빈칸은 원래 하던 다른 업무' })]));
-    var el = dk.el('div', { class: 'dm-day-compare__figs' }, [p.el, t.el, tag ? dk.el('span', { class: 'tag-ex dm-day-compare__tag', text: '예시' }) : null, legend].filter(Boolean));
-    var below = legend.cloneNode(true);   // narrow: the key sits under the board so the board starts higher
-    below.classList.add('dm-day-compare__legend--below');
-    return { el: el, p: p, t: t, below: below };
   }
   function setFigs(f, sc) {
     var s = stats(sc);
@@ -140,17 +132,13 @@
     title: '다시 짠 하루',
     learn: '같은 다섯 사람의 하루에서 옮겨 적는 일이 빠지면 무엇이 남는지',
 
+    // a still of 다시 짜면: checks and free time only, always wide
     poster: function (root, opts) {
       var dk = (opts && opts.dk) || S.dk;
-      var sc = SC.food;
-      var wrap = dk.el('div', { class: 'dm-day-compare dm-day-compare--poster' });
+      var wrap = dk.el('div', { class: 'dm-day-compare dm-day-compare--poster is-after' });
       root.appendChild(wrap);
-      var a = dk.app(wrap, { title: '다시 짠 하루 (설계 예시)' });
-      var f = figs(dk);
-      setFigs(f, sc);
-      var bd = board(dk, sc);
-      bd.el.style.setProperty('--v', '55');
-      a.body.appendChild(dk.el('div', { class: 'dm-day-compare__body' }, [f.el, bd.el]));
+      var a = dk.app(wrap, { title: '다시 짠 하루' });
+      a.body.appendChild(dk.el('div', { class: 'dm-day-compare__body' }, [dk.el('div', { class: 'dm-day-compare__bhost' }, [board(dk, SC.food, 'after').el])]));
     },
 
     mount: function (root, opts) {
@@ -160,13 +148,14 @@
       var uid = ++nUid;
       var key = SC[opts.scenario] ? opts.scenario : 'food';
       var sc = SC[key];
-      var v = dk.reduced ? 50 : 0;
-      var lap = null, ro = null, seen = {};
+      var state = dk.reduced ? 'after' : 'now';
+      var bd = null, tl = null, ro = null, io = null, auto = AUTO_ONCE && !dk.reduced && !!G, grabbed = false, seenAfter = state === 'after';
+      var seen = {};
       seen[key] = 1;
 
-      var el = dk.el('div', { class: 'dm-day-compare' + (full ? ' is-full dk-free' : '') + (dk.reduced ? ' is-reduced' : '') });
+      var el = dk.el('div', { class: 'dm-day-compare' + (full ? ' is-full dk-free' : '') + (state === 'after' ? ' is-after' : '') });
       root.appendChild(el);
-      var a = dk.app(el, { title: '다시 짠 하루 (설계 예시)' });
+      var a = dk.app(el, { title: '다시 짠 하루' });
       var body = dk.el('div', { class: 'dm-day-compare__body' });
       a.body.appendChild(body);
 
@@ -182,27 +171,18 @@
         body.appendChild(dk.el('p', { class: 'dm-day-compare__note' }, [dk.el('span', { class: 'tag-ex', text: '예시' }), ' 가상의 회사로 만든 설계 예시입니다. 실제 고객 사례가 아니며, 결과는 회사마다 다릅니다.']));
       }
 
+      // the head: the two figures and the one control, right above the timetable
       var f = figs(dk, full);
-      body.appendChild(f.el);
-      var bd = null;
+      var vn = 'dm-dc-v' + uid;
+      var seg = dk.html('<div class="seg dm-day-compare__seg" role="radiogroup" aria-label="지금과 다시 짜면" data-dk-primary>' +
+        '<label class="seg__item"><input type="radio" name="' + vn + '" value="now"' + (state === 'now' ? ' checked' : '') + '><span>지금</span></label>' +
+        '<label class="seg__item"><input type="radio" name="' + vn + '" value="after"' + (state === 'after' ? ' checked' : '') + '><span>다시 짜면</span></label></div>');
+      body.appendChild(dk.el('div', { class: 'dm-day-compare__head' }, [f.el, seg]));
       var boardHost = dk.el('div', { class: 'dm-day-compare__bhost', role: 'img' });
       body.appendChild(boardHost);
-      var notes = dk.el('p', { class: 'dm-day-compare__nums' });
-      body.appendChild(notes);
-      body.appendChild(f.below);
-
-      // controls: the range (wide), the segment (narrow, reduced motion)
-      var rid = 'dm-dc-r' + uid;
-      var range = dk.el('input', { class: 'dm-day-compare__range', id: rid, type: 'range', min: '0', max: '100', step: '1', value: String(v), 'aria-label': '지금과 다시 짜면 비교' });
-      var rwrap = dk.el('div', { class: 'dm-day-compare__rwrap' }, [   // ends named under the track: 지금 left, 다시 짜면 right (I-15)
-        dk.el('span', { class: 'dm-day-compare__rbox' }, [range]),
-        dk.el('span', { class: 'dm-day-compare__ends', 'aria-hidden': 'true' }, [dk.el('span', { text: '지금' }), dk.el('span', { text: '다시 짜면' })])
-      ]);
-      var vn = 'dm-dc-v' + uid;
-      var vseg = dk.html('<div class="seg seg--block dm-day-compare__vseg" role="radiogroup" aria-label="지금과 다시 짜면">' +
-        '<label class="seg__item"><input type="radio" name="' + vn + '" value="0"' + (v <= 0 ? ' checked' : '') + '><span>지금</span></label>' +
-        '<label class="seg__item"><input type="radio" name="' + vn + '" value="100"' + (v >= 100 ? ' checked' : '') + '><span>다시 짜면</span></label></div>');
-      body.appendChild(dk.el('div', { class: 'dm-day-compare__ctrl' }, [rwrap, vseg]));
+      body.appendChild(legend(dk));
+      var notes = full ? body.appendChild(dk.el('p', { class: 'dm-day-compare__nums' })) : null;
+      var said = body.appendChild(dk.el('p', { class: 'visually-hidden', role: 'status' }));
 
       // full: assumptions, paragraph, the calculator link
       var tbody = null, para = null;
@@ -224,6 +204,7 @@
       function draw() {
         sc = SC[key];
         var s = setFigs(f, sc);
+        settle();
         boardHost.textContent = '';
         bd = board(dk, sc);
         boardHost.appendChild(bd.el);
@@ -236,52 +217,21 @@
           });
         }
         if (para) para.textContent = sc.para;
-        notes.textContent = numbered(sc).lines.join('  ');
-        wireDrag();
-        apply(v);
+        if (notes) notes.textContent = numbered(sc).lines.join('  ');
         fit();
       }
-      function apply(x) {
-        v = Math.max(0, Math.min(100, x));
-        if (bd) bd.el.style.setProperty('--v', v.toFixed(2));
-        range.value = String(Math.round(v));
-        range.setAttribute('aria-valuetext', v <= 0 ? '지금' : v >= 100 ? '다시 짜면' : '다시 짜면 쪽으로 ' + Math.round(v) + '%');
-        el.classList.toggle('is-after', v > 70);
-        el.classList.toggle('is-on', v >= 50);   // narrow: the two days cross-fade at the halfway mark (I-14)
-        if (bd) {
-          bd.el.classList.toggle('no-l', v < 14);
-          bd.el.classList.toggle('no-r', v > 86);
-          var tw = bd.trackW || 0, hid = 0;   // the flags never sit on an hour number (P-13)
-          Array.prototype.forEach.call(bd.track.querySelectorAll('.dm-day-compare__hr'), function (h, i) {
-            var px = (i * 60 / DAY) * tw - v / 100 * tw;
-            var off = tw && !el.classList.contains('is-vert') && ((v >= 14 && px > -84 && px <= 4) || (v <= 86 && px >= -4 && px < 52));
-            h.classList.toggle('is-hid', !!off);
-            hid += off ? 1 : 0;
-          });
-        }
-      }
-      function vsegSync() {   // checked only at the two ends, so either item can be pressed from a split
-        var api = vseg._seg && vseg._seg.api;
-        if (!api) return;
-        var want = el.classList.contains('is-vert') ? (v >= 50 ? '100' : '0') : v <= 0 ? '0' : v >= 100 ? '100' : null;
-        if (want == null) { Array.prototype.forEach.call(vseg.querySelectorAll('input'), function (i) { i.checked = false; }); api.refresh(); }
-        else if (api.value() !== want) api.set(want, true);
-      }
 
-      // labels that fit their block: the full label, the short one, a number (full screen), or nothing.
-      // Measured on the real text (B3 found estimates clipped Korean labels at 390).
+      // labels that fit their block, measured on the real text: the full label, the short one, ①② (full screen,
+      // wide), or nothing. Upright, the long free-time sentence is never tried and "다른 일" is the last resort.
       function fit() {
-        if (!bd) return;
-        var tr = bd.track.getBoundingClientRect();
-        if (!tr.width) return;
-        bd.trackW = tr.width;
+        if (!bd || !bd.track.getBoundingClientRect().width) return;
         var vert = el.classList.contains('is-vert');
-        Array.prototype.forEach.call(bd.track.querySelectorAll('.dm-day-compare__b'), function (b) {
-          var l = b.firstChild, c = [l.dataset.full, l.dataset.short];
-          if (full && !vert && l.dataset.n) c.push(l.dataset.n);
+        Array.prototype.forEach.call(bd.track.querySelectorAll('.dm-day-compare__bl'), function (l) {
+          var b = l.parentNode, free = b.classList.contains('dm-day-compare__b--free');
+          var c = free ? [vert ? '' : l.dataset.full, l.dataset.short, '다른 일'] : [l.dataset.full, l.dataset.short, full && !vert ? l.dataset.n : ''];
           var chosen = '';
           for (var i = 0; i < c.length && !chosen; i++) {
-            if (!c[i] || (i === 1 && c[1] === c[0])) continue;
+            if (!c[i] || (i && c[i] === c[i - 1])) continue;
             l.textContent = c[i];
             l.classList.toggle('is-num', c[i] === l.dataset.n);
             if (l.scrollWidth <= l.clientWidth + 1 && l.offsetHeight <= b.clientHeight + 1) chosen = c[i];
@@ -291,116 +241,130 @@
       }
       function layout() {
         var vert = el.clientWidth < 560;
+        if (vert !== el.classList.contains('is-vert') && tl) settle();   // the wipe runs across or down: never both
         el.classList.toggle('is-vert', vert);
+        seg.classList.toggle('seg--block', vert);
         fit();
-        apply(v);
-        vsegSync();
-        hint();
       }
 
-      // ------------------------------------------------------------ the handle (pointer) and the controls
-      var dragging = null;
-      function fromX(e) {
-        var r = bd.track.getBoundingClientRect();
-        return (e.clientX - r.left) / r.width * 100;
+      // ------------------------------------------------------------ the two states
+      function parts() {
+        var q = function (p, s) { return p ? Array.prototype.slice.call(p.querySelectorAll(s)) : []; };
+        var byStart = function (x, y) { return x._s - y._s; };
+        return {
+          now: q(bd.now, '.dm-day-compare__b').sort(byStart),
+          free: q(bd.after, '.dm-day-compare__b--free').sort(byStart),
+          chk: q(bd.after, '.dm-day-compare__b--chk').sort(byStart)
+        };
       }
-      function wireDrag() {
-        dk.on(bd.track, 'pointerdown', function (e) {
-          if (el.classList.contains('is-vert') || (e.pointerType === 'mouse' && e.button !== 0)) return;
-          dragging = { id: e.pointerId, moved: false, onKnob: bd.knob.contains(e.target) };
-          if (dragging.onKnob || e.pointerType !== 'touch') { try { bd.track.setPointerCapture(e.pointerId); } catch (err) { /* old browsers */ } }
-          grab();
-          if (dragging.onKnob || e.pointerType !== 'touch') { e.preventDefault(); apply(fromX(e)); }
-        });
-        dk.on(bd.track, 'pointermove', function (e) {
-          if (!dragging || dragging.id !== e.pointerId) return;
-          if (e.pointerType === 'touch' && !dragging.onKnob) return;   // a finger on the board may be scrolling the page
-          dragging.moved = true;
-          apply(fromX(e));
-        });
-        var end = function (e) { if (dragging && dragging.id === e.pointerId) { dragging = null; hint(); } };
-        dk.on(bd.track, 'pointerup', end);
-        dk.on(bd.track, 'pointercancel', end);
+      // back to the CSS state: whole planes by opacity, no inline styles left on the blocks
+      function settle() {
+        if (tl) { tl.kill(); tl = null; }
+        if (bd && G) {
+          var p = parts();
+          G.set(p.now.concat(p.free, p.chk), { clearProps: 'clipPath,opacity,transform' });
+          G.set([bd.now, bd.after], { clearProps: 'opacity' });
+        }
+        el.classList.toggle('is-after', state === 'after');
       }
-      function grab() {
-        if (lap && !lap.stopped) lap.stop();
-        dk.emit('grab', { split: v / 100 });
-      }
-      dk.on(range, 'input', function () { grab(); apply(Number(range.value)); });
-      dk.on(range, 'change', function () { hint(); });
-      S.seg(vseg, function (val) {
-        grab();
-        apply(Number(val));   // narrow: a 250ms cross-fade in CSS; reduced motion: an opacity blink only
-        vsegSync();
-        if ((dk.reduced || !el.classList.contains('is-vert')) && G && bd) dk.from(bd.el, { opacity: 0.4, duration: 0.15, ease: 'none' });
+      function show(next, o) {
+        o = o || {};
+        if (next !== 'now' && next !== 'after') return;
+        var api = seg._seg && seg._seg.api;
+        if (api && api.value() !== next) api.set(next, true);
+        if (next === state) return;
+        var from = state;
+        state = next;
+        if (next === 'after') seenAfter = true;
+        if (o.user) {
+          auto = false;
+          if (!grabbed) { grabbed = true; dk.emit('grab', { state: next }); }
+          var s = stats(sc);
+          said.textContent = next === 'after' ? '다시 짜면: ' + s.ap + '명이 하루 ' + hm(s.am) + ' 확인하고, 나머지는 다른 일을 할 수 있는 시간입니다.' : '지금: ' + s.np + '명이 하루 ' + hm(s.nm) + ' 반복 업무를 합니다.';
+        }
         hint();
-      });
-      dk.on(range, 'change', vsegSync);
+        if (!bd || !G || dk.reduced || o.animate === false) {
+          settle();
+          if (dk.reduced && G && bd && o.animate !== false) dk.fromTo(boardHost, { opacity: 0.4 }, { opacity: 1, duration: 0.15, ease: 'none', overwrite: true });
+          return;
+        }
+        var p = parts(), vert = el.classList.contains('is-vert');
+        var gone = vert ? 'inset(0% 0% 100% 0%)' : 'inset(0% 100% 0% 0%)', whole = 'inset(0% 0% 0% 0%)';
+        var after = p.free.concat(p.chk);
+        if (!tl) {   // from rest: write the resting state inline, then both planes stay lit while the blocks move
+          G.set(p.now, { clipPath: from === 'now' ? whole : gone });
+          G.set(after, { opacity: from === 'now' ? 0 : 1 });
+          G.set(p.chk, { scale: from === 'now' ? 0.8 : 1, transformOrigin: vert ? '50% 0%' : '0% 50%' });
+        } else tl.kill();
+        G.set([bd.now, bd.after], { opacity: 1 });
+        var each = function (list, gap, cap) { return list.length > 1 ? Math.min(gap, cap / (list.length - 1)) : 0; };
+        tl = dk.tl({ onComplete: function () { tl = null; settle(); } });
+        if (next === 'after') {
+          tl.to(p.now, { clipPath: gone, duration: 0.3, ease: 'inOut', stagger: each(p.now, 0.04, 0.2), overwrite: true }, 0)
+            .to(p.free, { opacity: 1, duration: 0.3, ease: 'out', stagger: 0.03, overwrite: true }, 0.15)
+            .to(p.chk, { opacity: 1, scale: 1, duration: 0.25, ease: 'out', stagger: 0.03, overwrite: true }, 0.3)
+            .call(function () { el.classList.add('is-after'); }, null, 0.3);
+        } else {
+          tl.to(after, { opacity: 0, duration: 0.15, ease: 'out', overwrite: true }, 0)
+            .to(p.now, { clipPath: whole, duration: 0.3, ease: 'inOut', stagger: each(p.now, 0.03, 0.15), overwrite: true }, 0.15)
+            .call(function () { el.classList.remove('is-after'); }, null, 0.15);
+        }
+      }
+      S.seg(seg, function (v) { show(v, { animate: true, user: true }); });
+      ['pointerdown', 'keydown'].forEach(function (t) { dk.on(seg, t, function () { auto = false; }); });
+
       if (scSeg) {
         S.seg(scSeg.querySelector('.seg'), function (k) {
           key = k;
           seen[k] = 1;
           draw();
-          if (G && !dk.reduced) dk.from(boardHost, { opacity: 0, duration: 0.25, ease: 'out' });
+          if (G) dk.fromTo(boardHost, { opacity: dk.reduced ? 0.4 : 0 }, { opacity: 1, duration: dk.reduced ? 0.15 : 0.25, ease: dk.reduced ? 'none' : 'out', overwrite: true });
           dk.emit('scenario', { scenario: k });
           hint();
         });
       }
 
-      // ------------------------------------------------------------ "다음에 누를 곳"
-      var hintT = 0, hintOn = null;
-      function pick() {
-        var vert = el.classList.contains('is-vert') || dk.reduced;
-        var items = vseg.querySelectorAll('.seg__item');
-        if (v < 100) return vert ? items[1] : bd.knob;
-        if (scSeg) {
-          var nx = ORDER.filter(function (k) { return !seen[k]; })[0];
-          if (nx) return scSeg.querySelectorAll('.seg__item')[ORDER.indexOf(nx)];
-          return el.querySelector('.dm-day-compare__calc');
-        }
-        return vert ? items[0] : bd.knob;
-      }
+      // ------------------------------------------------------------ "다음에 누를 곳" (full screen only)
+      var hintT = 0;
       function hint() {
+        if (!scSeg) return;
         clearTimeout(hintT);
         hintT = setTimeout(function () {
           if (!dk.alive) return;
-          var tg = pick();
-          if (tg === hintOn && tg && tg.querySelector('.dk-hint')) return;
-          hintOn = tg;
-          dk.hint(tg);
+          var nx = ORDER.filter(function (k) { return !seen[k]; })[0];
+          dk.hint(!seenAfter ? null : nx ? scSeg.querySelectorAll('.seg__item')[ORDER.indexOf(nx)] : el.querySelector('.dm-day-compare__calc'));
         }, 0);
       }
 
-      // ------------------------------------------------------------ first frame and the lap
+      // ------------------------------------------------------------ first frame and the one play
       draw();
       layout();
       if ('ResizeObserver' in window) { ro = new ResizeObserver(function () { layout(); }); ro.observe(el); }
-      S.fonts && S.fonts.then && S.fonts.then(function () { if (dk.alive) fit(); });
-      var lastFocus = null;   // the lap's pause button may hold focus when the lap stops (B3: first Tab lost)
-      dk.on(root, 'focusin', function (e) { lastFocus = e.target; });
-      lap = dk.auto(async function (step) {
-        await step.wait(900);
-        var o = { x: v };
-        dk.to(o, { x: 100, duration: 2.6, ease: 'inOut', onUpdate: function () { if (lap && !lap.stopped) apply(o.x); } });
-        await step.wait(2700);
-        apply(100);
-        vsegSync();
-        await step.wait(600);
-      }, { controls: a.tools, onStop: function () {
-        vsegSync();
-        hint();
-        if ((!document.activeElement || document.activeElement === document.body) && lastFocus && (!lastFocus.isConnected || getComputedStyle(lastFocus).visibility === 'hidden')) (el.classList.contains('is-vert') ? vseg.querySelector('input') : range).focus({ preventScroll: true });
-      } });
+      if (S.fonts && S.fonts.then) S.fonts.then(function () { if (dk.alive) fit(); });
+      if (auto && 'IntersectionObserver' in window) {
+        io = new IntersectionObserver(function (es) {
+          if (!es.some(function (e) { return e.intersectionRatio >= 0.5; })) return;
+          io.disconnect();
+          io = null;
+          dk.wait(900).then(function () { if (auto && dk.alive) { auto = false; show('after', { animate: true }); } });
+        }, { threshold: [0.5] });
+        io.observe(boardHost);
+      }
       hint();
+      // the kit hands keyboard focus to the first radio; the checked one is the right stop
+      setTimeout(function () {
+        var c = seg.querySelector('input:checked');
+        if (c && seg.contains(document.activeElement) && document.activeElement !== c) c.focus({ preventScroll: true });
+      }, 0);
 
       return {
-        destroy: function () { clearTimeout(hintT); if (ro) ro.disconnect(); },
-        // pages scrub this with ScrollTrigger: 0 = all 지금, 1 = all 다시 짜면 (no tween). Ignored under reduced motion.
+        destroy: function () { clearTimeout(hintT); if (ro) ro.disconnect(); if (io) io.disconnect(); },
+        show: function (s) { auto = false; show(s, { animate: true }); },
+        // compatibility for pages that still scrub a split: 0..1 maps onto the two states
         setSplit: function (p) {
-          if (dk.reduced || !dk.alive) return;
-          if (lap && !lap.stopped) lap.stop();
-          apply((Number(p) || 0) * 100);
-          vsegSync();
+          if (!dk.alive) return;
+          auto = false;
+          show((Number(p) || 0) >= 0.5 ? 'after' : 'now', { animate: true });
         }
       };
     }
