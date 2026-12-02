@@ -299,6 +299,20 @@ page code still listens), and keeps `dk.emit('scenario', …)`. Pages mount it a
 - **Touch**: `.seg__item` 44px, `.calc__range` 44px, `.cta-band__contact a` and `.demo-slot__fallback a` 48px on phones.
 - **Removed**: `overscroll-behavior: contain` on kit scroll boxes (it trapped page scrolling on phones).
 
+## 6c. Mini contract v3 (mobile audit v3-mobile.md B-1, I-2, I-3)
+1. `data-mode="mini"`: no vertical inner scroller. `.demo-root` carries `data-mode` (the mode actually mounted, so a
+   mini slot mounted as `pair` is not mini). The kit gives `.dk-app`/`.dk-win` `height: auto` and their bodies
+   `overflow: visible`; `.dk-phone__view` keeps the phone's height and uses `overflow: hidden`. Demo owners make the
+   content fit.
+2. At <= 767px a mini renders <= 520px tall (553px usable on a 390x664 phone between the collapsed header and the dock).
+3. Page slots: a pre-mount `min-height`, never a fixed `height`; the slot follows its content.
+4. Full-screen (`.dk-page`) only: `dk.hint(el)` scrolls the hinted control into view (`block: 'center'`,
+   `scroll-margin: 110px 0 24px`), skipped within 600ms of a hand scroll (wheel, touch, keys). Never in a mini.
+5. A swipe over any mini moves the page every time.
+Also: on phones `.dk-main` starts at `--sp-4`, `--dk-full-h` has a 420px floor and the notice shows its first sentence
+only (`dk.page()` wraps the rest in `.dk-notice__more`). Sideways phones (`orientation: landscape` and height <= 480px):
+`.dk-top` and `.site-header` are static, the dock is hidden, `--dk-full-h: max(300px, 100svh - 24px)`.
+
 ## 7. Things that bite
 - **gsap.matchMedia skips your function when no condition matches.** `mm.add({ motion: '…no-preference', wide: '…768' }, fn)`
   never runs fn on a narrow screen with reduced motion, so the still frame is never set up. Use `Sondeol.media(conditions, fn)`

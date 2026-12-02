@@ -191,6 +191,7 @@
   function setMenu(open) {
     menuBtn.setAttribute('aria-expanded', String(open));
     navList.classList.toggle('is-open', open);
+    document.documentElement.style.overflow = open ? 'hidden' : '';
     $('.menu-btn__t').textContent = open ? '닫기' : '메뉴';
   }
   menuBtn.addEventListener('click', function () { setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'); });

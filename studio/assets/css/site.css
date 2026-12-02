@@ -719,6 +719,10 @@ body[data-page="request"] .site-header__cta { display: none; }
 .dock__cta { flex: 1 1 auto; }
 .dock[data-cta="quiet"] .dock__cta { background: transparent; border-color: var(--ink); color: var(--ink); }
 @media (min-width: 960px) { .dock { display: none !important; } }
+@media (orientation: landscape) and (max-height: 480px) {   /* I-3: 342px tall; the header keeps its CTA */
+  .dock { display: none !important; }
+  .site-header { position: static; }
+}
 
 /* ============================================================ stage (2.6) */
 .stage {

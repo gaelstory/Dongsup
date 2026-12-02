@@ -62,6 +62,11 @@
 .dk-win__title { color: var(--ink-2); font-size: var(--fs-small); }
 .dk-app__tools, .dk-win__tools { display: flex; align-items: center; gap: var(--sp-2); flex: none; }
 .dk-app__body, .dk-win__body { position: relative; flex: 1 1 auto; min-height: 0; overflow: auto; }
+/* mini contract v3: no vertical scroller inside a mini, so a swipe over it always moves the page. The window grows to
+   its content; a phone keeps its drawn height and clips. Demo owners make the content fit (<= 520px under 768px). */
+.demo-root[data-mode="mini"] .dk-app, .demo-root[data-mode="mini"] .dk-win { height: auto; }
+.demo-root[data-mode="mini"] .dk-app__body, .demo-root[data-mode="mini"] .dk-win__body { overflow: visible; }
+.demo-root[data-mode="mini"] .dk-phone__view { overflow: hidden; }
 
 /* ============================================================ phone (5.1) */
 .dk-phone {
@@ -485,6 +490,19 @@ button.dk-list__item { cursor: pointer; transition: background-color var(--t-fas
   padding: var(--sp-7) max(var(--gutter), env(safe-area-inset-right, 0px)) var(--sp-11) max(var(--gutter), env(safe-area-inset-left, 0px));
 }
 .dk-page { --dk-chrome: 190px; --dk-full-h: min(800px, max(480px, calc(100svh - var(--dk-chrome)))); }
+@media (max-width: 767px) {
+  .dk-page { --dk-full-h: min(800px, max(420px, calc(100svh - var(--dk-chrome)))); }
+  .dk-main { padding-top: var(--sp-4); }
+  .dk-notice__more { display: none; }       /* one line: "예시 데이터로 만든 체험용 화면입니다." */
+}
+/* I-3: phones held sideways (342px tall): no sticky bars, the demo takes the screen */
+@media (orientation: landscape) and (max-height: 480px) {
+  .dk-top { position: static; }
+  .dk-page { --dk-full-h: max(300px, calc(100svh - 24px)); }
+  .dk-notice__more { display: none; }
+}
+/* I-2: dk.hint() scrolls a full-screen demo's next control into view, clear of the top bar */
+.dk-page .dk-hinted { scroll-margin: 110px 0 24px; }
 .dk-stage { min-height: 560px; }
 html:not(.js) .dk-stage { min-height: 0; }   /* no script: just the fallback text, no long empty panel */
 /* a long demo opts out with .dk-free on its own element (day-compare, statement-scan, reminder-flow and the

@@ -25,6 +25,7 @@ const menuLabel = menuBtn.querySelector('.sr-only');
 function setMenu(open, focusFirst = true) {
   header.classList.toggle('is-open', open);
   menuBtn.setAttribute('aria-expanded', String(open));
+  document.documentElement.style.overflow = open ? 'hidden' : '';
   menuLabel.textContent = open ? '메뉴 닫기' : '메뉴 열기';
   if (open && focusFirst) requestAnimationFrame(() => nav.querySelector('a').focus());
 }

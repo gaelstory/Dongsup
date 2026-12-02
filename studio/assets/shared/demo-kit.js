@@ -291,8 +291,23 @@
     var off = function () { dot.remove(); host.classList.remove('dk-hinted'); target.removeEventListener('click', off); };
     target.addEventListener('click', off);
     if (o && o.reveal) dk.reveal(host);
+    follow(host);
     return dot;
   };
+  // I-2: on a full-screen demo page (never in a mini on a page), bring the hinted control into view unless the
+  // visitor scrolled by hand in the last 600ms. scroll-margin (demo-kit.css) keeps it clear of the top bar.
+  var handAt = 0;
+  ['wheel', 'touchmove', 'keydown'].forEach(function (t) { window.addEventListener(t, function () { handAt = Date.now(); }, { passive: true, capture: true }); });
+  function follow(el) {
+    if (!doc.body.classList.contains('dk-page') || !el.closest('.demo-slot[data-mode="full"]')) return;
+    if (Date.now() - handAt < 600) return;
+    requestAnimationFrame(function () {
+      if (!el.isConnected || Date.now() - handAt < 600) return;
+      var r = el.getBoundingClientRect(), vh = window.innerHeight || doc.documentElement.clientHeight;
+      if (r.top >= 110 && r.bottom <= vh - 24) return;
+      try { el.scrollIntoView({ block: 'center', behavior: S.reduced ? 'auto' : 'smooth' }); } catch (err) { el.scrollIntoView(); }
+    });
+  }
   function $$within(root, sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); }
   // dk.reveal(el): bring el into view inside the nearest inner scroll box only; the page itself never scrolls
   dk.reveal = function (el) {
@@ -473,6 +488,14 @@
 
   /* ---------------------------------------------------------------- full-screen demo page (5.1) */
   dk.page = function () {
+    var notice = doc.querySelector('.dk-notice');
+    if (notice && !notice.querySelector('.dk-notice__more')) {
+      var txt = notice.textContent, cut = txt.indexOf('. ');
+      if (cut > 0) {
+        notice.textContent = txt.slice(0, cut + 1);
+        notice.appendChild(dk.el('span', { class: 'dk-notice__more', text: txt.slice(cut + 1) }));
+      }
+    }
     var back = doc.querySelector('[data-dk-back]');
     if (back && !back._dk) {
       back._dk = true;

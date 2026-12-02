@@ -29,6 +29,7 @@
     function set(open) {
       btn.setAttribute('aria-expanded', String(open));
       menu.hidden = !open;
+      document.documentElement.style.overflow = open ? 'hidden' : '';
       $('.menu-btn-label', btn).textContent = open ? '닫기' : '메뉴';
     }
     btn.addEventListener('click', function () {

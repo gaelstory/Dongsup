@@ -815,6 +815,7 @@
       var hadFocus = el.contains(doc.activeElement) && doc.activeElement !== el;
       var host = doc.createElement('div');
       host.className = 'demo-root';
+      host.setAttribute('data-mode', opts.mode);     // mini contract v3 (demo-kit.css) keys on this
       el.appendChild(host);
       var inst = { slug: slug, el: el, root: host, opts0: extra || {}, handle: null, dk: null };
       var onState = function (paused) {

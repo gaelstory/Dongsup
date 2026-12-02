@@ -76,7 +76,8 @@
   function initNav() {
     var btn = document.querySelector('.nav__toggle'), list = document.getElementById('nav-list'), header = document.getElementById('site-header');
     function open() { return btn.getAttribute('aria-expanded') === 'true'; }
-    function set(v) { btn.setAttribute('aria-expanded', String(v)); list.classList.toggle('is-open', v); }
+    function set(v) { btn.setAttribute('aria-expanded', String(v)); list.classList.toggle('is-open', v); document.documentElement.style.overflow = v ? 'hidden' : ''; }
+    window.matchMedia('(min-width: 960px)').addEventListener('change', function (m) { if (m.matches && open()) set(false); });
     btn.addEventListener('click', function () { set(!open()); if (open()) { var a = list.querySelector('a'); if (a) a.focus(); } });
     list.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open()) { set(false); btn.focus(); } });

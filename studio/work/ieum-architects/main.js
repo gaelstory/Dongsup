@@ -20,6 +20,7 @@
       if (open) header.setAttribute('data-open', '');
       else header.removeAttribute('data-open');
       btn.setAttribute('aria-expanded', String(open));
+      document.documentElement.style.overflow = open ? 'hidden' : '';
       label.textContent = open ? '메뉴 닫기' : '메뉴 열기';
       if (!open && focusBack) btn.focus();
     }
