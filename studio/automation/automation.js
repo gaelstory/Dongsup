@@ -94,6 +94,7 @@
       if (start || r.top < v.top) dy = r.top - v.top;
       else if (r.bottom > v.bottom) dy = Math.min(r.bottom - v.bottom, r.top - v.top);
       if (Math.abs(dy) < 2) return;
+      ownScrollUntil = Date.now() + 1000;
       window.scrollTo({ top: window.scrollY + dy, behavior: S.reduced ? 'auto' : 'smooth' });
     }
     function follow(k) { if (following) bring(panel[k], false); }
@@ -102,8 +103,10 @@
       var v = viewBox();
       bring(stage, stage.getBoundingClientRect().height > v.bottom - v.top);   // the whole stage if it fits, else its top
     }
-    // a hand on the page takes over: no more following
+    // the visitor scrolling by any means (finger, wheel, keys, scrollbar) takes over: no more following
+    var ownScrollUntil = 0;
     ['wheel', 'touchmove'].forEach(function (t) { window.addEventListener(t, function () { following = false; }, { passive: true }); });
+    window.addEventListener('scroll', function () { if (following && Date.now() > ownScrollUntil) following = false; }, { passive: true });
 
     var station = {}, panel = {}, ring = {}, tag = {};
     STATIONS.forEach(function (k) {
@@ -748,6 +751,10 @@
         receipt.style.bottom = ((dock ? dock.offsetHeight : 0) + 12) + 'px';
         if (following) bring(panel.settle, true);
         p = null;                                 // no flight into a sheet; the parcel just fades at 정산
+        // the sheet leaves once the visitor scrolls on (after the page has settled under it)
+        sheetAt = null;
+        clearTimeout(sheetTimer);
+        sheetTimer = setTimeout(function () { sheetAt = window.scrollY; }, 900);
       }
       if (G && live) {
         var rows = $$('.am-receipt__list > div, .am-receipt__foot', receipt);
@@ -772,6 +779,11 @@
       if (G) G.set([receipt].concat(rows), { clearProps: 'opacity,visibility,transform' });
       if ((focusBack || had) && !tryBtn.hidden) tryBtn.focus({ preventScroll: true });
     }
+    var sheetAt = null, sheetTimer = 0;
+    window.addEventListener('scroll', function () {
+      if (sheetAt == null || receipt.hidden) return;
+      if (Math.abs(window.scrollY - sheetAt) > 120) { sheetAt = null; hideReceipt(false); }
+    }, { passive: true });
     if (receipt) {
       S.inView(stage, { leave: function () { if (getComputedStyle(receipt).position === 'fixed') hideReceipt(false); } });
       $('.am-receipt__close', receipt).addEventListener('click', function () { hideReceipt(true); });

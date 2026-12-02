@@ -12,7 +12,7 @@
 	var K = S.dk, el = K.el, doc = document, P = 'dm-approval-app', uid = 0;
 	var MARK = window.WeakMap ? new WeakMap() : null;   // slot -> 'focus' (restarted from the keyboard) or 'resize'
 
-	/* ------------------------------------------------------------ data (예시) */
+	/* data (예시) */
 	var ME = '장태오', LEAD = '김서윤';
 	var KINDS = [['mat', '자재 구입'], ['trip', '출장비'], ['meal', '식대']];
 	var STATUS = { wait: ['대기', 'warn'], ok: ['승인', 'ok'], no: ['반려', 'danger'] };
@@ -31,7 +31,7 @@
 	function josa(word, a, b) { var c = word.charCodeAt(word.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? a : b; }
 	function ro(word) { var c = (word.charCodeAt(word.length - 1) - 0xAC00) % 28; return word + (c > 0 && c !== 8 ? '으로' : '로'); }
 
-	/* ------------------------------------------------------------ drawing helpers */
+	/* drawing helpers */
 	var IC = {
 		back: '<path d="M15 5.5 8.5 12l6.5 6.5"/>',
 		inbox: '<path d="M4 13.5 6.5 5.5h11l2.5 8v5H4z"/><path d="M4 13.5h4.5l1.5 2.5h4l1.5-2.5H20"/>',
@@ -62,7 +62,7 @@
 		return d.firstChild;
 	}
 
-	/* ------------------------------------------------------------ one role inside a phone */
+	/* one role inside a phone */
 	// c: { app (element), role 'emp'|'lead', st, dk|null, ctx (shared: clock, changed(), next(), say()) }
 	function createRole(c) {
 		var dk = c.dk, st = c.st, live = !!dk, role = c.role, name = P + '-' + (++uid);
@@ -98,7 +98,7 @@
 			return b;
 		}
 
-		/* ---------------- tab roots */
+		/* tab roots */
 		var roots = {}, renders = {};
 		if (role === 'lead') {
 			var waitSub = el('p', { class: P + '__sub' }), waitList = el('div', { class: 'dk-list ' + P + '__list' }), waitEmpty = el('p', { class: P + '__empty', text: '기다리는 결재가 없습니다.' });
@@ -165,7 +165,7 @@
 			on(reason, 'change', function () { c.ctx.next(); });
 			on(camBtn, 'click', function () { snap(); });
 			act(post, function (had) { submit(had); });
-			var formView = view([
+			var formView = el('div', { class: 'dk-phone__view ' + P + '__view ' + P + '__form' }, [
 				el('div', { class: 'dk-field ' + P + '__field' }, [el('span', { class: 'dk-label', 'aria-hidden': 'true', text: '종류' }), kinds]),
 				el('label', { class: 'dk-field ' + P + '__field' }, [el('span', { class: 'dk-label', text: '금액' }), el('span', { class: P + '__moneywrap' }, [amount, el('span', { text: '원' })]), amountErr]),
 				el('label', { class: 'dk-field ' + P + '__field' }, [el('span', { class: 'dk-label', text: '사유' }), reason, reasonErr]),
@@ -216,7 +216,7 @@
 			api.snap = snap;
 		}
 
-		/* ---------------- tab bar */
+		/* tab bar */
 		var tabbar = el('nav', { class: 'dk-tabbar', 'aria-label': (role === 'lead' ? '팀장' : '직원') + ' 메뉴' });
 		var tdef = role === 'lead' ? [['wait', '승인 대기', 'inbox'], ['done', '처리함', 'done']] : [['mine', '내 요청', 'list'], ['form', '새 요청', 'plus']];
 		tdef.forEach(function (t) {
@@ -236,7 +236,7 @@
 			if (user) c.ctx.next();
 		}
 
-		/* ---------------- pushed detail + edge swipe */
+		/* pushed detail + edge swipe */
 		function top() { return api.layers.length ? api.layers[api.layers.length - 1].el : roots[api.tab]; }
 		function push(slide, opener, ctl) {
 			var under = top();
@@ -267,28 +267,27 @@
 			on(edge, 'pointerdown', function (e) {
 				if (e.button !== 0 || top() !== slide || api.sheet) return;
 				var under = api.layers.length > 1 ? api.layers[api.layers.length - 2].el : roots[api.tab];
-				var x0 = e.clientX, w = slide.offsetWidth, last = [x0, e.timeStamp], prev = last, dx = 0;
-				edge.setPointerCapture(e.pointerId);
-				slide.classList.add('is-drag'); under.classList.add('is-drag');
+				var x0 = e.clientX, y0 = e.clientY, w = slide.offsetWidth, last = [x0, e.timeStamp], prev = last, dx = 0, go = false;
 				function move(ev) {
+					if (!go) {   // vertical swipes stay with the page; 12px sideways starts it
+						if (Math.abs(ev.clientX - x0) < 12 || Math.abs(ev.clientY - y0) > Math.abs(ev.clientX - x0)) return;
+						go = true; slide.classList.add('is-drag'); under.classList.add('is-drag');
+					}
 					prev = last; last = [ev.clientX, ev.timeStamp];
 					dx = Math.max(0, ev.clientX - x0);
 					slide.style.transform = 'translateX(' + dx + 'px)';
 					under.style.transform = 'translateX(' + (-0.24 * (w - dx)) + 'px)';
 				}
 				function up() {
-					edge.removeEventListener('pointermove', move);
-					edge.removeEventListener('pointerup', up);
-					edge.removeEventListener('pointercancel', up);
+					doc.removeEventListener('pointermove', move); doc.removeEventListener('pointerup', up); doc.removeEventListener('pointercancel', up);
+					if (!go) return;
 					var v = (last[0] - prev[0]) / Math.max(1, last[1] - prev[1]) * 1000;
 					var end = dx + v / 1000 * 0.998 / (1 - 0.998);
 					slide.classList.remove('is-drag'); under.classList.remove('is-drag');
 					slide.style.transform = ''; under.style.transform = '';
 					if (end > w / 2) { pop(); c.ctx.next(); }
 				}
-				edge.addEventListener('pointermove', move);
-				edge.addEventListener('pointerup', up);
-				edge.addEventListener('pointercancel', up);
+				doc.addEventListener('pointermove', move); doc.addEventListener('pointerup', up); doc.addEventListener('pointercancel', up);
 			});
 		}
 		function timeline(r) {
@@ -305,6 +304,7 @@
 			return ol;
 		}
 		function openDetail(r, opener) {
+			banner.classList.remove('is-on');   // seen: off the role switch
 			var slide = el('section', { class: 'dk-slide ' + P + '__screen', 'aria-label': kind(r.kind) + ' ' + won(r.amount) + ' 상세' });
 			var backLabel = role === 'lead' ? (api.tab === 'wait' ? '승인 대기' : '처리함') : '내 요청';
 			var back = el('button', { class: P + '__back', type: 'button', 'aria-label': ro(backLabel) + ' 돌아가기' }, [icon('back'), el('span', { text: backLabel })]);
@@ -371,7 +371,7 @@
 			});
 		}
 
-		/* ---------------- 반려 sheet: the reason is required */
+		/* 반려 sheet: the reason is required */
 		var scrim = el('div', { class: P + '__scrim', 'aria-hidden': 'true' });
 		var sheet = el('div', { class: 'dk-drawer ' + P + '__sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': '반려 사유' });
 		layer.appendChild(scrim);
@@ -418,7 +418,7 @@
 			if (o && o.isConnected && sheet.contains(doc.activeElement)) o.focus({ preventScroll: true });
 		}
 
-		/* ---------------- notification banner (drops from the top) */
+		/* notification banner (drops from the top) */
 		var banner = el('div', { class: P + '__banner', role: 'status', 'aria-live': 'polite' });
 		layer.appendChild(banner);
 		api.notify = function (title, text, r) {
@@ -435,7 +435,7 @@
 			banner._t = setTimeout(function () { banner.classList.remove('is-on'); }, 3800);
 		};
 
-		/* ---------------- refresh after a change anywhere */
+		/* refresh after a change anywhere */
 		api.refresh = function () {
 			renders[api.tab]();
 			api.layers.forEach(function (l) { if (l.ctl && l.ctl.render) l.ctl.render(); });
@@ -452,7 +452,7 @@
 		return api;
 	}
 
-	/* ------------------------------------------------------------ a phone (one or two roles) */
+	/* a phone (one or two roles) */
 	function createPhone(c) {
 		var kit = c.dk || K;
 		var ph = kit.phone(c.host, { frame: c.frame, width: c.width, fit: c.fit });
@@ -487,7 +487,7 @@
 		return out;
 	}
 
-	/* ------------------------------------------------------------ poster */
+	/* poster */
 	function poster(root) {
 		var wrap = el('div', { class: P + ' ' + P + '--poster', inert: '' });
 		root.appendChild(wrap);
@@ -500,7 +500,7 @@
 		col.style.transform = 'translateX(-50%) scale(' + Math.min(1, Math.max(0.6, (h - 24) / 380)).toFixed(3) + ')';
 	}
 
-	/* ------------------------------------------------------------ mount */
+	/* mount */
 	function mount(root, opts) {
 		var dk = opts.dk, mode = opts.mode === 'pair' || opts.mode === 'full' ? opts.mode : 'mini';
 		var bare = opts.frame === false;
@@ -509,7 +509,7 @@
 		var st = { reqs: seed(), form: { kind: NEW.kind, amount: NEW.amount, reason: NEW.reason, receipt: false }, nid: 10, last: 0, role: two ? null : 'lead', seen: true };
 		var times = ['14:02', '14:05', '14:07', '14:09', '14:12', '14:14', '14:17', '14:19', '14:22', '14:25'], ti = 0;
 		var lapOn = true, slot = root.parentNode;
-		var wrap = el('div', { class: P + ' ' + P + '--' + (bare ? 'bare' : two ? 'two' : mode === 'mini' ? 'mini' : 'one') });
+		var wrap = el('div', { class: P + ' ' + P + '--' + (bare ? 'bare' : two ? 'two' : mode === 'mini' ? 'mini' : 'one') + (mode === 'mini' ? ' ' + P + '--m' : '') });
 		root.appendChild(wrap);
 		var phones = [];
 		var ctx = {
@@ -603,7 +603,7 @@
 		else if (bare) { var pad = parseFloat(getComputedStyle(root.parentNode).paddingTop) || 0; status.classList.add(pad >= 40 ? P + '__status--up' : P + '__status--in'); phones[0].app.parentNode.appendChild(status); }
 		else phones[0].screen.appendChild(status);
 
-		/* ---------------- the next place to press, across roles and phones */
+		/* the next place to press, across roles and phones */
 		function hint() {
 			if (lapOn) return;
 			var t = target();
@@ -662,7 +662,7 @@
 			if (d) v.scrollTo({ top: v.scrollTop + d, behavior: dk.reduced ? 'auto' : 'smooth' });
 		}
 
-		/* ---------------- the first lap */
+		/* the first lap */
 		var P0 = phones[0];
 		function tap(step, t) {
 			var app = t.closest('.' + P + '__app'), touch = app.querySelector('.' + P + '__touch');

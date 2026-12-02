@@ -64,9 +64,24 @@
   .pg-apps .pg-apps-hero__under .pg-apps-hero__cue { grid-column: 2; grid-row: 1; }
   .pg-apps .pg-apps-hero__under [data-hero-replay] { grid-column: 1; grid-row: 1; }
   .pg-apps .pg-apps-hero__under [data-hero-pause] { grid-column: 3; grid-row: 1; }
-  .pg-apps .pg-apps-hero { padding-top: var(--sp-3); }
-  .pg-apps .pg-apps-hero__wrap { margin-top: var(--sp-3); }
-  .pg-apps .pg-apps-hero__stage { gap: var(--sp-3); padding-top: var(--sp-3); }
+  /* first screen (v3 I-4): title, button, then the stage; the lead and the price note follow the stage. The two
+     wraps step aside (display: contents) so their children can be ordered; the section keeps the wrap gutters */
+  .pg-apps .pg-apps-hero {
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--sp-3);
+    padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  }
+  .pg-apps .pg-apps-hero__head, .pg-apps .pg-apps-hero__cta, .pg-apps .pg-apps-hero__wrap { display: contents; }
+  .pg-apps .pg-apps-hero .h-display { font-size: min(var(--fs-display), 9.2vw); }
+  .pg-apps .pg-apps-hero .btn-row { margin-top: var(--sp-4); }
+  .pg-apps .pg-apps-hero__stage { order: 1; gap: var(--sp-3); margin-top: var(--sp-4); padding-top: var(--sp-3); }
+  .pg-apps .pg-apps-hero .lead { order: 2; margin-top: var(--sp-6); }
+  .pg-apps .pg-apps-hero .note { order: 2; margin-top: var(--sp-2); }
+  .pg-apps .pg-apps-hero .pg-apps-plan, .pg-apps .pg-apps-hero__note { order: 3; }
+  /* two section paddings in a row (176px at 390) read as an empty screen on a phone; one is enough (v3 P-5) */
+  .pg-apps .section + .section { padding-top: 0; }
   .pg-apps .pg-apps-hero__phonebox { margin-left: auto; padding-top: 28px; }
   .pg-apps .pg-apps-paper { position: absolute; top: 0; left: 0; width: 180px; transform: rotate(-6deg); transform-origin: 0 0; }
   .pg-apps .pg-apps-paper .pf-wide { display: none; }
@@ -418,13 +433,17 @@
 }
 
 /* ================================================================ S3 phone and office */
-/* field-app's pair mode stacks phone over table below a 760px container (its own height), and sits side by side
-   at 760 and up, filling the height it is given */
+/* field-app's pair mode stacks phone over table below a 760px container (its own height, about 700px), and sits side
+   by side at 760 and up, filling the height it is given. Before it mounts the slot keeps that room (with script) */
 .pg-apps .pg-apps-pair__view { position: relative; container-type: inline-size; }
+.js .pg-apps .pg-apps-pair__slot:not(.is-mounted) { min-height: 700px; }
 @container (min-width: 760px) {
+  .js .pg-apps .pg-apps-pair__slot:not(.is-mounted) { min-height: 600px; }
   .pg-apps .pg-apps-pair__slot.is-mounted { height: 600px; }
 }
 .pg-apps .pg-apps-pair__more { margin-top: var(--sp-6); color: var(--ink-2); max-width: var(--measure); }
+/* the link ends the sentence: inline padding grows its touch area to 44px and leaves the lines where they are */
+.pg-apps .pg-apps-pair__more .link { padding-block: 11px; }
 
 /* ================================================================ S4 install */
 .pg-apps .pg-apps-install__steps { display: grid; gap: var(--sp-8); }
@@ -499,14 +518,15 @@
 /* ================================================================ S5 scenario */
 .pg-apps .pg-apps-scn__ex { color: var(--ink); }
 .pg-apps .pg-apps-scn__ex .tag-ex { margin-right: var(--sp-1); vertical-align: 2px; }
-/* day-compare sets its own height (about 390px wide, 760px on phones); before it mounts the slot keeps the room */
-.pg-apps .pg-apps-scn__slot:not(.is-mounted) { min-height: 380px; }
+/* day-compare sets its own height (about 390px wide, 760px on phones); before it mounts the slot keeps the room
+   (with script; without it the shell shows the short fallback) */
+.js .pg-apps .pg-apps-scn__slot:not(.is-mounted) { min-height: 380px; }
 .pg-apps .pg-apps-scn__below { margin-top: var(--sp-9); row-gap: var(--sp-7); align-items: start; }
 .pg-apps .pg-apps-scn__table caption .tag-ex { margin-right: var(--sp-2); }
 .pg-apps .pg-apps-scn__side p { max-width: var(--measure); color: var(--ink-2); font-size: var(--fs-lead); line-height: var(--lh-lead); }
 .pg-apps .pg-apps-scn__side strong { color: var(--ink); }
 @media (max-width: 767px) {
-  .pg-apps .pg-apps-scn__slot:not(.is-mounted) { min-height: 640px; }
+  .js .pg-apps .pg-apps-scn__slot:not(.is-mounted) { min-height: 640px; }
   .pg-apps .pg-apps-scn__table :is(td, th):first-child { width: 40%; }
 }
 
@@ -521,6 +541,8 @@
 .pg-apps .pg-apps-price__h { margin-bottom: var(--sp-4); }
 .pg-apps .pg-apps-price__bundle { display: grid; gap: var(--sp-4); justify-items: start; padding: var(--sp-7) var(--sp-6); border: var(--bw) solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
 .pg-apps .pg-apps-price__bundle .pg-apps-price__h { margin-bottom: 0; }
+/* a link on its own line: a 44px tall target (v3 P-10) */
+.pg-apps .pg-apps-price__bundle > .link { display: inline-block; padding-block: 11px; margin-block: -11px; }
 .pg-apps .pg-apps-price__bundle-lede { font-size: var(--fs-lead); line-height: var(--lh-lead); font-weight: 600; color: var(--ink); max-width: var(--measure); }
 .pg-apps .pg-apps-price__notes { display: grid; gap: var(--sp-8); align-content: start; }
 .pg-apps .pg-apps-price__run { display: grid; gap: var(--sp-3); }

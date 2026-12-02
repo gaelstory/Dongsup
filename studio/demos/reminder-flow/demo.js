@@ -134,6 +134,7 @@
 
       // ---- sheet (window)
       var w = dk.win(null, { title: '예약표' });
+      w.bar.querySelector('.tag-ex').innerHTML = '예시<span class="dm-reminder-flow__tagw">&nbsp;데이터</span>';   // 예시 alone on narrow bars (P-14)
       var t = sheet(dk);
       var box = dk.el('div', { class: 'dm-reminder-flow__box', tabindex: '0', 'aria-label': '예약표' }, [t.table]);
       var add = dk.el('button', { class: 'dk-btn dk-btn--primary dm-reminder-flow__add', type: 'button', text: '예약 한 줄 더하기' });
@@ -243,7 +244,7 @@
         }
         b._tr = tr;
         rowState(b);
-        if (fresh) { if (dk.reduced) dk.from(tr, { opacity: 0, duration: 0.15, ease: 'none' }); else tr.classList.add('dk-row--new'); }
+        if (fresh) { if (dk.reduced) dk.from(tr, { opacity: 0, duration: 0.15, ease: 'none' }); else tr.classList.add('dk-row--new'); revealRow(tr); }
         return tr;
       }
       function setSt(b, st) {
@@ -285,17 +286,17 @@
         if (b.st === 'sent') thread.appendChild(replies);
         view.scrollTop = view.scrollHeight;
       }
+      // the sheet's window follows the row that changes (the mini has no scrollbar; the box is overflow: hidden)
+      function revealRow(tr, top) {
+        if (!tr || !tr.isConnected) return;
+        var bx = box.getBoundingClientRect(), r = tr.getBoundingClientRect(), th = t.table.tHead.offsetHeight || 0;
+        if (top || r.top < bx.top + th) box.scrollTop += r.top - bx.top - th;
+        else if (r.bottom > bx.bottom) box.scrollTop += r.bottom - bx.bottom;
+      }
       function peek(up) {
         el.classList.toggle('is-peek', !!up);
         rows.forEach(function (b) { if (b._tr) b._tr.classList.toggle('is-selected', !!up && b === phoneWho); });
-        phoneCol.style.top = '';
-        if (up && phoneWho && phoneWho._tr && el.clientWidth < 560) {   // the row of this message stays in sight above the phone (P-8)
-          var r = phoneWho._tr.getBoundingClientRect(), bx = box.getBoundingClientRect();
-          box.scrollTop += r.top - bx.top - (t.table.tHead.offsetHeight || 0);
-          r = phoneWho._tr.getBoundingClientRect();
-          var gtop = grid.getBoundingClientRect().top;
-          phoneCol.style.top = Math.round(Math.min(r.bottom - gtop + 8, grid.clientHeight - 300)) + 'px';
-        }
+        if (up && phoneWho) revealRow(phoneWho._tr, el.clientWidth < 560);   // under 560 the reply sheet covers the lower rows: this one goes to the top
         if (up) view.scrollTop = view.scrollHeight;
         phoneBtn.setAttribute('aria-expanded', up ? 'true' : 'false');
         phoneBtn.setAttribute('aria-label', up ? '손님 휴대폰 닫기' : '손님 휴대폰 보기');
@@ -335,6 +336,7 @@
           setSt(b, 'sent');
         });
         var pick = list.filter(function (b) { return mine.indexOf(b) >= 0; })[0] || list.filter(function (b) { return b.reply !== 'ok'; })[0] || list[0];
+        revealRow(list[0]._tr, true);   // the rows that just got their reminder come into the window
         phoneWho = pick;
         drawPhone();
         if (!instant && !dk.reduced && G) {
@@ -437,13 +439,6 @@
         if (!add.disabled) return add;
         return again;
       }
-      function inPage(x) {   // full screen (P2): after a press, a hint that lands off the screen comes back into view
-        if (!root.contains(document.activeElement)) return;
-        setTimeout(function () {
-          var r = x.getBoundingClientRect();
-          if (r.height && (r.bottom > window.innerHeight || r.top < 0)) x.scrollIntoView({ block: 'nearest', behavior: dk.reduced ? 'auto' : 'smooth' });
-        }, 350);
-      }
       function hint() {
         clearTimeout(hintT);
         hintT = setTimeout(function () {
@@ -451,8 +446,7 @@
           var tg = pickHint();
           if (tg === hintOn && tg && tg.querySelector('.dk-hint')) return;
           hintOn = tg;
-          dk.hint(tg);
-          if (tg && full) inPage(tg);
+          dk.hint(tg);   // full screen: the kit scrolls an off-screen hint into view (SHELL-CONTRACT 6c)
           if (tg && !p.screen.contains(tg)) { var sc = box.contains(tg) ? box : null; if (sc) { var r = tg.getBoundingClientRect(), bx = sc.getBoundingClientRect(); if (r.bottom > bx.bottom) sc.scrollTop += r.bottom - bx.bottom + 8; } }
         }, 0);
       }

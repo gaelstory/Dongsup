@@ -250,3 +250,15 @@
 .dm-owner-dashboard--poster .dk-figure--lg { font-size: var(--fs-h2); line-height: var(--lh-h2); }
 .dm-owner-dashboard--poster :is(.dm-owner-dashboard__fa, .dm-owner-dashboard__fb, .dm-owner-dashboard__op) { display: none; }
 .dm-owner-dashboard--poster .dm-owner-dashboard__plot { position: relative; inset: auto; height: 72px; border-bottom: var(--bw) solid var(--line-strong); }
+
+/* ---------------------------------------------------------------- mini (contract v3): natural height under 520px on phones */
+.demo-root[data-mode="mini"] > .dm-owner-dashboard { height: auto; }
+.dm-owner-dashboard.is-mini .dm-owner-dashboard__rst { min-height: 44px; }   /* every row as tall as one with a button: the list keeps its height */
+.dm-owner-dashboard.is-mini .dm-owner-dashboard__a4 { overflow: hidden; }   /* the report is a picture of a page: no inner scroll in a mini */
+@container dk (max-width: 767px) {   /* phones and small tablets: the equation and the receivables, one column, the chart waits for the full screen */
+  .dm-owner-dashboard.is-mini .dm-owner-dashboard__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "fig" "recv"; gap: var(--sp-2); padding: var(--sp-3); }
+  .dm-owner-dashboard.is-mini .dm-owner-dashboard__chart { display: none; }
+  .dm-owner-dashboard.is-mini .dm-owner-dashboard__recvs { gap: var(--sp-1); }
+}
+@container dk (max-width: 359px) { .dm-owner-dashboard__tagw { display: none; } }
+@container dk (max-width: 319px) { .dm-owner-dashboard.is-mini .dm-owner-dashboard__rst { min-height: calc(44px + 24px + var(--sp-2)); } }   /* the chip and the button stack here */

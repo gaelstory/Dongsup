@@ -1,7 +1,5 @@
-/* 손덜 데모 field-app: 현장 접수 앱 (PLAN-v2.md 5.7). Phone app (오늘, 새 접수, 완료, 상세, 완료 안내) and, in pair/full
-	 mode, the office table it feeds. All data invented (예시). opts: mode mini|pair|full, frame:false (use the host's phone
-	 screen), auto:false (no first lap), screen:'form' (open on 새 접수), prefill:true (새 접수 filled, no lap), pause:false
-	 (no own pause button: the host has one), seedJob (pair/full: one more job on top, see mount). Events: submit, status, sent. */
+/* 손덜 데모 field-app: 현장 접수 앱 (PLAN-v2.md 5.7), phone + (pair/full) office table. Data invented (예시).
+	 opts: mode, frame:false (host's phone), auto:false, screen:'form', prefill:true, pause:false, seedJob (see mount). */
 (function () {
 	'use strict';
 	var S = window.Sondeol;
@@ -646,7 +644,7 @@
 		}
 		var app = createApp({ host: col, dk: dk, st: st, frame: !bare, width: duo ? 300 : null, office: office, clock: clock, restart: restart, h: mode === 'full' ? 'h2' : 'h3', quiet: function () { return lapOn; } });
 		var status = el('div', { class: cl('status') });
-		if (opts.pause === false) { /* host has its own */ }
+		if (opts.pause === false) {}
 		else if (bare) { status.classList.add((parseFloat(getComputedStyle(slot).paddingTop) || 0) >= 40 ? cl('status--up') : cl('status--in')); col.appendChild(status); }
 		else app.screen.appendChild(status);
 		if (REF && REF.has(slot)) { REF.delete(slot); app.tabs[st.tab].focus({ preventScroll: true }); }

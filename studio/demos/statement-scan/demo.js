@@ -163,6 +163,7 @@
       var el = dk.el('div', { class: 'dm-statement-scan' + (full ? ' is-full dk-free' : '') });
       root.appendChild(el);
       var a = dk.app(el, { title: '거래명세서 읽기' });
+      a.bar.querySelector('.tag-ex').innerHTML = '예시<span class="dm-statement-scan__tagw">&nbsp;데이터</span>';   // 예시 alone on narrow bars (P-14)
 
       var seg = null;
       if (full) {
@@ -176,7 +177,7 @@
       var desk = dk.el('div', { class: 'dm-statement-scan__desk' });
       var status = dk.el('p', { class: 'dm-statement-scan__status', 'aria-live': 'polite' });
       var resTitle = dk.el('p', { class: 'dm-statement-scan__h', text: '읽은 결과' });
-      var box = dk.el('div', { class: 'dm-statement-scan__box', tabindex: '0', 'aria-label': '읽은 결과 표' });
+      var box = dk.el('div', { class: 'dm-statement-scan__box', tabindex: full ? '0' : null, 'aria-label': full ? '읽은 결과 표' : null });   // the mini has nothing to scroll by hand
       var res = dk.el('div', { class: 'dm-statement-scan__res' }, [dk.el('div', { class: 'dm-statement-scan__reshead' }, [resTitle, status]), box]);
       var ask = dk.el('div', { class: 'dm-statement-scan__ask', role: 'group', 'aria-label': '확인할 칸' });
       var grid = dk.el('div', { class: 'dm-statement-scan__grid' }, [desk, res, ask]);
@@ -273,7 +274,7 @@
         var w = pp.el.offsetWidth, s = w / 300;
         var dh = desk.clientHeight || (q ? 120 : 210);
         var ty, z = 1;
-        if (q) { z = 1.35; ty = dh / 2 - (pp.rowY(q.row) + 13) * s * z; }
+        if (q) { z = Math.max(1.35, 14.5 / (13 * s)); ty = dh / 2 - (pp.rowY(q.row) + 13) * s * z; }   // the asked figures read at 14px or more (P-14)
         else ty = 10 - (TOP - 30) * s;
         pp.el.style.transform = 'translateY(' + ty.toFixed(1) + 'px) scale(' + z + ') rotate(-2deg)';
       }
@@ -313,7 +314,7 @@
             var d = tr.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom;
             if (d > 0) box.scrollTop += d + 4;
           }
-        }
+        } else if (!full) box.scrollTop = st.phase === 'saved' ? 0 : box.scrollHeight;   // mini: the window shows the newest rows (the book lists them first)
         hint();
       }
       var errEl = null, optBtns = [];
@@ -551,13 +552,6 @@
           sc = sc.parentElement;
         }
       }
-      function inPage(x) {   // full screen (P2): after a press, a hint that lands off the screen comes back into view
-        if (!root.contains(document.activeElement)) return;
-        setTimeout(function () {
-          var r = x.getBoundingClientRect();
-          if (r.height && (r.bottom > window.innerHeight || r.top < 0)) x.scrollIntoView({ block: 'nearest', behavior: dk.reduced ? 'auto' : 'smooth' });
-        }, 350);
-      }
       function hint() {
         clearTimeout(hintT);
         hintT = setTimeout(function () {
@@ -565,8 +559,7 @@
           var tg = pick();
           if (tg === hintOn && tg && tg.querySelector('.dk-hint')) return;
           hintOn = tg;
-          dk.hint(tg);
-          if (tg && full) inPage(tg);
+          dk.hint(tg);   // full screen: the kit scrolls an off-screen hint into view (SHELL-CONTRACT 6c)
           if (tg) reveal(tg);
         }, 0);
       }

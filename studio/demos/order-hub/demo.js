@@ -139,7 +139,7 @@
       var el = dk.el('div', { class: 'dm-order-hub' + (full ? ' is-full' : '') });
       root.appendChild(el);
       var a = dk.app(el, { title: '통합 주문표' });
-      a.bar.querySelector('.tag-ex').innerHTML = '예시<span class="dm-order-hub__tagw"> 데이터</span>';   // 예시 alone on narrow bars, so the title is never cut (P-14)
+      a.bar.querySelector('.tag-ex').innerHTML = '예시<span class="dm-order-hub__tagw">&nbsp;데이터</span>';   // 예시 alone on narrow bars, so the title is never cut (P-14)
 
       // ---- sources (들어오는 곳)
       var srcCount = {};
@@ -311,10 +311,17 @@
           if (!tr || root.clientWidth >= 1000) return;   // wide: the draft sits beside the stock column
           if (tr.getBoundingClientRect().bottom <= a.body.getBoundingClientRect().bottom - drawer.offsetHeight) return;
         }
-        var y0 = stock.getBoundingClientRect().top;
+        // the sources fade and the stock and table slide up over their place: the mini keeps its height (contract v3)
         el.classList.toggle('is-draft', on);
-        var dy = y0 - stock.getBoundingClientRect().top;
-        if (dy && !dk.reduced) dk.from([stock, main], { y: dy, duration: 0.3, ease: 'out' });
+        var dy = on ? -(srcs.offsetHeight + (parseFloat(getComputedStyle(grid).rowGap) || 0)) : 0;
+        if (G && !dk.reduced) {
+          dk.to([stock, main], { y: dy, duration: 0.3, ease: 'out', overwrite: true });
+          dk.to(srcs, { opacity: on ? 0 : 1, duration: 0.2, ease: 'out', overwrite: true });
+        } else {
+          stock.style.transform = main.style.transform = dy ? 'translateY(' + dy + 'px)' : '';
+          srcs.style.opacity = on ? '0' : '';
+        }
+        srcs.style.visibility = on ? 'hidden' : '';
       }
 
       // a cobalt line from the new row to its stock bar and a floating "-3"; orange when the line is crossed

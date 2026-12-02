@@ -1,6 +1,6 @@
 /* reminder-flow (PLAN-v2.md 5.4): the sheet, the clock and the phone sit on the stage (the host's dark surface).
    Every value comes from the site tokens; text on the stage uses the surface context (--c-text*).
-     < 560   clock strip, sheet; the phone rises from the bottom over the sheet when a message arrives
+     < 560   clock strip, sheet; a reply sheet rises above the sheet's buttons when a message arrives
      560-819 clock strip, sheet | phone
      >= 820  sheet | clock | phone */
 
@@ -109,36 +109,39 @@
 @container dk (min-width: 820px) { .dm-reminder-flow__fields { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .dm-reminder-flow__dact { display: flex; justify-content: flex-end; gap: var(--sp-2); }
 
-/* ---------------------------------------------------------------- phone */
-.dm-reminder-flow__phone {
-  --dk-screen-w: 228px;
-  grid-area: phone;
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(44px + 2 * var(--sp-2) + var(--bw));
-  z-index: 6;
-  height: auto;
-  top: calc(100% - 344px);
-  padding-top: var(--sp-4);
-  overflow: hidden;
-  border-radius: var(--r-md) var(--r-md) 0 0;
-  background: var(--scrim);
-  transform: translateY(110%);
-  visibility: hidden;
-  transition: transform var(--t-menu) var(--ease-out), visibility 0s linear var(--t-menu);
-}
-.dm-reminder-flow.is-peek .dm-reminder-flow__phone { transform: none; visibility: visible; transition: transform var(--t-panel) var(--ease-drawer), visibility 0s; }
-.dm-reminder-flow__phone .dk-phone--fit { height: calc(100% + 120px); min-height: 0; }   /* runs past the edge; its view scrolls */
-@container dk (min-width: 560px) {
-  .dm-reminder-flow__phone { position: relative; inset: auto !important; z-index: auto; height: auto; padding: 0; overflow: visible; border-radius: 0; background: none; transform: none; visibility: visible; transition: none; }
-  .dm-reminder-flow__phone .dk-phone--fit { height: calc(100% - 2 * var(--dk-bezel)); min-height: 0; }
-}
+/* ---------------------------------------------------------------- the customer's phone
+   >= 560: a phone picture beside the sheet. Under 560px a sheet rises above the button row instead (I-6): the
+   reminder, the reply and the two reply buttons, its own height, never over the buttons. */
+.dm-reminder-flow__phone { --dk-screen-w: 228px; grid-area: phone; position: relative; min-width: 0; }
+.dm-reminder-flow__phone .dk-phone--fit { height: calc(100% - 2 * var(--dk-bezel)); min-height: 0; }
 @container dk (min-width: 820px) { .dm-reminder-flow__phone { --dk-screen-w: 236px; } }
 .dm-reminder-flow__phone .dk-phone__tag { left: var(--sp-2); }
 @container dk (max-width: 559px) {
-  .dm-reminder-flow__phone .dm-reminder-flow__phead { display: none; }   /* the highlighted row names the customer */
-  .dm-reminder-flow__phone .dk-phone__view { padding-bottom: calc(120px + var(--dk-bezel) + var(--sp-3)); }   /* the replies stop above the edge (P4) */
+  .dm-reminder-flow__phone {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(44px + 2 * var(--sp-2) + var(--bw));   /* the sheet's button row stays free */
+    z-index: 6;
+    max-height: 70%;
+    overflow: hidden;
+    padding: var(--sp-3) var(--sp-3) var(--sp-3);
+    border-radius: var(--r-md) var(--r-md) 0 0;
+    background: var(--surface);
+    box-shadow: var(--sh-sheet);
+    opacity: 0;
+    transform: translateY(var(--sp-4));
+    visibility: hidden;
+    transition: opacity var(--t-menu) var(--ease-out), transform var(--t-menu) var(--ease-out), visibility 0s linear var(--t-menu);
+  }
+  .dm-reminder-flow.is-peek .dm-reminder-flow__phone { opacity: 1; transform: none; visibility: visible; transition: opacity var(--t-panel) var(--ease-drawer), transform var(--t-panel) var(--ease-drawer), visibility 0s; }
+  .dm-reminder-flow__phone .dk-phone { display: block; width: auto; max-width: none; height: auto; max-height: none; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .dm-reminder-flow__phone .dk-phone__screen { aspect-ratio: auto; padding-top: 0; border-radius: 0; overflow: visible; background: none; }
+  .dm-reminder-flow__phone .dk-phone__island, .dm-reminder-flow__phone .dk-phone__tools { display: none; }
+  .dm-reminder-flow__phone .dk-phone__tag { top: 0; right: 0; left: auto; }
+  .dm-reminder-flow__phone .dm-reminder-flow__phead { min-height: 0; padding: 0 var(--sp-8) var(--sp-2) 0; }
+  .dm-reminder-flow__phone .dm-reminder-flow__pname { display: flex; flex-wrap: wrap; gap: 0 var(--sp-2); }
+  .dm-reminder-flow__phone .dk-phone__view { flex: none; height: auto; overflow: visible; padding: var(--sp-2) 0 0; }
 }
 .dm-reminder-flow__phead { flex: none; padding-top: var(--sp-1); border-bottom: var(--bw) solid var(--line); }
 .dm-reminder-flow__pname { display: grid; line-height: var(--lh-small); }
@@ -148,6 +151,12 @@
 .dm-reminder-flow__replies { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); margin-top: var(--sp-1); }
 .dm-reminder-flow__replies .dk-btn { flex: 1 1 auto; padding: 0 var(--sp-3); font-size: var(--fs-small); }
 .dm-reminder-flow__empty { margin-top: var(--sp-6); color: var(--ink-3); font-size: var(--fs-small); line-height: var(--lh-small); text-align: center; }
+
+/* ---------------------------------------------------------------- mini (contract v3): natural height, no inner scroller
+   The sheet is a window of four rows (overflow hidden); the script moves it to the row that changes. */
+.demo-root[data-mode="mini"] > .dm-reminder-flow, .demo-root[data-mode="mini"] .dm-reminder-flow__grid { height: auto; }
+.demo-root[data-mode="mini"] .dm-reminder-flow__box { flex: none; height: 272px; overflow: hidden; }
+@container dk (max-width: 359px) { .dm-reminder-flow__tagw { display: none; } }
 
 /* ---------------------------------------------------------------- full: message and sent log */
 .dm-reminder-flow__more { height: auto; }
@@ -167,7 +176,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   @container dk (max-width: 559px) {
-    .dm-reminder-flow__phone { transform: none; opacity: 0; transition: opacity var(--t-exit) var(--ease-out), visibility 0s linear var(--t-exit) !important; }
-    .dm-reminder-flow.is-peek .dm-reminder-flow__phone { opacity: 1; transition: opacity var(--t-exit) var(--ease-out), visibility 0s !important; }
+    .dm-reminder-flow__phone, .dm-reminder-flow.is-peek .dm-reminder-flow__phone { transform: none; transition-property: opacity, visibility !important; transition-duration: var(--t-exit), 0s !important; }
   }
 }

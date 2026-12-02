@@ -482,5 +482,6 @@ html.js .pg-home__heroctl { display: flex; flex-wrap: nowrap; gap: var(--sp-2); 
 }
 /* P-11: narrow boards keep whole words instead of "배송 출발…" and "대…" */
 @container board (max-width: 340px) { .board__rows--log li > span:last-child { display: none; } }
-@container board (max-width: 290px) { .board__card[data-card="order"] .board__rows li > span:last-child { display: none; } }
+@container board (max-width: 310px) { .board__card[data-card="order"] .board__rows li > span:last-child { display: none; } }
+@container board (max-width: 250px) { .board__dot { display: none; } }
 .pg-home__stage .stage__label { flex-wrap: wrap; }

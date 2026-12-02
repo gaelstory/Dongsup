@@ -23,7 +23,7 @@
 .dm-approval-app__screen.is-under { transform: translateX(-24%); transition: transform var(--t-panel) var(--ease-drawer), visibility 0s; }
 .dm-approval-app .dk-slide { z-index: 2; box-shadow: var(--sh-lg); }
 .dm-approval-app .is-drag { transition: none !important; }
-.dm-approval-app__edge { position: absolute; top: 52px; bottom: 0; left: 0; z-index: 3; width: 20px; touch-action: none; cursor: grab; }
+.dm-approval-app__edge { position: absolute; top: 52px; bottom: 0; left: 0; z-index: 3; width: 16px; touch-action: pan-y; cursor: grab; }
 .dm-approval-app__app > .dk-toast { z-index: 11; }
 
 .dm-approval-app__status { position: absolute; top: 0; right: var(--sp-2); z-index: 4; display: flex; align-items: center; height: 44px; }
@@ -171,3 +171,11 @@
   .dm-approval-app__scrim { transition-property: opacity, visibility !important; transition-duration: 150ms !important; }
 }
 .dm-approval-app .dk-tabbar__item[aria-current="true"] { color: var(--brand); font-weight: 600; }
+/* mini (contract v3): every phone screen fits its view */
+.dm-approval-app--m .dm-approval-app__row { min-height: 52px; padding-block: var(--sp-1); }
+.dm-approval-app--m .dm-approval-app__form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3) var(--sp-2); align-content: start; padding-bottom: var(--sp-2); }
+.dm-approval-app--m .dm-approval-app__form > * { margin: 0; }
+.dm-approval-app--m .dm-approval-app__form > :nth-child(3n+1) { grid-column: 1 / -1; }
+.dm-approval-app--m .dm-approval-app__shot { width: 48px; height: 48px; }
+.dm-approval-app--m .dm-approval-app__who, .dm-approval-app--m .dm-approval-app__sec, .dm-approval-app--m .dm-approval-app__rcrow, .dm-approval-app--m .dm-approval-app__shot-t,
+.dm-approval-app--m .dm-approval-app__form > :nth-child(3n+1) > .dk-label { display: none; }

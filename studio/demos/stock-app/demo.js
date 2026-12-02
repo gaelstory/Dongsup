@@ -245,7 +245,7 @@
 					doc.removeEventListener('pointermove', move); doc.removeEventListener('pointerup', up); doc.removeEventListener('pointercancel', up);
 					if (!go) return;
 					var v = (last[0] - prev[0]) / Math.max(1, last[1] - prev[1]) * 1000;
-					var end = dx + v / 1000 * 0.998 / (1 - 0.998);   // where the flick would come to rest
+					var end = dx + v / 1000 * 0.998 / (1 - 0.998);
 					slide.classList.remove('is-drag'); under.classList.remove('is-drag');
 					slide.style.transform = ''; under.style.transform = '';
 					if (end > w / 2) { pop(); hintNext(); }
@@ -354,13 +354,14 @@
 				if (f.qty < 1) msg = '수량을 1개 이상 적어 주세요.';
 				else if (f.qty > it.wh[f.wh]) msg = WH[f.wh] + '에는 ' + n(it.wh[f.wh]) + '개까지 있습니다.';
 				qty.setAttribute('aria-invalid', msg ? 'true' : 'false');
-				if (!quiet || msg !== err.textContent) err.textContent = msg;
+				var m = msg || (f.tried && !f.partner ? '거래처를 골라 주세요.' : '');
+				if (!quiet || m !== err.textContent) err.textContent = m;
+				if (m) body.scrollTop = 1e4;   // mini: keep the error in view
 				return msg;
 			}
 			function submit() {
-				var msg = check() || (f.partner ? '' : '거래처를 골라 주세요.');
-				err.textContent = msg;
-				if (msg) { hintNext(); return; }
+				f.tried = true;
+				if (check() || !f.partner) { hintNext(); return; }
 				request(f);
 			}
 			var body = el('div', { class: P + '__sbody' }, [
@@ -403,7 +404,7 @@
 				function move(ev) {
 					prev = last; last = [ev.clientY, ev.timeStamp];
 					var raw = ev.clientY - y0;
-					dy = raw >= 0 ? raw : -Math.pow(-raw, 0.7);   // resist pulling past the top
+					dy = raw >= 0 ? raw : -Math.pow(-raw, 0.7);
 					sheet.style.transform = 'translateY(' + dy + 'px)';
 				}
 				function up() {
@@ -687,7 +688,7 @@
 		}
 		var app = createApp({
 			host: col, dk: dk, st: st, frame: !bare, width: mode === 'mini' ? null : 300, clock: clock, desk: !!desk, restart: restart, h: mode === 'full' ? 'h2' : 'h3',
-			quiet: function () { return lapOn; },
+			quiet: function () { return lapOn || deskTurn(); },   // desk's turn
 			onRequest: function (r) {
 				if (desk) {
 					travel(false).then(function () {
@@ -696,7 +697,6 @@
 					});
 					return;
 				}
-				// no warehouse on screen: the warehouse answers by itself
 				dk.wait(2400).then(function () { app.setStatus(r, 'prep'); return dk.wait(4200); }).then(function () { app.setStatus(r, 'out'); });
 			}
 		});
@@ -709,12 +709,12 @@
 				travel(true).then(function () { app.setStatus(r, next); hint(); if (had && !desk.buttons[r.id]) app.focusNext(); });
 			};
 		}
+		function mine() { return st.reqs.filter(function (r) { return r.id === st.last; })[0]; }
+		function deskTurn() { var m = mine(); return !!(desk && m && m.status !== 'out' && !st.sheet); }
 		function hint() {
 			if (lapOn) return;
-			var mine = null;
-			st.reqs.forEach(function (r) { if (r.id === st.last) mine = r; });
-			if (desk && mine && mine.status !== 'out' && desk.buttons[mine.id] && !st.sheet) { dk.hint(desk.buttons[mine.id]); return; }
-			app.hintNext();
+			if (!deskTurn()) app.hintNext();
+			else if (desk.buttons[mine().id]) dk.hint(desk.buttons[mine().id]);
 		}
 		var status = el('div', { class: P + '__status' });
 		if (opts.pause === false) { /* host has its own */ }

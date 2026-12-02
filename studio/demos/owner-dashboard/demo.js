@@ -104,6 +104,7 @@
       var el = dk.el('div', { class: 'dm-owner-dashboard' + (full ? ' is-full' : ' is-mini') });   // mini: the equation, the chart and three rows of 받을 돈 (P1)
       root.appendChild(el);
       var a = dk.app(el, { title: '사장님 현황' });
+      a.bar.querySelector('.tag-ex').innerHTML = '예시<span class="dm-owner-dashboard__tagw">&nbsp;데이터</span>';   // 예시 alone on narrow bars (P-14)
       var nm = 'dm-od-p' + uid;
       var seg = dk.html('<div class="seg seg--sm" role="radiogroup" aria-label="기간">' + [['week', '이번 주'], ['month', '이번 달'], ['q', '석 달']].map(function (x) {
         return '<label class="seg__item"><input type="radio" name="' + nm + '" value="' + x[0] + '"' + (x[0] === per ? ' checked' : '') + '><span>' + x[1] + '</span></label>';
@@ -262,10 +263,10 @@
         recvSum.appendChild(dk.el('span', null, ['합계 ', dk.el('b', { text: S.dk.won(tot) })]));
         recvSum.appendChild(dk.el('span', { class: 'dk-muted', text: '기한 지난 곳 ' + late.length + '곳, ' + S.dk.won(late.reduce(function (s, r) { return s + r.won; }, 0)) }));
       }
-      function clipRecv() {   // mini: the list shows its first three rows; the fourth waits under the edge
+      function clipRecv() {   // mini: the list shows its first rows (two on phones, one at 320px, so the mini stays under 520px); the rest wait under the edge
         if (full) return 0;
         var h = 0;
-        Array.prototype.slice.call(recvList.children, 0, 3).forEach(function (li) { h += li.offsetHeight; });
+        Array.prototype.slice.call(recvList.children, 0, el.clientWidth < 320 ? 1 : el.clientWidth < 768 ? 2 : 3).forEach(function (li) { h += li.offsetHeight; });
         recvList.style.maxHeight = h ? h + 1 + 'px' : '';
         return h + 1;
       }

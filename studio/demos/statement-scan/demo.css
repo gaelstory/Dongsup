@@ -137,7 +137,7 @@
 .dm-statement-scan__ask .dk-error:empty { display: none; }
 
 /* ---------------------------------------------------------------- footer */
-.dm-statement-scan__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-3); flex: none; padding: var(--sp-3); border-top: var(--bw) solid var(--line); }
+.dm-statement-scan__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-3); flex: none; padding: var(--sp-3); border-top: var(--bw) solid var(--line); }
 @container dk (min-width: 560px) { .dm-statement-scan__foot { padding: var(--sp-3) var(--sp-4); } }
 .dm-statement-scan__sum { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0 var(--sp-2); align-items: center; font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; }
 .dm-statement-scan__sumlab { grid-column: 1 / -1; }
@@ -160,7 +160,7 @@
   .dm-statement-scan__oks { display: none; }
 }
 .dm-statement-scan__sum { position: relative; }
-.dm-statement-scan__btns { display: flex; gap: var(--sp-2); }
+.dm-statement-scan__btns { display: flex; gap: var(--sp-2); margin-left: auto; }
 .dm-statement-scan__again { width: 44px; padding: 0; }
 .dm-statement-scan__again svg { width: 18px; height: 18px; }
 .dm-statement-scan__againtx { display: none; }
@@ -199,3 +199,21 @@
 .dm-statement-scan__prow { display: flex; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-1) var(--sp-2); border-radius: var(--r-xs); color: var(--ink); font-size: var(--fs-small); line-height: var(--lh-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dm-statement-scan__pcard .dk-chip { margin-top: var(--sp-1); }
 .dm-statement-scan__ptag { position: absolute; bottom: var(--sp-3); left: var(--sp-3); }
+
+/* ---------------------------------------------------------------- mini (contract v3): one height through the whole read, no inner scroller
+   The paper band and a work area of fixed height; the result table is a window on its newest rows and a question
+   takes the work area while it waits (the paper keeps the asked figure in view). */
+.demo-root[data-mode="mini"] > .dm-statement-scan { height: auto; }
+.demo-root[data-mode="mini"] > .dm-statement-scan .dm-statement-scan__grid { flex: none; grid-template-columns: minmax(0, 1fr); grid-template-rows: 140px 240px; grid-template-areas: "paper" "res"; }
+.demo-root[data-mode="mini"] .dm-statement-scan__box { overflow: hidden; }
+.demo-root[data-mode="mini"] .dm-statement-scan__ask { grid-area: res; z-index: 2; margin: 0; padding: var(--sp-3); border: 0; background: var(--surface); align-content: start; }
+.demo-root[data-mode="mini"] .dm-statement-scan__ask.is-note { display: none; }
+@container dk (min-width: 560px) {
+  .demo-root[data-mode="mini"] > .dm-statement-scan .dm-statement-scan__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: 300px; grid-template-areas: "paper res"; }
+  .demo-root[data-mode="mini"] .dm-statement-scan__ask { padding: var(--sp-4); }
+}
+@container dk (max-width: 359px) {
+  .dm-statement-scan__tagw { display: none; }
+  .dm-statement-scan__foot { gap: var(--sp-2); padding-inline: var(--sp-2); }   /* 320px phones: total, 다시 and 저장 still share one line; narrower, the buttons wrap (I-7) */
+  .demo-root[data-mode="mini"] .dm-statement-scan__res .dm-statement-scan__h { display: none; }   /* the status line alone, on one line */
+}

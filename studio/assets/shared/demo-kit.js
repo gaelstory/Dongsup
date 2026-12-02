@@ -301,12 +301,15 @@
   function follow(el) {
     if (!doc.body.classList.contains('dk-page') || !el.closest('.demo-slot[data-mode="full"]')) return;
     if (Date.now() - handAt < 600) return;
-    requestAnimationFrame(function () {
-      if (!el.isConnected || Date.now() - handAt < 600) return;
+    var t0 = Date.now();
+    function go() {
+      if (!el.isConnected || !el.classList.contains('dk-hinted') || handAt > t0 - 600 && Date.now() - handAt < 600) return;
       var r = el.getBoundingClientRect(), vh = window.innerHeight || doc.documentElement.clientHeight;
       if (r.top >= 110 && r.bottom <= vh - 24) return;
       try { el.scrollIntoView({ block: 'center', behavior: S.reduced ? 'auto' : 'smooth' }); } catch (err) { el.scrollIntoView(); }
-    });
+    }
+    requestAnimationFrame(go);
+    setTimeout(go, 700);     // once more after drawers and windows have finished moving the control
   }
   function $$within(root, sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); }
   // dk.reveal(el): bring el into view inside the nearest inner scroll box only; the page itself never scrolls

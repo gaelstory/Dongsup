@@ -852,8 +852,9 @@
       }).observe(stage);
     }
 
-    // the first assembly waits until half the phone screen is on screen; until then the phone shows the blueprint
-    var armIO = null;
+    // the first assembly waits until most of the phone screen's upper half is on screen (45% of it: a 664px-tall phone
+    // shows 47% on load, the header, title and button above it); until then the phone shows the blueprint
+    var armIO = null, GATE = 0.45;
     function visibleShare() {
       var r = screen.getBoundingClientRect(), vh = window.innerHeight || doc.documentElement.clientHeight;
       return r.height ? Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0)) / r.height : 0;
@@ -863,7 +864,7 @@
       if (armIO) { armIO.disconnect(); armIO = null; }
       var Gx = gs();
       if (reduced || !Gx) { start(cur, 'init'); return; }
-      if (visibleShare() >= 0.5) { start(cur, 'first'); return; }
+      if (visibleShare() >= GATE) { start(cur, 'first'); return; }
       gen++;
       clearFly();
       unmount();
@@ -873,11 +874,11 @@
       started = false;
       if (!('IntersectionObserver' in window)) { start(cur, 'armed'); return; }
       armIO = new IntersectionObserver(function (en) {
-        if (started || !en[0] || en[0].intersectionRatio < 0.5) return;
+        if (started || !en[0] || en[0].intersectionRatio < GATE) return;
         armIO.disconnect();
         armIO = null;
         start(cur, 'armed');
-      }, { threshold: [0, 0.5] });
+      }, { threshold: [0, GATE] });
       armIO.observe(screen);
     }
     if (gs() && S.mm && S.mm.add) {

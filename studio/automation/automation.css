@@ -504,12 +504,17 @@
   .pg-automation .am-bubble:not(:last-child) { display: none; }
   .pg-automation .am-count { align-content: center; }
 }
+@media (max-width: 959px) {
+  /* manual-mode notes hang below the panel into the row gap (two lines on narrow phones still clear the next heading) */
+  .pg-automation .am-tag { top: calc(100% - var(--sp-2)); bottom: auto; }
+}
 @media (max-width: 399px) {
   .pg-automation .am-line--inv > span:first-child { display: none; }
 }
 @media (max-width: 359px) {
-  .pg-automation .am-map { grid-template-rows: 156px 196px 120px; }
-  .pg-automation .am-screen { height: 132px; }
+  .pg-automation .am-map { grid-template-rows: 156px 216px 120px; }
+  .pg-automation .am-screen { height: 152px; }
+  .pg-automation .am-bubble .am-nb { white-space: normal; }
   .pg-automation .am-st--settle .am-kicker { position: static; }
   .pg-automation .am-fig--won b { font-size: var(--fs-ui); line-height: var(--lh-ui); }
 }
