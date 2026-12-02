@@ -104,7 +104,7 @@
       '<span class="pg-apps-ui__amt"><span class="pg-apps-ui__amt-n">' + qty + '</span>' + (low ? chip('부족', 'warn') : '') + '</span></div>';
   }
   function reqRow(who, sub, amount) {
-    return '<div class="dk-list__item pg-apps-ui__row"><span class="pg-apps-ui__av">' + who.charAt(0) + '</span>' +
+    return '<div class="dk-list__item pg-apps-ui__row pg-apps-ui__row--req"><span class="pg-apps-ui__av">' + who.charAt(0) + '</span>' +
       '<span class="dk-list__main"><span class="dk-list__title">' + who + '</span><span class="dk-list__sub">' + sub + '</span></span>' +
       '<span class="pg-apps-ui__amt"><span class="pg-apps-ui__amt-n">' + amount + '</span></span></div>';
   }
@@ -115,7 +115,8 @@
   }
 
   /* ================================================================ the three apps
-     part = [id, paper source or null, html, zone]; zone: top (above the view), view (a form field, 16px apart),
+     part = [id, paper source or null, html, zone]; zone: top (above the view), view (a form field, 16px apart; in a
+     two-column form it spans both columns and drops its label, as the demos' compact mini forms do), half (one column),
      row (a full-width list row), foot (the fixed bottom). Parts with a source fly in from the paper. */
   var APPS = {
     field: {
@@ -139,8 +140,8 @@
       screens: [
         { name: '새 접수', line: '고객, 주소, 증상, 사진을 한 화면에서 받습니다', tab: 1, parts: [
           ['head', 'title', nav('새 접수'), 'top'],
-          ['name', 'name', field('고객명', input('조우진'))],
-          ['addr', 'addr', field('주소', input('○○동 3-9'))],
+          ['name', 'name', field('고객명', input('조우진')), 'half'],
+          ['addr', 'addr', field('주소', input('○○동 3-9')), 'half'],
           ['issue', 'issue', field('증상', opts(['온수 안 나옴', '소음', '누수', '정기 점검'], 2, 2))],
           ['photo', 'photo', field('사진', photo(PIC.boiler, '사진 1장'))],
           ['submit', null, btn('접수하기', true), 'foot']
@@ -169,11 +170,10 @@
         return '<div class="pf-sheet pf-sheet--top pf-sheet--ledger">' +
           src('title', 'pf-title', '<span class="pf-name">재고 대장</span><span class="pf-date">' + hand('11월') + '</span>') +
           '<div class="pf-ledger"><div class="pf-lhead"><span>품목</span><span>수량</span></div>' +
-          src('r1', 'pf-lrow', hand('PVC 파이프 25mm') + hand('240', 'pf-qty')) +
-          src('r2', 'pf-lrow', hand('엘보 25mm') + hand('1,120', 'pf-qty')) +
-          src('r3', 'pf-lrow', hand('실리콘(백색)') + hand('86', 'pf-qty')) +
-          src('r4', 'pf-lrow', hand('보온재 2m') + '<span class="pf-qty pf-circled">' + hand('34') + '</span>') +
-          src('r5', 'pf-lrow', hand('볼밸브 20A') + hand('152', 'pf-qty')) +
+          src('r1', 'pf-lrow', hand('볼밸브 20A') + hand('152', 'pf-qty')) +
+          src('r2', 'pf-lrow', hand('보온재 2m') + '<span class="pf-qty pf-circled">' + hand('34') + '</span>') +
+          src('r3', 'pf-lrow', hand('PVC 파이프 25mm') + hand('240', 'pf-qty')) +
+          src('r4', 'pf-lrow', hand('엘보 25mm') + hand('1,120', 'pf-qty')) +
           '</div>' +
           src('memo', 'pf-memo', '<span class="pf-label">출고</span>' + hand('새길설비 볼밸브 20개'), true) +
           '<div class="pf-postit pf-wide">' + src('n1', 'pf-note', hand('본사 102, 2창고 50')) + src('n2', 'pf-note', hand('12/3 200개 입고')) + '</div>' +
@@ -183,14 +183,10 @@
         { name: '재고 조회', line: '품목을 찾아 수량을 바로 봅니다', tab: 0, parts: [
           ['head', 'title', lhead('stock', '재고 조회', '품목 8개, 부족 2개'), 'top'],
           ['search', null, '<div class="pg-apps-ui__searchrow"><span class="dk-input pg-apps-ui__q">' + ic('search') + '<span>품목 이름으로 찾기</span></span><span class="dk-btn dk-btn--icon pg-apps-ui__scan">' + ic('code') + '</span></div>', 'top'],
-          ['r1', 'r1', itemRow('PVC 파이프 25mm', '본사 창고 180, 2창고 60', '240개'), 'row'],
-          ['r2', 'r2', itemRow('엘보 25mm', '본사 창고 820, 2창고 300', '1,120개'), 'row'],
-          ['r3', 'r3', itemRow('실리콘(백색)', '본사 창고 60, 2창고 26', '86개'), 'row'],
-          ['r4', 'r4', itemRow('보온재 2m', '본사 창고 34, 2창고 0', '34개', true), 'row'],
-          ['r5', 'r5', itemRow('볼밸브 20A', '본사 창고 102, 2창고 50', '152개'), 'row'],
-          ['r6', null, itemRow('테프론 테이프', '본사 창고 300, 2창고 110', '410개'), 'row'],
-          ['r7', null, itemRow('동관 15mm', '본사 창고 18, 2창고 0', '18개', true), 'row'],
-          ['r8', null, itemRow('배관 클립', '본사 창고 1,500, 2창고 800', '2,300개'), 'row']
+          ['r1', 'r1', itemRow('볼밸브 20A', '본사 창고 102, 2창고 50', '152개'), 'row'],
+          ['r2', 'r2', itemRow('보온재 2m', '본사 창고 34, 2창고 0', '34개', true), 'row'],
+          ['r3', 'r3', itemRow('PVC 파이프 25mm', '본사 창고 180, 2창고 60', '240개'), 'row'],
+          ['r4', 'r4', itemRow('엘보 25mm', '본사 창고 820, 2창고 300', '1,120개'), 'row']
         ] },
         { name: '품목 상세', line: '창고별 수량과 입고 예정을 봅니다', tab: 0, parts: [
           ['head', null, nav('볼밸브 20A', '재고'), 'top'],
@@ -228,8 +224,8 @@
           ['role', null, roleSeg(false), 'top'],
           ['head', 'title', nav('새 요청'), 'top'],
           ['kind', 'kind', field('종류', opts(['자재 구입', '출장비', '식대'], 0, 3))],
-          ['amount', 'amount', field('금액', '<span class="pg-apps-ui__money">' + input('96,000') + '<span>원</span></span>')],
-          ['reason', 'reason', field('사유', input('실리콘 12개'))],
+          ['amount', 'amount', field('금액', '<span class="pg-apps-ui__money">' + input('96,000') + '<span>원</span></span>'), 'half'],
+          ['reason', 'reason', field('사유', input('실리콘 12개')), 'half'],
           ['receipt', 'receipt', field('영수증', photo(PIC.receipt, '영수증 1장', 'pg-apps-ui__shot--rc'))],
           ['submit', null, btn('결재 올리기', true), 'foot']
         ] },
@@ -255,13 +251,14 @@
   function appHTML(id) {
     var a = APPS[id];
     var pages = a.screens.map(function (s, i) {
-      var top = '', view = '', foot = '';
+      var top = '', view = '', foot = '', grid = false;
       s.parts.forEach(function (p) {
         var zone = p[3] || 'view';
         var html = '<div class="pg-apps-ui__part pg-apps-ui__part--' + zone + '" data-part="' + p[0] + '"' + (p[1] ? ' data-from="' + p[1] + '"' : '') + '>' + p[2] + '</div>';
+        if (zone === 'half') grid = true;
         if (zone === 'top') top += html; else if (zone === 'foot') foot += html; else view += html;
       });
-      return '<div class="pg-apps-ui__page" data-page="' + i + '">' + top + '<div class="dk-phone__view pg-apps-ui__view">' + view + '</div>' +
+      return '<div class="pg-apps-ui__page" data-page="' + i + '">' + top + '<div class="dk-phone__view pg-apps-ui__view' + (grid ? ' pg-apps-ui__view--grid' : '') + '">' + view + '</div>' +
         (foot ? '<div class="pg-apps-ui__foot">' + foot + '</div>' : '') + '</div>';
     });
     var first = a.screens[0];

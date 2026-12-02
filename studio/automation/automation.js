@@ -763,8 +763,9 @@
         if (p) {
           var to = offsetIn(receipt);
           G.killTweensOf(p.el);
-          G.to(p.el, { x: to.l + 72, y: to.t + 20, scale: 0.9, duration: 0.35, ease: 'inOut' });
-          G.to(p.el, { autoAlpha: 0, duration: 0.15, delay: 0.25, ease: 'out' });
+          // on the world clock, so [일시정지] holds this flight too
+          tw(p.el, { x: to.l + 72, y: to.t + 20, scale: 0.9, duration: 0.35, ease: 'inOut' });
+          tw(p.el, { autoAlpha: 0, duration: 0.15, delay: 0.25, ease: 'out' });
         }
         G.fromTo(receipt, { autoAlpha: 0, y: 12, scale: 0.98 }, { autoAlpha: 1, y: 0, scale: 1, duration: 0.25, delay: 0.2, ease: 'out', clearProps: 'transform' });
         G.fromTo(rows, { autoAlpha: 0, y: 4 }, { autoAlpha: 1, y: 0, duration: 0.2, delay: 0.3, ease: 'out', stagger: 0.08, clearProps: 'transform' });
