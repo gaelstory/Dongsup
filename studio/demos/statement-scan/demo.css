@@ -217,3 +217,5 @@
   .dm-statement-scan__foot { gap: var(--sp-2); padding-inline: var(--sp-2); }   /* 320px phones: total, 다시 and 저장 still share one line; narrower, the buttons wrap (I-7) */
   .demo-root[data-mode="mini"] .dm-statement-scan__res .dm-statement-scan__h { display: none; }   /* the status line alone, on one line */
 }
+.dm-statement-scan__sn { display: none; }
+@container dk (max-width: 287px) { .dm-statement-scan__sx { display: none; } .dm-statement-scan__sn { display: inline; } }   /* 저장 / 저장함: total, 다시 and 저장 on one line */

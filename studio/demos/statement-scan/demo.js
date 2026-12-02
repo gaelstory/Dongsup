@@ -305,7 +305,7 @@
           ]));
         }
         save.disabled = st.phase !== 'ready';
-        save.textContent = st.phase === 'saved' ? '저장했습니다' : '확인하고 저장';
+        save.innerHTML = st.phase === 'saved' ? '저장<span class="dm-statement-scan__sx">했습니다</span><span class="dm-statement-scan__sn">함</span>' : '<span class="dm-statement-scan__sx">확인하고 </span>저장';   // the short words fit one footer line on the narrowest minis
         drawAsk(q);
         place();
         if (q) {   // keep the asked row in view inside the table box (never scroll the page)
