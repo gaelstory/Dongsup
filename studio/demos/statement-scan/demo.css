@@ -26,7 +26,7 @@
 .dm-statement-scan.is-full .dm-statement-scan__grid { flex: none; grid-template-rows: 240px auto auto; }
 .dm-statement-scan.is-full.is-narrow.is-q .dm-statement-scan__grid { grid-template-rows: 140px auto auto; }
 /* narrow full screen: the result table takes its natural height, every row whole (N-2); the kit's hint brings 저장 into view */
-.dm-statement-scan.is-full.is-narrow .dm-statement-scan__box { flex: none; overflow: visible; }
+.dm-statement-scan.is-full.is-narrow .dm-statement-scan__box { flex: none; overflow: visible; max-height: none; }
 @container dk (min-width: 560px) {
   .dm-statement-scan__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "paper res" "paper ask"; }
   .dm-statement-scan.is-full .dm-statement-scan__grid { height: 540px; grid-template-rows: minmax(0, 1fr) auto; }
