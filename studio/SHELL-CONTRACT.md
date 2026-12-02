@@ -312,6 +312,9 @@ page code still listens), and keeps `dk.emit('scenario', …)`. Pages mount it a
 Also: on phones `.dk-main` starts at `--sp-4`, `--dk-full-h` has a 420px floor and the notice shows its first sentence
 only (`dk.page()` wraps the rest in `.dk-notice__more`). Sideways phones (`orientation: landscape` and height <= 480px):
 `.dk-top` and `.site-header` are static, the dock is hidden, `--dk-full-h: max(300px, 100svh - 24px)`.
+Shell (I-1, I-5): the phone header does not reopen on an upward scroll while focus is in, or a finger went down within 4s
+on, a `.demo-slot` or `.stage`; the dock steps aside while a `.demo-slot` fills 60% of the screen. Calculator sliders
+are `touch-action: pan-y` and go back to their value when the browser takes the touch for a scroll (`pointercancel`).
 
 ## 7. Things that bite
 - **gsap.matchMedia skips your function when no condition matches.** `mm.add({ motion: '…no-preference', wide: '…768' }, fn)`

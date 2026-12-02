@@ -59,7 +59,7 @@
 	function createApp(c) {
 		var dk = c.dk, st = c.st, live = !!dk, kit = dk || K, name = P + '-' + (++uid), H = c.h || 'h3';
 		var on = function (t, type, fn) { if (live) dk.on(t, type, fn); };
-		// a keyboard click (detail 0) on a control that then goes away moves focus to the next step
+		// keyboard click (detail 0) on a control that goes away: focus moves on
 		var act = function (b, fn) {
 			on(b, 'click', function (e) {
 				var had = e.detail === 0 && doc.activeElement === b;
@@ -213,7 +213,7 @@
 				var under = api.layers.length > 1 ? api.layers[api.layers.length - 2].el : roots[st.tab];
 				var x0 = e.clientX, y0 = e.clientY, w = slide.offsetWidth, last = [x0, e.timeStamp], prev = last, dx = 0, go = false;
 				function move(ev) {
-					if (!go) {   // vertical swipes stay with the page; 12px sideways starts it
+					if (!go) {   // 12px sideways starts it
 						if (Math.abs(ev.clientX - x0) < 12 || Math.abs(ev.clientY - y0) > Math.abs(ev.clientX - x0)) return;
 						go = true; slide.classList.add('is-drag'); under.classList.add('is-drag');
 					}
@@ -300,7 +300,7 @@
 			}
 			ft.appendChild(ctl.primary);
 		}
-		// signature: Canvas 2D (the one canvas the plan allows), 2.5px line; [서명 대신 확인] for the keyboard
+		// signature: the one canvas the plan allows; [서명 대신 확인] for the keyboard
 		function signPad(j) {
 			var box = el('div', { class: cl('sign') + (j.signed ? ' is-signed' : '') }), cv = el('canvas', { 'aria-hidden': 'true' });
 			var ph = el('p', { class: cl('sign-ph'), 'aria-hidden': 'true', text: j.signed === 'confirm' ? '서명 대신 확인 받음' : '여기에 손가락으로 서명' });
@@ -308,7 +308,7 @@
 			var err = el('p', { class: 'dk-error', hidden: true, text: '고객 서명을 받아 주세요' });
 			var clear = bt('', '지우기'), alt = bt(cl('alt'), '서명 대신 확인');
 			box.appendChild(cv); box.appendChild(ph);
-			var ctx = null, drawing = false, lastPt = null, ink = 0;
+			var ctx = null, drawing = false, lastPt = null, ink = 0, me;
 			function size() {
 				var r = box.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
 				if (!r.width) return;
@@ -339,13 +339,13 @@
 					ink += Math.abs(p[0] - lastPt[0]) + Math.abs(p[1] - lastPt[1]);
 					lastPt = p;
 				});
-				var end = function () { if (!drawing) return; drawing = false; if (ink > 40 && j.signed !== 'pad') mark('pad'); };
+				var end = function () { if (!drawing) return; drawing = false; if (ink > 40) { if (j.signed !== 'pad') mark('pad'); } else if (!j.signed) { me.tried = 1; setTimeout(hintNext); } };   // bare tap: hint the alternative
 				on(cv, 'pointerup', end);
 				on(cv, 'pointercancel', end);
 				on(clear, 'click', function () { wipe(); j.signed = false; ph.textContent = '여기에 손가락으로 서명'; box.classList.remove('is-signed'); state.textContent = '서명 전'; hintNext(); });
 				on(alt, 'click', function () { wipe(); ph.textContent = '서명 대신 확인 받음'; mark('confirm'); });
 			}
-			return { el: el('div', null, [box, el('div', { class: cl('sign-row') }, [state, el('span', { class: cl('sign-tools') }, [clear, alt])]), err]), box: box, alt: alt, error: error };
+			return me = { el: el('div', null, [box, el('div', { class: cl('sign-row') }, [state, el('span', { class: cl('sign-tools') }, [clear, alt])]), err]), box: box, alt: alt, error: error };
 		}
 
 		/* 완료 안내 미리보기 */
@@ -416,7 +416,7 @@
 			if (c.office) c.office.add(j, todayList.firstChild);
 			hintNext();
 		}
-		// [사진 찍기]: viewfinder 0.5s, flash, the shot shrinks into the slot
+		// [사진 찍기]: viewfinder, flash, the shot shrinks into the slot
 		var cam = null;
 		function takePhoto() {
 			if (st.busy || !live) return Promise.resolve();
@@ -467,7 +467,7 @@
 			if (l) {
 				var ctl = l.ctl, j = ctl.job, sug = SUGGEST[j.sym];
 				if (j.status === 'work' && sug && !j.mats.length && !ctl.touched) return ctl.mats[sug];
-				if (j.status === 'work' && !j.signed) return ctl.sign.box;
+				if (j.status === 'work' && !j.signed) return ctl.sign.tried ? ctl.sign.alt : ctl.sign.box;
 				return ctl.primary;
 			}
 			if (st.tab === 'form') {
