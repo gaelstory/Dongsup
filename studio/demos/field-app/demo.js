@@ -632,7 +632,7 @@
 		var min = 15 * 60 + 37, lapOn = true, slot = root.parentNode;
 		var clock = function () { min += 3; return Math.floor(min / 60) + ':' + ('0' + min % 60).slice(-2); };
 		var restart = function (b) { if (REF && doc.activeElement === b) REF.add(slot); dk.restart(); };
-		var wrap = el('div', { class: P + ' ' + P + '--' + (bare ? 'bare' : mode) + (mode === 'full' ? ' dk-free' : mode === 'mini' ? ' ' + P + '--m' : '') }), col = el('div', { class: cl('phonecol') }), office = null;
+		var wrap = el('div', { class: P + ' ' + P + '--' + (bare ? 'bare' : mode) + (mode === 'full' ? ' dk-free' : ' ' + P + '--m') }), col = el('div', { class: cl('phonecol') }), office = null;
 		root.appendChild(wrap);
 		wrap.appendChild(col);
 		if (duo) {

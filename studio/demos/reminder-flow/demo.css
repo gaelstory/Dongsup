@@ -145,7 +145,6 @@
   .dm-reminder-flow__phone .dm-reminder-flow__phead { min-height: 0; padding: 0 var(--sp-8) var(--sp-2) 0; }
   .dm-reminder-flow__phone .dm-reminder-flow__pname { display: flex; flex-wrap: wrap; gap: 0 var(--sp-2); }
   .dm-reminder-flow__phone .dk-phone__view { flex: none; height: auto; overflow: visible; padding: var(--sp-2) 0 0; }
-  .dm-reminder-flow.is-peek .dm-reminder-flow__box { padding-bottom: 272px; }   /* room to bring even the last row to the top, above the reply sheet */
 }
 .dm-reminder-flow__phead { flex: none; padding-top: var(--sp-1); border-bottom: var(--bw) solid var(--line); }
 .dm-reminder-flow__pname { display: grid; line-height: var(--lh-small); }
@@ -160,6 +159,7 @@
    The sheet is a window of four rows (overflow hidden); the script moves it to the row that changes. */
 .demo-root[data-mode="mini"] > .dm-reminder-flow, .demo-root[data-mode="mini"] .dm-reminder-flow__grid { height: auto; }
 .demo-root[data-mode="mini"] .dm-reminder-flow__box { flex: none; height: 272px; overflow: hidden; }
+.dm-reminder-flow__table tbody tr.is-out { display: none; }   /* rows outside the window (the script picks whole rows) */
 @container dk (max-width: 359px) { .dm-reminder-flow__tagw { display: none; } }
 
 /* ---------------------------------------------------------------- full: message and sent log */

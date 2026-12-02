@@ -251,6 +251,7 @@
         b.st = st;
         if (b._tr) {
           rowState(b);
+          revealRow();
           var cell = b._tr.querySelector('.c-st');
           if (!dk.reduced && G) dk.from(cell.firstChild, { opacity: 0, y: 4, duration: 0.25, ease: 'out' });
         }
@@ -286,17 +287,35 @@
         if (b.st === 'sent') thread.appendChild(replies);
         view.scrollTop = view.scrollHeight;
       }
-      // the sheet's window follows the row that changes (the mini has no scrollbar; the box is overflow: hidden)
+      // the sheet's window (minis, and phones full screen: the box is overflow: hidden, no scrollbar) shows whole rows only:
+      // the row that just changed, then every row a person must call, then the earliest bookings, as many as fit (N-3).
+      // Under 560 with the reply sheet up, the row of the message leads and the rows before it step out.
+      var focusTr = null;
       function revealRow(tr, top) {
-        if (!tr || !tr.isConnected) return;
-        var bx = box.getBoundingClientRect(), r = tr.getBoundingClientRect(), th = t.table.tHead.offsetHeight || 0;
-        if (top || r.top < bx.top + th) box.scrollTop += r.top - bx.top - th;
-        else if (r.bottom > bx.bottom) box.scrollTop += r.bottom - bx.bottom;
+        if (tr && tr.isConnected) focusTr = tr;
+        var body = Array.prototype.slice.call(t.tbody.rows);
+        if (getComputedStyle(box).overflowY !== 'hidden') {   // wide full screen: a normal scroll box
+          body.forEach(function (x) { x.classList.remove('is-out'); });
+          if (!focusTr) return;
+          var bx = box.getBoundingClientRect(), r = focusTr.getBoundingClientRect(), th = t.table.tHead.offsetHeight || 0;
+          if (top || r.top < bx.top + th) box.scrollTop += r.top - bx.top - th;
+          else if (r.bottom > bx.bottom) box.scrollTop += r.bottom - bx.bottom;
+          return;
+        }
+        body.forEach(function (x) { x.classList.remove('is-out'); });
+        var head = t.table.tHead.getClientRects().length ? t.table.tHead.offsetHeight : 0;
+        var room = box.clientHeight - head, used = 0, keep = [];
+        var lead = el.classList.contains('is-peek') && el.clientWidth < 560 && focusTr && focusTr.isConnected ? body.indexOf(focusTr) : -1;
+        var order = lead >= 0 ? body.slice(lead) : [focusTr].concat(rows.filter(function (b) { return b._tr && (b.st === 'none' || b.st === 'change'); }).map(function (b) { return b._tr; }), body);
+        var hs = new Map(body.map(function (x) { return [x, x.offsetHeight]; }));
+        order.forEach(function (x) { if (!x || !hs.has(x) || keep.indexOf(x) >= 0) return; if (used + hs.get(x) <= room + 1) { keep.push(x); used += hs.get(x); } });
+        body.forEach(function (x) { x.classList.toggle('is-out', keep.indexOf(x) < 0); });
+        box.scrollTop = 0;
       }
       function peek(up) {
         el.classList.toggle('is-peek', !!up);
         rows.forEach(function (b) { if (b._tr) b._tr.classList.toggle('is-selected', !!up && b === phoneWho); });
-        if (up && phoneWho) revealRow(phoneWho._tr, el.clientWidth < 560);   // under 560 the reply sheet covers the lower rows: this one goes to the top
+        revealRow(up && phoneWho ? phoneWho._tr : null, el.clientWidth < 560);   // under 560 the reply sheet covers the lower rows: this one leads
         if (up) view.scrollTop = view.scrollHeight;
         phoneBtn.setAttribute('aria-expanded', up ? 'true' : 'false');
         phoneBtn.setAttribute('aria-label', up ? '손님 휴대폰 닫기' : '손님 휴대폰 보기');

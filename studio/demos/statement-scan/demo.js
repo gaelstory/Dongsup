@@ -260,6 +260,14 @@
         });
         return o;
       }
+      // mini: the window is the table head and whole rows (three upright, four beside the paper), never a cut row (N-2)
+      function fitBox() {
+        if (full) return;
+        var tb = box.querySelector('table'), tr = tb && tb.tBodies[0] && tb.tBodies[0].rows[0];
+        var head = tb && tb.tHead && tb.tHead.getClientRects().length ? tb.tHead.offsetHeight : 0;
+        var rh = tr ? tr.offsetHeight : 44;
+        box.style.height = head + (el.clientWidth < 560 ? 3 : 4) * rh + (box.offsetHeight - box.clientHeight) + 'px';
+      }
       function rowOf(k) { return t.tbody.querySelector('tr[data-i="' + k + '"]'); }
 
       // narrow: the paper fills the desk width (text about 12px) and the desk shows its table part; while a
@@ -314,7 +322,7 @@
             var d = tr.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom;
             if (d > 0) box.scrollTop += d + 4;
           }
-        } else if (!full) box.scrollTop = st.phase === 'saved' ? 0 : box.scrollHeight;   // mini: the window shows the newest rows (the book lists them first)
+        } else if (!full) { fitBox(); box.scrollTop = st.phase === 'saved' ? 0 : box.scrollHeight; }   // mini: the window shows the newest rows (the book lists them first)
         hint();
       }
       var errEl = null, optBtns = [];
@@ -478,6 +486,7 @@
           t.tbody.appendChild(tr);
           if (motion) {
             tr.classList.add('is-arriving');
+            if (!full && k === 0) fitBox();
             box.scrollTop = box.scrollHeight;
             (function (row, kk) { arrivals.push(travel(row, kk).then(function () { row.classList.remove('is-arriving'); })); })(tr, k);
             await dk.wait(250);
@@ -521,6 +530,7 @@
           bt.tbody.appendChild(tr);
         });
         box.appendChild(bt.table);
+        fitBox();
         box.scrollTop = 0;
       }
       function nextDoc() {
@@ -566,7 +576,7 @@
 
       dk.on(save, 'click', doSave);
       dk.on(again, 'click', function () { if (root.parentNode) root.parentNode.setAttribute('data-dm-refocus', ''); dk.restart(); });
-      var ro = 'ResizeObserver' in window ? new ResizeObserver(function () { place(); }) : null;
+      var ro = 'ResizeObserver' in window ? new ResizeObserver(function () { place(); fitBox(); }) : null;
       if (ro) ro.observe(el);
       if (full) {
         S.seg(seg.querySelector('.seg'), function (v) {

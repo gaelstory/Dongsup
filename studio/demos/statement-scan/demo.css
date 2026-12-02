@@ -25,10 +25,8 @@
 .dm-statement-scan.is-narrow.is-q .dm-statement-scan__grid { grid-template-rows: 120px auto minmax(0, 1fr); }
 .dm-statement-scan.is-full .dm-statement-scan__grid { flex: none; grid-template-rows: 240px auto auto; }
 .dm-statement-scan.is-full.is-narrow.is-q .dm-statement-scan__grid { grid-template-rows: 140px auto auto; }
-/* narrow full screen (P2): the working part is one screen high so [확인하고 저장] is in the first screen; the table scrolls inside */
-/*   (the bar, the statement tabs and the footer take about 230px of the screen-high budget) */
-.dm-statement-scan.is-full.is-narrow .dm-statement-scan__grid { height: max(380px, calc(var(--dk-full-h, 620px) - 232px)); grid-template-rows: 210px auto minmax(0, 1fr); }
-.dm-statement-scan.is-full.is-narrow.is-q .dm-statement-scan__grid { grid-template-rows: 120px auto minmax(0, 1fr); }
+/* narrow full screen: the result table takes its natural height, every row whole (N-2); the kit's hint brings 저장 into view */
+.dm-statement-scan.is-full.is-narrow .dm-statement-scan__box { flex: none; overflow: visible; }
 @container dk (min-width: 560px) {
   .dm-statement-scan__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: "paper res" "paper ask"; }
   .dm-statement-scan.is-full .dm-statement-scan__grid { height: 540px; grid-template-rows: minmax(0, 1fr) auto; }
@@ -174,7 +172,7 @@
 .dm-statement-scan__more { display: grid; gap: var(--sp-6); padding: var(--sp-5) var(--sp-4); border-top: var(--bw) solid var(--line); }
 @container dk (min-width: 760px) { .dm-statement-scan__more { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); padding: var(--sp-5); } }
 .dm-statement-scan__panel { display: grid; align-content: start; gap: var(--sp-2); min-width: 0; }
-.dm-statement-scan__box--book { flex: none; max-height: 330px; }
+.dm-statement-scan__box--book { flex: none; max-height: calc(7 * var(--dk-row) + 2 * var(--bw)); }   /* the head and six whole rows */
 .dm-statement-scan__box--book .dk-table td, .dm-statement-scan__box--book .dk-table th { padding: 0 var(--sp-2); }
 .dm-statement-scan__log { margin: 0; padding: 0; list-style: none; border-top: var(--bw) solid var(--line); }
 .dm-statement-scan__log li { display: grid; gap: 2px; padding: var(--sp-2) 0; border-bottom: var(--bw) solid var(--line); font-size: var(--fs-small); line-height: var(--lh-small); }
@@ -206,7 +204,7 @@
    takes the work area while it waits (the paper keeps the asked figure in view). */
 .demo-root[data-mode="mini"] > .dm-statement-scan { height: auto; }
 .demo-root[data-mode="mini"] > .dm-statement-scan .dm-statement-scan__grid { flex: none; grid-template-columns: minmax(0, 1fr); grid-template-rows: 140px 240px; grid-template-areas: "paper" "res"; }
-.demo-root[data-mode="mini"] .dm-statement-scan__box { overflow: hidden; }
+.demo-root[data-mode="mini"] .dm-statement-scan__box { flex: none; overflow: hidden; }   /* the script sets its height to the head and whole rows (N-2) */
 .demo-root[data-mode="mini"] .dm-statement-scan__ask { grid-area: res; z-index: 2; margin: 0; padding: var(--sp-3); border: 0; background: var(--surface); align-content: start; }
 .demo-root[data-mode="mini"] .dm-statement-scan__ask.is-note { display: none; }
 @container dk (min-width: 560px) {
