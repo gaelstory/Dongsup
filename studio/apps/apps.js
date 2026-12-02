@@ -912,6 +912,7 @@
       var slot = $('.demo-slot', itemOf(id));
       var h = S.demos.mount(slot.getAttribute('data-demo'), slot, lap ? { mode: 'mini' } : { mode: 'mini', auto: false });
       if (h) handles[id] = h; else delete handles[id];
+      slot.classList.toggle('pg-apps-nodemo', !h);
       return h;
     }
     function apply() {
@@ -991,6 +992,7 @@
         o.seedJob = { time: '방금', name: heroJob.name, symptom: heroJob.sym, status: '배정 전', from: '위에서 접수', photo: true };
       }
       h = S.demos.mount('field-app', slot, o);
+      if (!h) slot.classList.add('pg-apps-nodemo');   // the short fallback card, without the room kept for the demo
     }
     // only after the visitor's own press: the demo's first lap submits a job too, and must not move the page
     var pressed = false;
@@ -1013,7 +1015,7 @@
     if (!slot) return;
     // mount only: the demo runs itself; scrolling the page never changes what it shows (SHELL-CONTRACT, day-compare)
     S.inView(slot, { margin: '300px 0px', once: true, enter: function () {
-      S.demos.mount('day-compare', slot, { mode: 'mini', scenario: 'field' });
+      if (!S.demos.mount('day-compare', slot, { mode: 'mini', scenario: 'field' })) slot.classList.add('pg-apps-nodemo');
     } });
   }
 

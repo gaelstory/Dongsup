@@ -392,7 +392,7 @@
 .pg-apps .pg-apps-try__phone:focus { outline: none; }
 /* the mini phone sets its own height (520px, inside the 553px between header and dock on a 664px phone); before it
    mounts the slot keeps that room. Without a demo (no script, or the scripts failed) the short fallback cards stay */
-.pg-apps .pg-apps-try.is-live .pg-apps-try__phone .demo-slot:not(.is-mounted) { min-height: 520px; }
+.pg-apps .pg-apps-try.is-live .pg-apps-try__phone .demo-slot:not(.is-mounted, .pg-apps-nodemo) { min-height: 520px; }
 .pg-apps .pg-apps-try__cap { display: grid; justify-items: center; gap: var(--sp-1); margin-top: var(--sp-5); text-align: center; }
 .pg-apps .pg-apps-try__name { font-family: var(--f-display); font-size: var(--fs-h3); font-weight: 700; line-height: var(--lh-h3); letter-spacing: -0.01em; }
 .pg-apps .pg-apps-try__cap p { max-width: var(--measure-narrow); color: var(--ink-2); }
@@ -436,14 +436,14 @@
 /* field-app's pair mode stacks phone over table below a 760px container (its own height, about 700px), and sits side
    by side at 760 and up, filling the height it is given. Before it mounts the slot keeps that room (with script) */
 .pg-apps .pg-apps-pair__view { position: relative; container-type: inline-size; }
-.js .pg-apps .pg-apps-pair__slot:not(.is-mounted) { min-height: 700px; }
+.js .pg-apps .pg-apps-pair__slot:not(.is-mounted, .pg-apps-nodemo) { min-height: 700px; }
 @container (min-width: 760px) {
-  .js .pg-apps .pg-apps-pair__slot:not(.is-mounted) { min-height: 600px; }
+  .js .pg-apps .pg-apps-pair__slot:not(.is-mounted, .pg-apps-nodemo) { min-height: 600px; }
   .pg-apps .pg-apps-pair__slot.is-mounted { height: 600px; }
 }
 .pg-apps .pg-apps-pair__more { margin-top: var(--sp-6); color: var(--ink-2); max-width: var(--measure); }
 /* the link ends the sentence: inline padding grows its touch area to 44px and leaves the lines where they are */
-.pg-apps .pg-apps-pair__more .link { padding-block: 11px; }
+.pg-apps .pg-apps-pair__more .link, .pg-apps .cta-band__pre .link { padding-block: 11px; }
 
 /* ================================================================ S4 install */
 .pg-apps .pg-apps-install__steps { display: grid; gap: var(--sp-8); }
@@ -520,13 +520,13 @@
 .pg-apps .pg-apps-scn__ex .tag-ex { margin-right: var(--sp-1); vertical-align: 2px; }
 /* day-compare sets its own height (about 390px wide, 760px on phones); before it mounts the slot keeps the room
    (with script; without it the shell shows the short fallback) */
-.js .pg-apps .pg-apps-scn__slot:not(.is-mounted) { min-height: 380px; }
+.js .pg-apps .pg-apps-scn__slot:not(.is-mounted, .pg-apps-nodemo) { min-height: 380px; }
 .pg-apps .pg-apps-scn__below { margin-top: var(--sp-9); row-gap: var(--sp-7); align-items: start; }
 .pg-apps .pg-apps-scn__table caption .tag-ex { margin-right: var(--sp-2); }
 .pg-apps .pg-apps-scn__side p { max-width: var(--measure); color: var(--ink-2); font-size: var(--fs-lead); line-height: var(--lh-lead); }
 .pg-apps .pg-apps-scn__side strong { color: var(--ink); }
 @media (max-width: 767px) {
-  .js .pg-apps .pg-apps-scn__slot:not(.is-mounted) { min-height: 640px; }
+  .js .pg-apps .pg-apps-scn__slot:not(.is-mounted, .pg-apps-nodemo) { min-height: 640px; }
   .pg-apps .pg-apps-scn__table :is(td, th):first-child { width: 40%; }
 }
 
