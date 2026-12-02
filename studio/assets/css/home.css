@@ -9,7 +9,7 @@
 .pg-home__hero { padding-top: var(--sp-6); }
 .pg-home__line { display: block; }
 .pg-home__mark { position: relative; z-index: 0; white-space: nowrap; }
-.pg-home__mark::after {           /* the logo's yellow, drawn under "2명이" when the board completes (home.js) */
+.pg-home__mark::after {           /* the logo's yellow under "2명이", always drawn (PLAN-v3 2.1) */
   content: "";
   position: absolute;
   left: -0.04em;
@@ -19,10 +19,7 @@
   height: 0.3em;
   border-radius: var(--r-xs);
   background: var(--marker);
-  transform-origin: left center;
-  transition: transform 400ms var(--ease-out);
 }
-.pg-home__mark.is-pending::after { transform: scaleX(0); }
 .pg-home__lead { margin-top: var(--sp-3); }
 .pg-home__ctas { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-2); margin-top: var(--sp-5); }
 .pg-home__ctas .btn--quiet { align-self: center; }
@@ -30,7 +27,8 @@
 .pg-home__stagewrap { margin-top: var(--sp-5); }
 .pg-home__stage { height: min(118vw, 520px); }
 .pg-home__heroctl { display: none; }
-html.js .pg-home__heroctl { display: flex; }
+html.js .pg-home__heroctl { display: flex; flex-wrap: nowrap; gap: var(--sp-2); }
+.pg-home__tidy { min-width: 6.5em; }
 @media (max-width: 767px) {
   .pg-home__hero { display: flex; flex-direction: column; }
   .pg-home__intro { display: contents; }
@@ -42,8 +40,9 @@ html.js .pg-home__heroctl { display: flex; }
   .pg-home__lead { order: 2; }
   .pg-home__stagewrap { order: 3; }
   .pg-home__ctas { order: 4; }
-  .pg-home__stage { height: min(118vw, 520px, calc(100svh - 336px)); min-height: 440px; }
-  .pg-home__stage .stage__bar { align-items: flex-start; }
+  .pg-home__stage { height: min(118vw, 520px, calc(100svh - 336px)); min-height: 432px; }
+  .pg-home__stage .stage__bar { flex-direction: column; align-items: flex-start; gap: var(--sp-2); }   /* label, then the buttons */
+  .pg-home__tidy { min-width: 8em; }
 }
 @media (max-width: 359px) { .pg-home__title { font-size: min(2.5rem, 10.6vw); } }
 @media (min-width: 768px) {
@@ -56,7 +55,8 @@ html.js .pg-home__heroctl { display: flex; }
   .pg-home__ctas .btn--primary { flex: none; }
   .pg-home__assume { min-width: 0; max-width: 30em; margin: 0 0 0 var(--sp-4); }
   .pg-home__stagewrap { margin-top: var(--sp-6); }
-  .pg-home__stage { height: clamp(480px, calc(100svh - 380px), 640px); }
+  .pg-home__stage { height: clamp(420px, calc(100svh - 380px), 640px); }   /* 1280x800: the whole stage fits (PLAN-v3 H7) */
+  .pg-home__heroctl .btn { --btn-h: 44px; }
 }
 
 /* the view: board + fragments share one positioned box */
@@ -150,10 +150,13 @@ html.js .pg-home__heroctl { display: flex; }
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
-@container board (max-height: 300px) {   /* phones, and the still frame with its pile under the board */
+@container board (max-height: 300px) {   /* phones, short desktop screens, and the still frame with its pile */
   .board__rows { --rows: 1; }
   .board__bars [data-stock="egg"] { display: none; }
 }
+@container board (max-height: 330px) { .board__bars [data-stock="tofu"] { display: none; } }
+@container board (max-height: 300px) { .board__todo li:nth-child(3) { display: none; } }
+@container board (max-width: 290px) and (max-height: 300px) { .board__flag { display: none; } }   /* the orange bar says it */
 @container board (max-height: 250px) { .board__rows--money { display: none; } }
 @container board (min-height: 430px) {
   .board__rows { --rows: 3; }
@@ -202,7 +205,7 @@ html.js .pg-home__heroctl { display: flex; }
   display: none;
   transform: rotate(var(--pr, 0deg)) scale(.5);
   transform-origin: 50% 50%;
-  touch-action: pan-y;
+  pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -214,9 +217,7 @@ html.js .pg-home__heroctl { display: flex; }
   line-height: var(--lh-small);
   white-space: nowrap;
   box-shadow: var(--sh-md);
-  transition: box-shadow var(--t-fast) var(--ease-out);
 }
-.frag.is-held .frag__paper { box-shadow: var(--sh-lg); }
 .frag--sheet .frag__paper { background: var(--surface); border-radius: var(--r-xs); }
 .sheet__tab {
   padding: 2px var(--sp-3);
@@ -258,7 +259,7 @@ html.js .pg-home__heroctl { display: flex; }
 .cal i.is-mark { background: transparent; box-shadow: inset 0 0 0 var(--bw-control) var(--v-stamp); border-radius: 50%; }
 .cal__note { margin-top: var(--sp-1); font-weight: 600; }
 
-/* still frame (no script, reduced motion): the finished board and a small pile of "before" */
+/* still frame (no script): the finished board and a small pile of "before" */
 .pile-label { position: absolute; left: 1%; top: 38%; z-index: 4; color: var(--on-stage-2); font-size: var(--fs-small); font-weight: 600; }
 @media (min-width: 768px) {
   .pg-home__view:not(.is-live):not(.is-now) .board { margin-right: 0; width: min(calc(100% - 200px), 960px); }
@@ -268,12 +269,12 @@ html.js .pg-home__heroctl { display: flex; }
   .pile-label { left: 0; top: auto; bottom: 22px; }
   .frag[data-pile] { left: var(--pmx); top: auto; bottom: 0; transform: rotate(var(--pr, 0deg)) scale(.36); transform-origin: 50% 100%; }
 }
-@media (max-width: 379px) {   /* small phones: the still board keeps the whole view (the 지금 segment still shows the pieces) */
+@media (max-width: 379px) {   /* small phones without script: the board keeps the whole view */
   .pg-home__view:not(.is-live):not(.is-now) .board { bottom: 0; }
   .pg-home__view:not(.is-live):not(.is-now) .frag[data-pile], .pg-home__view:not(.is-live):not(.is-now) .pile-label { display: none; }
 }
 
-/* scattered "지금": set before the first paint when motion is allowed, or by the 지금 segment */
+/* scattered "지금": the first scene with script on (motion or reduced), set before the first paint */
 .pg-home__view.is-now .frag { display: block; left: var(--x); top: var(--y); bottom: auto; transform: rotate(var(--r)); transform-origin: 50% 50%; }
 .pg-home__view.is-now .board, .pg-home__view.is-now .pile-label { opacity: 0; }
 @media (max-width: 767px) {
@@ -287,6 +288,15 @@ html.js .pg-home__heroctl { display: flex; }
   html.js .pg-home__view:not(.is-still) .pile-label { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
+  html.js .pg-home__view:not(.is-still) .frag { display: none; }
+  html.js .pg-home__view:not(.is-still) .frag[data-m] { display: block; left: var(--mx); top: var(--my); transform: rotate(var(--mr)) scale(.85); }
+}
+/* reduced motion: the still frame also opens on "지금" (home.js adds .is-still.is-now); same picture before it runs */
+@media (prefers-reduced-motion: reduce) {
+  html.js .pg-home__view:not(.is-still) .frag { display: block; left: var(--x); top: var(--y); bottom: auto; transform: rotate(var(--r)); transform-origin: 50% 50%; }
+  html.js .pg-home__view:not(.is-still) .board, html.js .pg-home__view:not(.is-still) .pile-label { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 767px) {
   html.js .pg-home__view:not(.is-still) .frag { display: none; }
   html.js .pg-home__view:not(.is-still) .frag[data-m] { display: block; left: var(--mx); top: var(--my); transform: rotate(var(--mr)) scale(.85); }
 }
@@ -421,14 +431,15 @@ html.js .pg-home__heroctl { display: flex; }
 .section__head > .pg-home__ex { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink); }
 .pg-home__ex .tag-ex { margin-right: var(--sp-2); vertical-align: 1px; }
 .pg-home__cond { margin-bottom: var(--sp-5); color: var(--ink-2); font-weight: 500; }
-.pg-home__day { position: relative; height: 560px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh-md); }
-.pg-home__dayslot { height: 100%; }
+.pg-home__day { position: relative; height: auto; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh-md); }
+.pg-home__dayslot { height: auto; }
+.pg-home__dayslot:not(.is-mounted) { min-height: 640px; }
+@media (min-width: 768px) { .pg-home__dayslot:not(.is-mounted) { min-height: 380px; } }
 .pg-home__day:has(> .demo-slot.is-mounted) > .tag-ex--tab { display: none; }
 .pg-home__assumes { margin-top: var(--sp-9); align-items: start; }
 .pg-home__assumes .table th:first-child { width: 40%; }
 .pg-home__after { display: grid; gap: var(--sp-4); justify-items: start; }
 .pg-home__after p { color: var(--ink-2); max-width: var(--measure); }
-@media (min-width: 768px) { .pg-home__day { height: 420px; } }
 
 /* ============================================================ S6 demos */
 .pg-home__demoseg { margin-bottom: var(--sp-5); }

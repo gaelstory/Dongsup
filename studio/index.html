@@ -26,9 +26,6 @@
   <script src="assets/js/config.js" defer></script>
   <script src="assets/vendor/gsap/gsap.min.js" defer></script>
   <script src="assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
-  <script src="assets/vendor/gsap/ScrambleTextPlugin.min.js" defer></script>
-  <script src="assets/vendor/gsap/Draggable.min.js" defer></script>
-  <script src="assets/vendor/gsap/InertiaPlugin.min.js" defer></script>
   <script src="assets/js/site.js" defer></script>
   <script src="assets/js/calc.js" defer></script>
   <script src="assets/shared/demo-kit.js" defer></script>
@@ -70,14 +67,12 @@
           <div class="stage__bar">
             <p class="stage__label"><span class="tag-ex">예시</span><span data-hero-state>정리한 뒤: 화면 하나</span></p>
             <div class="stage__tools pg-home__heroctl">
-              <div class="seg seg--sm" role="radiogroup" aria-label="장면 고르기" data-hero-seg>
-                <label class="seg__item"><input type="radio" name="hero-scene" value="now"><span>지금</span></label>
-                <label class="seg__item"><input type="radio" name="hero-scene" value="after" checked><span>정리한 뒤</span></label>
-              </div>
+              <button class="btn btn--on-stage btn--sm pg-home__tidy" type="button" data-hero-toggle>정리하기</button>
               <button class="btn btn--ghost btn--sm btn--icon" type="button" data-hero-pause></button>
             </div>
+            <span class="visually-hidden" role="status" data-hero-live></span>
           </div>
-          <div class="stage__view pg-home__view" data-hero-view role="img" aria-label="예시: 엑셀 파일 네 개, 메신저 대화 세 개, 종이 두 장, 메모 세 개로 흩어져 있던 주문, 재고, 출고, 미수금, 알림, 할 일이 현황 화면 하나로 모이는 모습">
+          <div class="stage__view pg-home__view" data-hero-view role="img" aria-label="예시: 흩어져 있던 주문, 재고, 출고, 미수금, 알림, 할 일이 현황 화면 하나로 모인 모습">
 
             <!-- 현황 화면: 예시 데이터 -->
             <div class="board fade" data-board aria-hidden="true">
@@ -177,7 +172,7 @@
             </div></div></div>
           </div>
         </div>
-        <p class="stage-note pg-home__note">가상의 유통회사 화면으로 만든 예시입니다.<span data-hero-tip hidden> "지금" 상태에서 조각을 하나 끌어 보세요. 제자리를 찾아갑니다.</span></p>
+        <p class="stage-note pg-home__note">가상의 유통회사 화면으로 만든 예시입니다.</p>
       </div>
     </section>
 

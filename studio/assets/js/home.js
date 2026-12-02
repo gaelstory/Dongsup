@@ -1,6 +1,6 @@
-/* 종합솔루션 page (PLAN-v2.md 4.1). Uses only the Sondeol shell API, GSAP and its plugins.
-   The page reads and works without this file: the hero shows its finished still frame, the checklist is plain
-   checkboxes, the demo slots show their fallback text. */
+/* 종합솔루션 page (PLAN-v2.md 4.1, hero PLAN-v3.md 2). Uses only the Sondeol shell API and GSAP (+ ScrollTrigger is
+   loaded for the shell; this file does not use it). The page reads and works without this file: the hero shows its
+   finished still frame, the checklist is plain checkboxes, the demo slots show their fallback text. */
 (function () {
   'use strict';
   var S = window.Sondeol;
@@ -10,7 +10,9 @@
   var MOTION = '(prefers-reduced-motion: no-preference)';
   var fmt = function (n) { return Math.round(n).toLocaleString('ko-KR'); };
 
-  /* ================================================================ S1 hero: scattered work becomes one screen */
+  /* ================================================================ S1 hero: scattered work becomes one screen
+     PLAN-v3 2: the stage opens on "지금" (calm floating scraps). One button, [정리하기] <-> [되돌리기], plays the
+     assembly into the living dashboard and back. Nothing assembles by itself; a hint dot points at the button. */
   S.ready(function initHero() {
     var stage = $('[data-hero]');
     if (!stage) return;
@@ -19,9 +21,9 @@
     var cards = $$('.board__card', board);
     var frags = $$('.frag', view);
     var stateEl = $('[data-hero-state]', stage);
+    var toggle = $('[data-hero-toggle]', stage);
+    var live = $('[data-hero-live]', stage);
     var pauseBtn = $('[data-hero-pause]', stage);
-    var tip = $('[data-hero-tip]');
-    var mark = $('.pg-home__mark');
     var orderRows = $('[data-order-rows]', board);
     var alertRows = $('[data-alert-rows]', board);
     var ordersNum = $('[data-orders]', board);
@@ -31,6 +33,12 @@
     var money = $('[data-money]', board);
     var timeEl = $('[data-board-time]', board);
     var TEXT = { now: '지금: 엑셀 4개, 카톡방 3개, 종이 2장, 메모 3개', after: '정리한 뒤: 화면 하나' };
+    var BTN = { now: '정리하기', after: '되돌리기' };
+    var LABEL = {
+      now: '예시: 주문, 재고, 출고, 미수금, 알림, 할 일이 엑셀 파일 네 개, 메신저 대화 세 개, 종이 두 장, 메모 세 개로 흩어져 있는 모습',
+      after: '예시: 흩어져 있던 주문, 재고, 출고, 미수금, 알림, 할 일이 현황 화면 하나로 모인 모습'
+    };
+    var SAID = { now: '지금: 흩어진 상태로 돌아왔습니다', after: '정리한 뒤: 화면 하나로 모였습니다' };
     var ORDER = ['order', 'stock', 'ship', 'money', 'alert', 'todo'];
     var CAP = { onion: 200, egg: 80, leek: 40, tofu: 300 };
     var UNIT = { onion: 'kg', egg: '판', leek: '단', tofu: '모' };
@@ -49,21 +57,32 @@
       ['다온식품', '양파 8kg', 'onion', 8, '주문 확인 안내 09:42']
     ];
     var html0 = { orders: orderRows.innerHTML, alerts: alertRows.innerHTML };
-    var auto = true;          // until the visitor touches the segment or a fragment
-    var state = 'now';
-    var mode = null;          // the active setup's handlers { now(), after(), user() }
+    var state = 'now';        // the scene the visitor asked for; kept across setups (resize, motion setting)
+    var mode = null;          // the active setup's handlers { press(), user() }
     var introDone = false;
+    var pressed = false;      // the hint dot shows until the first press, then never again
+    var hintAt = 0;
 
-    var seg = S.seg($('[data-hero-seg]', stage), function (v) {
-      auto = false;
-      if (mode && mode[v]) mode[v]();
-    });
     var pauser = S.pauseButton(pauseBtn, function (paused) { if (mode && mode.user) mode.user(paused); });
+    toggle.addEventListener('click', function () {
+      pressed = true;
+      clearTimeout(hintAt);
+      if (mode) mode.press();
+    });
 
-    function scramble(text) {
-      if (!G || !window.ScrambleTextPlugin || S.reduced) { stateEl.textContent = text; return; }
-      G.to(stateEl, { duration: 0.4, ease: 'none', overwrite: true, scrambleText: { text: text, chars: '주문재고출고정산엑셀카톡종이메모화면하나지금정리', speed: 0.6 } });
+    // the button changes at once: same element, same place, only its words and fill
+    function setButton(s) {
+      toggle.textContent = BTN[s];
+      toggle.classList.toggle('btn--on-stage', s === 'now');
+      toggle.classList.toggle('btn--ghost', s !== 'now');
+      view.setAttribute('aria-label', LABEL[s]);
     }
+    function setText(s, fade) {
+      stateEl.textContent = TEXT[s];
+      if (fade && G) G.fromTo(stateEl, { opacity: 0.4 }, { opacity: 1, duration: 0.15, ease: 'none', overwrite: true });
+    }
+    function say(s) { if (live) live.textContent = SAID[s]; }
+    function hint() { if (!pressed) S.hint(toggle); }
     function cardOf(frag, wide) {
       var name = (!wide && frag.getAttribute('data-mto')) || frag.getAttribute('data-to');
       return $('[data-card="' + name + '"]', board);
@@ -91,30 +110,30 @@
         if (G) G.set(fill, { clearProps: 'transform' });
       });
     }
-    function setMark(on) { if (mark) mark.classList.toggle('is-pending', !on); }
 
-    /* ---------- still frame: no GSAP, or reduced motion. The segment swaps two scenes with a 150ms fade. */
+    /* ---------- still frame: no GSAP, or reduced motion. The button swaps the two scenes with a 160ms fade. */
     function stillSetup() {
-      view.classList.remove('is-live', 'is-now');
+      view.classList.remove('is-live');
       view.classList.add('is-still');
+      view.classList.toggle('is-now', state === 'now');
       pauseBtn.hidden = true;
-      if (tip) tip.hidden = true;
-      setMark(true);
-      state = 'after';
-      seg.set('after', true);
-      stateEl.textContent = TEXT.after;
+      setButton(state);
+      setText(state);
       var t = 0;
       function swap(s) {
         clearTimeout(t);
+        state = s;
+        setButton(s);
         view.classList.add('is-fading');
         t = setTimeout(function () {
-          state = s;
           view.classList.toggle('is-now', s === 'now');
-          stateEl.textContent = TEXT[s];
+          setText(s);
           view.classList.remove('is-fading');
+          say(s);
         }, 160);
       }
-      mode = { now: function () { swap('now'); }, after: function () { swap('after'); } };
+      mode = { press: function () { swap(state === 'now' ? 'after' : 'now'); } };
+      if (!introDone) { introDone = true; hint(); }
       return function () { clearTimeout(t); view.classList.remove('is-still', 'is-now', 'is-fading'); pauseBtn.hidden = false; mode = null; };
     }
 
@@ -127,15 +146,14 @@
       view.classList.remove('is-still', 'is-now');
       view.classList.add('is-live');
       pauseBtn.hidden = false;
-      if (tip) tip.hidden = false;
 
-      // the auto story (intro, the living screen) runs inside one master timeline, so it pauses as one.
-      // What the visitor starts (a drag, the segment) runs on its own: it answers the hand even when another
-      // stage holds the loop.
+      // what runs by itself (floating, the living screen) sits in one master timeline, so it pauses as one.
+      // What the button starts runs on its own (`own`) and always finishes, even while paused.
       var master = G.timeline({ smoothChildTiming: true, autoRemoveChildren: true });
       var hold = master.to({}, { duration: 1e5 }).getChildren()[0];
       var place = function (a) { master.add(a, master.time()); return a; };
-      var loose = function (a) { return a; };
+      var own = [];
+      var loose = function (a) { own.push(a); return a; };
       var reasons = new Set();
       var pause = function (r) { var was = reasons.size; reasons.add(r); if (!was) master.pause(); };
       var resume = function (r) { if (!reasons.delete(r)) return; if (!reasons.size) master.resume(); };
@@ -143,9 +161,10 @@
       pause('loop');
       S.loop.claim(owner);
       if (pauser.paused) pause('user');
-      var own = [];               // the visitor's timelines, killed on cleanup
       var lit = new Set();        // cards already gathered
       var shown = false;          // the board frame is visible
+      var filled = false;         // the board shows numbers that preBoard() would reset
+      var intro = null;
 
       G.set(active, { x: 0, y: 0, rotation: function (i, f) { return rotOf(f); }, scale: base, opacity: 1, transformOrigin: '50% 50%' });
       G.set(board, { opacity: 0, scale: 0.96 });
@@ -162,6 +181,7 @@
         money.textContent = '0';
         G.set(shipBar, { scaleX: 0 });
         G.set($$('.board__bar > i', board), { scaleX: 0 });
+        filled = false;
       }
       preBoard();
 
@@ -171,6 +191,7 @@
       }
       /* a card fills as its fragments land: the fragment's text becomes the top row, totals count up */
       function fill(name, run) {
+        filled = true;
         var card = $('[data-card="' + name + '"]', board);
         var seen = card && card.getClientRects().length;
         if (name === 'order') {
@@ -201,14 +222,14 @@
         }
       }
 
-      /* floating: 2-4px and half a degree, six seconds there and back, each from its own phase */
+      /* floating "지금": ±3px up and down, no rotation, four seconds each way, each scrap from its own phase */
       var floats = [];
       var noFloat = false;
       function startFloats() {
         stopFloats(true);
         if (noFloat) return;
         inners.forEach(function (el, i) {
-          var tw = G.to(el, { y: (i % 2 ? -1 : 1) * (2 + (i % 3)), rotation: i % 2 ? 0.5 : -0.5, duration: 3, ease: 'sine.inOut', repeat: -1, yoyo: true });
+          var tw = G.to(el, { y: i % 2 ? -3 : 3, duration: 4, ease: 'sine.inOut', repeat: -1, yoyo: true });
           tw.progress((i * 0.37) % 1);
           floats.push(place(tw));
         });
@@ -294,6 +315,9 @@
       }
       function startLoop() { stopLoop(); beat = 0; loopCall = place(G.delayedCall(3.2, tick)); }
       function stopLoop() { if (loopCall) loopCall.kill(); loopCall = null; }
+      // everything the master runs besides its holder: floats, beats, the intro
+      function clearMaster() { master.getChildren(false, true, true).forEach(function (c) { if (c !== hold) c.kill(); }); floats = []; loopCall = null; }
+      function clearOwn() { own.forEach(function (t) { t.kill(); }); own = []; }
 
       /* one card's gathering: its fragments fly to it, it appears, it fills. Returns the next start time. */
       function delta(f, card, axis) {
@@ -310,7 +334,6 @@
         group.forEach(function (f, k) {
           var t = at + k * 0.06;
           f._gone = true;
-          f.style.pointerEvents = 'none';     // a gathered fragment no longer catches the pointer
           tl.add(function () { f.style.willChange = 'transform'; }, t);
           tl.to(f, {
             x: function () { return delta(f, card, 'x'); },
@@ -325,173 +348,95 @@
         tl.add(function () { fill(name, run); }, at + 0.63);
         return at + 0.18 + Math.max(0, group.length - 1) * 0.06;
       }
-      function allLit() {
-        return cards.every(function (c) { return !c.getClientRects().length || lit.has(c.getAttribute('data-card')); });
-      }
       function showBoard(tl) {
         if (shown) return;
         shown = true;
         tl.to(board, { opacity: 1, scale: 1, duration: 0.4, ease: 'out' }, 0);
       }
-      // the screen is whole: label and segment flip together, the marker draws under "2명이", the loop starts
-      function complete(tl, at, segToo) {
-        tl.add(function () {
-          if (segToo) seg.set('after', true);
-          scramble(TEXT.after);
-        }, at);
-        tl.add(function () { setMark(true); }, at + 0.3);
+      // the screen is whole: the state line changes, the living screen starts
+      function complete(tl, at) {
+        tl.add(function () { setText('after', true); say('after'); }, at);
         tl.add(startLoop, at + 0.6);
       }
 
-      /* 정리: every remaining card gathers in turn (auto: inside the master; from the segment: on its own) */
-      function toAfter(fromUser) {
-        var run = fromUser ? loose : place;
+      /* [정리하기]: every card gathers in turn. A press mid-way back (되돌리기) reverses from where things are. */
+      function toAfter() {
         state = 'after';
-        setDrag(false);
+        setButton('after');
+        clearOwn();
+        clearMaster();
         stopFloats();
-        stopLoop();
+        if (filled) preBoard();       // pressed again before 되돌리기 had reset the numbers
         var tl = G.timeline();
         showBoard(tl);
         var at = 0.1;
-        ORDER.forEach(function (name) { at = gatherInto(tl, name, at, run); });
+        ORDER.forEach(function (name) { at = gatherInto(tl, name, at, loose); });
         cards.forEach(function (c) { if (c.getClientRects().length) tl.to(c, { opacity: 1, scale: 1, duration: 0.5, ease: 'out' }, at + 0.3); });
-        complete(tl, at + 0.5, !fromUser);
-        if (fromUser) own.push(tl); else place(tl);
+        complete(tl, at + 0.5);
+        loose(tl);
       }
-      /* idea 1: in "지금", a fragment pulled more than 60px takes its group home and lights its card */
-      function gatherOne(f) {
-        if (state !== 'now' || f._gone) return;
-        auto = false;
-        var name = cardOf(f, wide).getAttribute('data-card');
-        var tl = G.timeline();
-        showBoard(tl);
-        var end = gatherInto(tl, name, 0.05, loose);
-        if (allLit()) {
-          state = 'after';
-          tl.add(function () { setDrag(false); stopFloats(); }, end + 0.5);
-          complete(tl, end + 0.6, true);
-        }
-        own.push(tl);
-      }
-      /* 지금: back to the scattered desk (0.8s); dragging works again */
+      /* [되돌리기]: back to the scattered desk (0.8s); floating starts again */
       function toNow() {
         state = 'now';
-        own.forEach(function (t) { t.kill(); });
-        own = [];
-        stopLoop();
-        master.getChildren(false, true, true).forEach(function (c) { if (c !== hold) c.kill(); });   // a beat in flight must not land after the reset
-        setMark(false);
+        setButton('now');
+        clearOwn();
+        clearMaster();
+        lit.clear();
+        shown = false;
+        active.forEach(function (f) { f._gone = false; f.style.willChange = ''; });
         var tl = G.timeline();
-        tl.to(cards, { opacity: 0, scale: 0.96, duration: 0.2, ease: 'out' }, 0);
-        tl.to(board, { opacity: 0, scale: 0.96, duration: 0.3, ease: 'out' }, 0.1);
+        tl.to(cards, { opacity: 0, scale: 0.96, duration: 0.2, ease: 'out', overwrite: 'auto' }, 0);
+        tl.to(board, { opacity: 0, scale: 0.96, duration: 0.3, ease: 'out', overwrite: 'auto' }, 0.1);
         tl.to(active, { x: 0, y: 0, rotation: function (i, f) { return rotOf(f); }, scale: base, opacity: 1, duration: 0.8, ease: 'inOut', stagger: 0.02, overwrite: 'auto' }, 0);
-        tl.add(function () { scramble(TEXT.now); }, 0.2);
-        tl.add(function () { lit.clear(); shown = false; active.forEach(function (f) { f._gone = false; f.style.pointerEvents = ''; }); preBoard(); }, 0.45);
-        tl.add(function () { setDrag(true); startFloats(); }, 0.8);
-        own.push(tl);
+        tl.add(function () { setText('now', true); }, 0.2);
+        tl.add(preBoard, 0.45);
+        tl.add(function () { startFloats(); say('now'); }, 0.8);
+        loose(tl);
       }
-
-      /* dragging: Draggable + inertia, only while the scene is "지금" */
-      // made when the main thread is idle (creating 14 Draggables is the costly part of the setup)
-      var drags = [], dragOn = false, idle = 0;
-      var made = 0;
-      function makeDrags() {
-        idle = 0;
-        if (!window.Draggable || made >= active.length) return;
-        var batch = active.slice(made, made + 4);     // four at a time, one idle slice each
-        made += batch.length;
-        drags = drags.concat(window.Draggable.create(batch, {
-          type: 'x,y',
-          bounds: view,
-          inertia: !!window.InertiaPlugin,
-          edgeResistance: 0.75,
-          minimumMovement: 8,
-          dragClickables: false,
-          allowNativeTouchScrolling: true,
-          onPress: function () {
-            auto = false;
-            var f = this.target;
-            f.classList.add('is-held');
-            G.to(f.firstElementChild, { scale: 1.04, duration: 0.18, ease: 'out', overwrite: 'auto' });
-          },
-          onDragEnd: function () {
-            var d = this;
-            if (Math.hypot(d.x - d.startX, d.y - d.startY) < 60) return;
-            requestAnimationFrame(function () { if (d.tween) d.tween.kill(); settle(d.target); gatherOne(d.target); });
-          },
-          onRelease: function () { if (!this.tween || !this.tween.isActive()) settle(this.target); },
-          onThrowComplete: function () { settle(this.target); }
-        }));
-        setDrag(dragOn);
-        if (made < active.length) idle = ric(makeDrags, { timeout: 700 });
-      }
-      var ric = window.requestIdleCallback || function (fn) { return setTimeout(fn, 200); };
-      var cic = window.cancelIdleCallback || clearTimeout;
-      idle = ric(makeDrags, { timeout: 700 });
-      function settle(f) {
-        f.classList.remove('is-held');
-        G.to(f.firstElementChild, { scale: 1, duration: 0.25, ease: 'out', overwrite: 'auto' });
-      }
-      function setDrag(on) { dragOn = on; drags.forEach(function (d) { if (on) d.enable(); else d.disable(); d.target.style.touchAction = 'pan-y'; }); }
-
-      // "지금" is still checked while cards are being gathered by hand: pressing it again scatters them back
-      var nowInput = $('input[value="now"]', stage);
-      var again = function () { if (state === 'now' && lit.size) { auto = false; toNow(); } };
-      nowInput.addEventListener('click', again);
 
       mode = {
-        now: toNow,
-        after: function () { toAfter(true); },
+        press: function () { if (state === 'now') toAfter(); else toNow(); },
         user: function (paused) { if (paused) pause('user'); else resume('user'); }
       };
 
-      /* first load: fragments land (≤1.2s), float, and at 2.0s gather into the screen */
       if (!introDone) {
+        /* first load: the scraps arrive (≤1.2s) and float; at 1.4s the hint dot appears on [정리하기]. Nothing else. */
         introDone = true;
         state = 'now';
-        setMark(false);
-        seg.set('now', true);
-        stateEl.textContent = TEXT.now;
-        setDrag(true);
-        var intro = G.timeline();
+        setButton('now');
+        setText('now');
+        intro = G.timeline();
         intro.from(active, { opacity: 0, scale: base * 0.9, duration: 0.5, ease: 'out', stagger: 0.04 }, 0);
         intro.add(startFloats, 0.9);
         intro.add(watchFrames, 1);
-        intro.add(function () { if (auto && state === 'now') toAfter(false); }, 2.0);
         place(intro);
+        hintAt = setTimeout(hint, 1400);
       } else if (state === 'after') {
         // after a resize or a motion-setting change, land straight on the chosen scene
         resetLists();
-        setDrag(false);
         G.set(active, { opacity: 0 });
         active.forEach(function (f) { f._gone = true; });
         cards.forEach(function (c) { lit.add(c.getAttribute('data-card')); });
         shown = true;
+        filled = true;
         G.set([board].concat(cards), { opacity: 1, scale: 1 });
-        stateEl.textContent = TEXT.after;
-        seg.set('after', true);
-        setMark(true);
+        setButton('after');
+        setText('after');
         startLoop();
       } else {
-        seg.set('now', true);
-        stateEl.textContent = TEXT.now;
-        setMark(false);
-        setDrag(true);
+        setButton('now');
+        setText('now');
         startFloats();
       }
 
       return function cleanup() {
         S.loop.release(owner);
+        clearOwn();
         master.kill();
-        own.forEach(function (t) { t.kill(); });
-        if (idle) cic(idle);
-        drags.forEach(function (d) { d.kill(); });
-        G.killTweensOf(active.concat(inners, cards, [board, ordersNum, shipBar], $$('.board__bar > i', board)));
-        G.set(frags.concat(inners, cards, [board]), { clearProps: 'all' });
-        frags.forEach(function (f) { f.classList.remove('is-held'); f._gone = false; f.style.pointerEvents = ''; });
-        nowInput.removeEventListener('click', again);
+        G.killTweensOf(active.concat(inners, cards, [board, ordersNum, shipBar, stateEl], $$('.board__bar > i', board)));
+        G.set(frags.concat(inners, cards, [board, stateEl]), { clearProps: 'all' });
+        frags.forEach(function (f) { f._gone = false; });
         resetLists();
-        setMark(true);
         view.classList.remove('is-live');
         mode = null;
       };
@@ -572,7 +517,7 @@
     return S.demos.load(slug, { js: 'demos/' + slug + '/demo.js', css: 'demos/' + slug + '/demo.css' });
   }
 
-  /* ================================================================ S4 scenario: day-compare, its handle tied to scroll */
+  /* ================================================================ S4 scenario: day-compare, mounted only (PLAN-v3 3.6: no scroll link) */
   S.ready(function initScenario() {
     var slot = $('[data-day-slot]');
     if (!slot) return;
@@ -582,22 +527,7 @@
       started = true;
       demoFiles('day-compare').then(function (def) {
         if (!def || S.demos.instance(slot)) return;      // the static fallback stays if the demo is missing
-        var link = null;
-        var h = S.demos.mount('day-compare', slot, {
-          mode: 'mini',
-          scenario: 'food',
-          onEvent: function (e) { if (e && e.type === 'grab' && link) { link.scrollTrigger.kill(); link.kill(); link = null; } }
-        });
-        var api = h && h.api;
-        if (!api || typeof api.setSplit !== 'function' || !G || !window.ScrollTrigger || S.reduced) return;
-        var proxy = { p: 0 };
-        api.setSplit(0);
-        link = G.to(proxy, {
-          p: 1,
-          ease: 'none',
-          onUpdate: function () { api.setSplit(proxy.p); },
-          scrollTrigger: { trigger: slot.parentNode, start: 'top 70%', end: 'bottom 45%', scrub: 0.6 }
-        });
+        S.demos.mount('day-compare', slot, { mode: 'mini', scenario: 'food' });
       });
     }
     S.inView(slot, { margin: '600px 0px', once: true, enter: start });

@@ -3,7 +3,7 @@
 Written by B1 from the real code (PLAN-v2.md 8.2). If this page and the code disagree, the code wins: tell B1.
 Changes since Phase 0 (all backward compatible): demo handles carry `api` (section 6); `.seg` no longer copies hidden
 items into its label overlay (a hidden option, e.g. 카카오톡 without a channel URL, misaligned the labels). The 종합 page's
-S4 shows the scroll-link pattern for `day-compare` (`assets/js/home.js`, initScenario).
+S4 mounts `day-compare` with no scroll link (PLAN-v3 3.6; `assets/js/home.js`, initScenario).
 Files (B1 owns them, everyone else reads only): `assets/css/site.css`, `assets/js/site.js`, `assets/js/config.js`,
 `assets/js/calc.js`, `assets/shared/demo-kit.css`, `assets/shared/demo-kit.js`, `partials/header.html`,
 `partials/footer.html`, `tools/sync-shell.mjs`. Need a token, class or helper that is missing? Ask B1; never add a
@@ -202,7 +202,8 @@ Sondeol.demos.register('order-hub', {
 ```
 Page side: `<div class="demo-slot" data-demo="order-hub" data-mode="mini" [data-scenario="food"] [data-frame="false"] [data-manual]>`
 + no-script content `<div class="demo-slot__fallback"><strong>…이름…</strong><p>…learn…</p><a class="link" href="../demos/order-hub/index.html">전체 화면으로 열기</a></div>`.
-The slot needs a height from page CSS (minis: 520-560). site.js mounts it 200px before view, pauses it off screen and in
+The slot needs a height from page CSS (minis: 520-560). Exception: `day-compare` has no height; it grows to its content,
+and the page gives only a placeholder before mount (`.slot:not(.is-mounted) { min-height: 380px }`, 640px under 768px). site.js mounts it 200px before view, pauses it off screen and in
 hidden tabs; `data-manual` slots are yours: `const h = Sondeol.demos.mount(slug, el, { mode: 'mini' })` (mounting again
 destroys the previous demo; `h.pause() .resume() .reset() .destroy()`, and `h.api` is the object your `mount()`
 returned, for demo-specific methods; `Sondeol.demos.instance(el)` gives the same handle for auto-mounted slots). `data-mode="poster"` draws `poster()` only.
@@ -256,10 +257,11 @@ script, `<meta name="robots" content="noindex">`, `<meta name="theme-color" cont
 The back link goes back in history when the visitor came from this site, else to `../index.html`. If `[data-dk-more]` has
 no links, the kit fills the next three from `dk.catalog`.
 
-**`day-compare` extra (pages 종합 S4, 자동화 S3, 업무앱 S5 drive it by scroll):** its `mount()` returns
-`{ destroy(), setSplit(p) }` where `p` 0 = all "지금", 1 = all "다시 짜면" (moves the handle, the clip and the range input
-without animation), and calls `dk.emit('grab')` when the visitor drags the handle or uses the range/segment, so the page
-stops its ScrollTrigger link. Under reduced motion `setSplit` may be ignored (the demo shows its 50/50 still + segment).
+**`day-compare` extra (PLAN-v3 3.6; pages 종합 S4, 자동화 S3, 업무앱 S5 only mount it, no scroll link):** its `mount()`
+returns `{ destroy(), show(state), setSplit(p) }`. `show('now'|'after')` switches with its motion (at once under reduced
+motion). `setSplit(p)` is for compatibility only: `p >= 0.5` means `show('after')`, otherwise `show('now')`; same state, no-op.
+New code does not call it. The demo calls `dk.emit('grab')` once, the first time the visitor uses its segment (safe if old
+page code still listens), and keeps `dk.emit('scenario', …)`. Pages mount it and nothing more: no ScrollTrigger link.
 
 ## 6b. Added in the v2 fix round (all backward compatible)
 - **Tokens**: `--fs-display-1l` (one-line h1 at >=768, clamp 40-80px), `--section` now 88-128px (was up to 160),
