@@ -791,9 +791,9 @@
 .pg-automation .am-exline .tag-ex { margin-right: var(--sp-1); vertical-align: 1px; }
 .pg-automation .section__head > .am-cond { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-2); }
 .pg-automation .am-day__slot { border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh-md); }
-.pg-automation .am-day__slot:not(.is-mounted) { min-height: 380px; }
+.js .pg-automation .am-day__slot:not(.is-mounted) { min-height: 380px; }
 .pg-automation .am-day__slot > .demo-slot__fallback { border: 0; }
-@media (max-width: 767px) { .pg-automation .am-day__slot:not(.is-mounted) { min-height: 640px; } }
+@media (max-width: 767px) { .js .pg-automation .am-day__slot:not(.is-mounted) { min-height: 640px; } }
 .pg-automation .am-scn { margin-top: var(--sp-9); row-gap: var(--sp-7); }
 .pg-automation .am-cap { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
 .pg-automation .am-scn__table tbody th { font-weight: 500; }

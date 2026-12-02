@@ -133,6 +133,7 @@
 .dm-statement-scan__qt { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); color: var(--ink); font-size: var(--fs-ui); font-weight: 600; line-height: var(--lh-ui); }
 .dm-statement-scan__qx { color: var(--ink-2); font-size: var(--fs-small); line-height: var(--lh-small); max-width: var(--measure); }
 .dm-statement-scan__qa { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.dm-statement-scan__qa .dk-btn { min-width: 44px; }
 .dm-statement-scan__in { width: 8em; }
 .dm-statement-scan__ask .dk-error:empty { display: none; }
 
