@@ -123,5 +123,6 @@
 .dm-day-compare--poster .dm-day-compare__bhost { height: 150px; }
 .dm-day-compare--poster .dm-day-compare__board { --names: 88px; }
 .dm-day-compare--poster .dm-day-compare__hr:not(:nth-child(3n+1)) > span { display: none; }
+.dm-day-compare--poster .dm-day-compare__lunch span { padding: 0; }
 
 @media (prefers-reduced-motion: reduce) { .dm-day-compare__v { transition-duration: var(--t-exit) !important; } }
