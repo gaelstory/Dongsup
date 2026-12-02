@@ -9,18 +9,21 @@
 .pg-automation .am-hero__row { display: grid; gap: var(--sp-5); margin-top: var(--sp-5); }
 .pg-automation .am-hero__act { display: grid; gap: var(--sp-3); justify-items: start; }
 .pg-automation .am-hero__stage { margin-top: var(--sp-5); }
-.pg-automation .am-hero__note-ph { display: none; }
 @media (max-width: 767px) {
-  /* phones (F-I5): a smaller title, the price line under the map, tighter gaps, so the map's second row is in the first screen */
-  .pg-automation .am-hero { padding-top: var(--sp-5); }
-  .pg-automation .am-hero__title { font-size: min(var(--fs-display), 9.2vw); }
-  .pg-automation .am-hero__row { margin-top: var(--sp-4); gap: var(--sp-4); }
-  .pg-automation .am-hero__act > .note { display: none; }
-  .pg-automation .am-hero__stage { margin-top: var(--sp-4); }
-  .pg-automation .am-hero__note-ph { display: block; margin-top: var(--sp-2); }
+  /* phones (v3 I-4): title, buttons, then the stage, so the map starts near y 320 on a 664px-tall screen. The
+     description and the price line follow the stage (CSS order only; the reading order of the text is unchanged). */
+  .pg-automation .am-hero { display: flex; flex-direction: column; padding-top: var(--sp-5); }
+  .pg-automation .am-hero__head, .pg-automation .am-hero__row, .pg-automation .am-hero__act { display: contents; }
+  .pg-automation .am-hero__title, .pg-automation .am-hero__row > .lead, .pg-automation .am-hero__act > * {
+    padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  }
+  .pg-automation .am-hero__title { order: 1; font-size: min(var(--fs-display), 9.2vw); }
+  .pg-automation .am-hero__act .btn-row { order: 2; margin-top: var(--sp-4); flex-wrap: nowrap; gap: var(--sp-4); }
+  .pg-automation .am-hero__stage { order: 3; margin-top: var(--sp-4); }
+  .pg-automation .am-hero__row > .lead { order: 4; margin-top: var(--sp-6); }
+  .pg-automation .am-hero__act > .note { order: 5; margin-top: var(--sp-2); }
   .pg-automation .am-keep { white-space: nowrap; }
-  .pg-automation .am-hero__act { justify-items: stretch; }
-  .pg-automation .am-hero__act .btn-row { flex-wrap: nowrap; gap: var(--sp-4); }
   .pg-automation .am-hero__act .btn--primary { flex: 1 1 auto; }
   .pg-automation .am-hero__act .btn--quiet { flex: none; }
 }
@@ -41,15 +44,16 @@
   .pg-automation .am-flow { height: 600px; }
 }
 @media (max-width: 959px) {
-  /* phone: one bar line (예시 + switch), the progress rail, the map, then "주문 넣어 보기" where the thumb is */
+  /* phone: 예시 + switch, then "주문 넣어 보기" and pause (so the result happens where the visitor is looking),
+     the progress rail, the map */
   .pg-automation .am-flow {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
       "label seg seg"
+      "try try pause"
       "prog prog prog"
-      "view view view"
-      "try try pause";
+      "view view view";
     align-items: center;
     gap: var(--sp-3);
   }
@@ -65,7 +69,7 @@
   .pg-automation .am-flow .am-pause { width: 48px; }
   .pg-automation .am-view { grid-area: view; align-self: stretch; }
   .pg-automation .am-prog { grid-area: prog; }
-  .pg-automation .am-flow.is-still { grid-template-areas: "label seg seg" "prog prog prog" "view view view" "try try try" "pause pause pause"; }
+  .pg-automation .am-flow.is-still { grid-template-areas: "label seg seg" "try try try" "pause pause pause" "prog prog prog" "view view view"; }
   .pg-automation .am-flow.is-still .am-stepper { width: 100%; }
 }
 
@@ -403,7 +407,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(-1 * var(--sp-3));
+  bottom: calc(-1 * var(--sp-5));
   z-index: 3;
   display: none;
   align-items: center;
@@ -503,6 +507,12 @@
 @media (max-width: 399px) {
   .pg-automation .am-line--inv > span:first-child { display: none; }
 }
+@media (max-width: 359px) {
+  .pg-automation .am-map { grid-template-rows: 156px 196px 120px; }
+  .pg-automation .am-screen { height: 132px; }
+  .pg-automation .am-st--settle .am-kicker { position: static; }
+  .pg-automation .am-fig--won b { font-size: var(--fs-ui); line-height: var(--lh-ui); }
+}
 
 /* the SVG rails and the parcel layer */
 .pg-automation .am-lines { position: absolute; left: 0; top: 0; z-index: 2; overflow: visible; pointer-events: none; }
@@ -540,11 +550,14 @@
 /* 내 주문 영수증: the visitor's parcel unfolds into the four changes it made.
    Desktop: over "처리 끝난 주문" (wide and short, never over a station). Phone: over the top rows, clear of 정산. */
 .pg-automation .am-receipt {
-  position: absolute;
-  top: var(--sp-4);
-  left: 0;
-  right: 0;
-  z-index: 5;
+  position: fixed;
+  top: auto;
+  left: max(var(--sp-4), env(safe-area-inset-left, 0px));
+  right: max(var(--sp-4), env(safe-area-inset-right, 0px));
+  bottom: calc(var(--sp-3) + env(safe-area-inset-bottom, 0px));
+  z-index: calc(var(--z-toast) + 1);
+  max-height: calc(100svh - var(--header-h) - var(--sp-6));
+  overflow-y: auto;
   display: grid;
   gap: var(--sp-3);
   padding: var(--sp-4) var(--sp-4) var(--sp-3);
@@ -557,7 +570,7 @@
   font-variant-numeric: tabular-nums;
 }
 @media (min-width: 960px) {
-  .pg-automation .am-receipt { position: relative; top: auto; grid-area: done; align-self: end; }
+  .pg-automation .am-receipt { position: relative; left: auto; right: auto; bottom: auto; z-index: 5; max-height: none; overflow: visible; grid-area: done; align-self: end; }
 }
 .pg-automation .am-receipt__head { display: flex; align-items: center; gap: var(--sp-3); margin: calc(-1 * var(--sp-2)) calc(-1 * var(--sp-2)) 0 0; }
 .pg-automation .am-receipt__title { flex: none; font-family: var(--f-body); font-size: var(--fs-ui); font-weight: 600; line-height: var(--lh-ui); }
@@ -604,9 +617,9 @@
 /* "주문 넣어 보기" */
 .pg-automation .am-composer {
   position: absolute;
+  top: 0;
   left: 0;
   right: 0;
-  bottom: 0;
   z-index: 6;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
@@ -680,8 +693,6 @@
 }
 @media (min-width: 960px) {
   .pg-automation .am-composer {
-    top: 0;
-    bottom: auto;
     left: auto;
     width: max-content;
     grid-template-columns: auto auto auto auto auto;
@@ -713,13 +724,15 @@
 .pg-automation .am-tab:focus-visible { outline-offset: -2px; }
 .pg-automation .am-tasks.is-tabs .am-tab[aria-selected="false"] .am-tab__title { color: var(--ink-2); font-weight: 500; }
 .pg-automation .am-tasks.is-tabs .am-tab[aria-selected="true"] { background: var(--surface); }
-.pg-automation .am-tasks__ind {
+.pg-automation .am-tasks.is-tabs .am-tasks__list::after {
+  content: "";
   position: absolute;
   left: 0;
   top: 0;
   width: var(--bw-focus);
   height: 1px;
   background: var(--brand);
+  transform: var(--ind, scaleY(0));
   transform-origin: 0 0;
   transition: transform var(--t-menu) var(--ease-out);
   pointer-events: none;
@@ -727,7 +740,8 @@
 .pg-automation .am-task + .am-task { margin-top: var(--sp-9); }
 .pg-automation .am-tasks.is-tabs .am-task + .am-task { margin-top: 0; }
 .pg-automation .am-task__stage { padding: var(--sp-4); }
-.pg-automation .am-task__slot { height: 520px; }
+.pg-automation .am-task__slot:not(.is-mounted) { min-height: 520px; }   /* placeholder until the demo mounts; then the content decides */
+.pg-automation .am-task__learn .link, .pg-automation .demo-slot__fallback .link { display: inline-block; padding-block: 11px; }
 .pg-automation .am-task__learn {
   display: flex;
   flex-wrap: wrap;
@@ -742,25 +756,26 @@
 .pg-automation .am-task__learn > span { max-width: var(--measure); }
 .pg-automation .am-task__learn b { margin-right: var(--sp-2); color: var(--ink); font-weight: 600; }
 @media (max-width: 959px) {
-  .pg-automation .am-tasks.is-tabs .am-tasks__list {
-    display: flex;
-    gap: var(--sp-1);
-    margin-inline: calc(-1 * var(--sp-2));
-    padding: 0 var(--sp-2);
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-    border-bottom: var(--bw) solid var(--line);
+  .pg-automation .am-tasks.is-tabs .am-tasks__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
+  .pg-automation .am-tasks.is-tabs .am-tab {
+    align-content: center;
+    min-height: 48px;
+    padding: var(--sp-2) var(--sp-3);
+    border: var(--bw) solid var(--line);
+    border-radius: var(--r-sm);
   }
-  .pg-automation .am-tasks.is-tabs .am-tasks__list::-webkit-scrollbar { display: none; }
-  .pg-automation .am-tasks.is-tabs .am-tab { flex: none; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-sm) var(--r-sm) 0 0; scroll-snap-align: center; }
+  .pg-automation .am-tasks.is-tabs .am-tab__title { font-size: var(--fs-small); line-height: var(--lh-small); }
+  .pg-automation .am-tasks.is-tabs .am-tab[aria-selected="true"] { border-color: var(--brand); }
   .pg-automation .am-tasks.is-tabs .am-tab__text { display: none; }
-  .pg-automation .am-tasks.is-tabs .am-tasks__ind { top: auto; bottom: 0; width: 1px; height: var(--bw-focus); }
+  .pg-automation .am-tasks.is-tabs .am-tasks__list::after { content: none; }
+}
+@media (max-width: 767px) {
+  .pg-automation .am-task__stage { padding: var(--sp-2); }
 }
 @media (min-width: 960px) {
   .pg-automation .am-tasks { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--sp-7); align-items: start; }
   .pg-automation .am-tasks.is-tabs .am-tasks__list { border-left: var(--bw) solid var(--line); padding-left: var(--sp-1); }
-  .pg-automation .am-tasks.is-tabs .am-tasks__ind { left: -1px; }
+  .pg-automation .am-tasks.is-tabs .am-tasks__list::after { left: -1px; }
 }
 @media (hover: hover) and (pointer: fine) {
   .pg-automation .am-tasks.is-tabs .am-tab[aria-selected="false"]:hover { background: var(--surface-2); }
@@ -770,9 +785,10 @@
 .pg-automation .section__head > .am-exline { color: var(--ink); font-size: var(--fs-body); line-height: var(--lh-body); }
 .pg-automation .am-exline .tag-ex { margin-right: var(--sp-1); vertical-align: 1px; }
 .pg-automation .section__head > .am-cond { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--ink-2); }
-.pg-automation .am-day__slot { height: 420px; border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh-md); }
+.pg-automation .am-day__slot { border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh-md); }
+.pg-automation .am-day__slot:not(.is-mounted) { min-height: 380px; }
 .pg-automation .am-day__slot > .demo-slot__fallback { border: 0; }
-@media (max-width: 767px) { .pg-automation .am-day__slot { height: 560px; } }
+@media (max-width: 767px) { .pg-automation .am-day__slot:not(.is-mounted) { min-height: 640px; } }
 .pg-automation .am-scn { margin-top: var(--sp-9); row-gap: var(--sp-7); }
 .pg-automation .am-cap { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
 .pg-automation .am-scn__table tbody th { font-weight: 500; }

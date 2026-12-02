@@ -462,8 +462,10 @@ h2 { font-size: clamp(38px, 9.4vw, 72px); }
 }
 
 /* ---------- stamp card ---------- */
-.stamp { background: var(--mint); padding: var(--sp-11) 0 var(--sp-12); }
+.stamp { background: var(--mint); padding: var(--sp-11) 0 var(--sp-12); overflow-x: clip; }
 .stamp__grid { display: grid; gap: var(--sp-7); }
+.stamp__grid > *, .story__grid > * { min-width: 0; }
+.stamp__intro, .coupon { max-width: 100%; min-width: 0; }
 .stamp__intro p { margin-top: var(--sp-4); max-width: 26em; }
 .stamp__status { font-family: var(--display); font-size: var(--fs-3); line-height: var(--lh-tight); min-height: 2.8em; }
 .stamp__reset { margin-top: var(--sp-4); }
@@ -581,7 +583,7 @@ h2 { font-size: clamp(38px, 9.4vw, 72px); }
   .logo__mark { width: 34px; height: 34px; }
   .menu-btn { padding: 0 var(--sp-4); }
   .menu-btn__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .recipe { transform: rotate(-1.2deg); margin: 0 var(--sp-2); }
+  .recipe { transform: rotate(-1.2deg); margin: 0 var(--sp-2); width: auto; max-width: calc(100% - 2 * var(--sp-2)); }
   .map { transform: none; }
   .item__name { font-size: var(--fs-3); }
   .item__price { font-size: var(--fs-2); }

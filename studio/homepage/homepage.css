@@ -18,10 +18,17 @@
 .pg-homepage .hp-hero__link { display: inline-flex; align-items: center; min-height: 48px; font-weight: 500; }
 .pg-homepage .hp-hero__note { flex: 1 1 100%; }
 .pg-homepage .hp-hero__stage { margin-top: var(--sp-7); }
+.pg-homepage .hp-hero__after { display: none; }
+/* phones (v3 mobile audit I-4): a two-line title and one row of actions, so the stage starts high on a 664px-tall
+   screen; the paragraph and the contract note follow the stage (their copies above are hidden at this width) */
 @media (max-width: 767px) {
-  .pg-homepage .hp-hero__actions { width: 100%; row-gap: 0; }
-  .pg-homepage .hp-hero__cta { width: 100%; margin-bottom: var(--sp-1); }
-  .pg-homepage .hp-hero__link { width: 100%; justify-content: center; }
+  .pg-homepage .hp-hero__title { font-size: min(var(--fs-display), 9.2vw); }
+  .pg-homepage .hp-hero__copy > .hp-hero__lead, .pg-homepage .hp-hero__actions > .hp-hero__note { display: none; }
+  .pg-homepage .hp-hero__actions { width: 100%; margin-top: var(--sp-6); gap: var(--sp-2) var(--sp-4); }
+  .pg-homepage .hp-hero__cta { flex: 1 1 auto; }
+  .pg-homepage .hp-hero__link { flex: 0 0 auto; justify-content: center; }
+  .pg-homepage .hp-hero__stage { margin-top: var(--sp-6); }
+  .pg-homepage .hp-hero__after { display: grid; gap: var(--sp-3); margin-top: var(--sp-7); }
 }
 /* desktop: one line of headline, the note beside the buttons, so most of the window is in the first screen */
 @media (min-width: 960px) {
@@ -255,8 +262,31 @@
 
 /* ============================================================ S2 portfolio */
 .pg-homepage .hp-filter { margin-bottom: var(--sp-8); }
-@media (max-width: 767px) {   /* the strip runs to the screen edge so the next filter peeks in (and the shell's edge fade shows) */
-  .pg-homepage .hp-filter { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
+/* phones (v3 mobile audit I-9): the six filters become chips that are all on screen, instead of a strip hiding half of them.
+   Still native radios (arrow keys move the choice); the sliding thumb is dropped because it cannot span two rows. */
+@media (max-width: 767px) {
+  .pg-homepage .hp-filter { overflow: visible; }
+  /* with their counts the six labels need about 373px for a second row at 390, so they sit in an even grid of chips
+     (two columns on phones, three or four on wider ones) rather than three ragged rows */
+  .pg-homepage .hp-filter .seg { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--sp-2); width: 100%; max-width: 100%; padding: 0; background: none; }
+  .pg-homepage .hp-filter .seg__thumb, .pg-homepage .hp-filter .seg__glider { display: none; }
+  .pg-homepage .hp-filter .seg__item,
+  .pg-homepage .hp-filter .seg.is-ready .seg__item {
+    min-height: 48px;
+    padding: 0 var(--sp-3);
+    border: var(--bw-control) solid var(--line-strong);
+    white-space: normal;
+    text-align: center;
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    box-shadow: none;
+    color: var(--ink-2);
+    font-size: var(--fs-small);
+    transition: background-color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+  }
+  .pg-homepage .hp-filter .seg__item:has(input:checked),
+  .pg-homepage .hp-filter .seg.is-ready .seg__item:has(input:checked) { border-color: var(--brand); background: var(--brand-tint); color: var(--brand-deep); font-weight: 600; }
+  .pg-homepage .hp-filter .seg__item:has(input:checked) .hp-count { color: var(--brand-deep); }
 }
 .pg-homepage .hp-count { margin-left: var(--sp-1); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 

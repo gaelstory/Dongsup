@@ -464,7 +464,7 @@
       if (window.InertiaPlugin) tracker = InertiaPlugin.track(ballEl, 'x,y');
       drag = Draggable.create(ballEl, {
         type: 'x,y', bounds: { minX: 0, maxX: maxX, minY: minY, maxY: maxY }, edgeResistance: 0.6,
-        minimumMovement: 4, zIndexBoost: false, allowContextMenu: true,
+        minimumMovement: 12, zIndexBoost: false, allowContextMenu: true, allowEventDefault: true,
         onPress: function () {
           dragged = false;
           touch(); cancelFetch();
@@ -479,6 +479,10 @@
         onDrag: function () { ball.x = this.x; ball.y = this.y; touch(); },
         onRelease: function () {
           ballEl.classList.remove('is-dragging');
+          if (!dragged && ball.mode === 'drag' && this.pointerEvent && /cancel/.test(this.pointerEvent.type)) {
+            // the browser took the gesture to scroll the page: leave the ball where it is
+            ball.x = this.x; ball.y = this.y; launch(0, 0, false); return;
+          }
           if (!dragged && ball.mode === 'drag') {
             // a tap without a drag: toss it
             ball.x = this.x; ball.y = this.y; throwRandom(); return;
@@ -489,6 +493,9 @@
           launch(vx, vy, true);
         }
       })[0];
+      // Draggable writes touch-action: none; keep vertical swipes scrolling the page (the ball only follows a mostly horizontal drag)
+      ballEl.style.touchAction = 'pan-y';
+      ballEl.querySelectorAll('*').forEach(function (n) { n.style.touchAction = 'pan-y'; });
     }
     // keyboard: Enter or Space on the ball button throws it somewhere random
     ballEl.addEventListener('click', function (e) {

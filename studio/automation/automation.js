@@ -5,7 +5,9 @@
       off-screen pausing stop all of it at once, and a mode switch or a layout change clears it and starts over.
       Reduced motion or no GSAP: the HTML still frame (one order through all five stations) + "한 단계씩 보기".
    2. S2 업무별 체험: a roving-tabindex tablist, one demo mini mounted at a time (fallback text until B5's demos land).
-   3. S3 예시 시나리오: day-compare follows the scroll through its setSplit() api until the visitor grabs the handle. */
+   3. S3 예시 시나리오: day-compare is mounted and plays once by itself (PLAN-v3 3.6: no scroll link).
+   On phones the visitor's own order is followed: [넣기] brings the stage into view, each station the parcel heads for is
+   scrolled into view, and the receipt is a bottom sheet above the dock, until the visitor scrolls by hand. */
 (function () {
   'use strict';
   var S = window.Sondeol;
@@ -77,6 +79,31 @@
     var approveOk = $('.am-approve__ok path', approveBtn);
     var prog = {};
     $$('[data-prog]', stage).forEach(function (el) { prog[el.getAttribute('data-prog')] = el; });
+
+    /* keep the visitor's own order on screen: the band between the header and the dock */
+    var following = false;
+    function viewBox() {
+      var hh = parseFloat(getComputedStyle(doc.documentElement).getPropertyValue('--header-h')) || 68;
+      var dock = $('[data-dock]');
+      var dh = !mqDesk.matches && dock ? dock.offsetHeight : 0;
+      return { top: hh + 8, bottom: window.innerHeight - dh - 8 };
+    }
+    function bring(el, start) {
+      if (!el) return;
+      var v = viewBox(), r = el.getBoundingClientRect(), dy = 0;
+      if (start || r.top < v.top) dy = r.top - v.top;
+      else if (r.bottom > v.bottom) dy = Math.min(r.bottom - v.bottom, r.top - v.top);
+      if (Math.abs(dy) < 2) return;
+      window.scrollTo({ top: window.scrollY + dy, behavior: S.reduced ? 'auto' : 'smooth' });
+    }
+    function follow(k) { if (following) bring(panel[k], false); }
+    function startFollow() {
+      following = true;
+      var v = viewBox();
+      bring(stage, stage.getBoundingClientRect().height > v.bottom - v.top);   // the whole stage if it fits, else its top
+    }
+    // a hand on the page takes over: no more following
+    ['wheel', 'touchmove'].forEach(function (t) { window.addEventListener(t, function () { following = false; }, { passive: true }); });
 
     var station = {}, panel = {}, ring = {}, tag = {};
     STATIONS.forEach(function (k) {
@@ -515,13 +542,16 @@
       if (o.mine) userLive.push(o);
       var p = makeParcel(o);
       stOrder(o);
+      var fol = function (k) { if (o.mine) follow(k); };
       birth(p, function () {
         hit('order');
         later(0.1, function () {
+          fol('stock');
           travel(p, 'l12', function () {
             hit('stock');
             stStock(o);
             later(o.first ? 0.25 : T.dwell, function () {
+              fol('ship');
               travel(p, 'l23', function () {
                 hit('ship');
                 waitApproval(o, o.first ? 0.5 : T.approve, function () {
@@ -531,6 +561,7 @@
                   var left = 2;
                   var joined = function () { left -= 1; if (!left) finish(); };
                   later(0.1, function () {
+                    fol('settle');
                     travel(c, 'l34', function () { hit('notice'); stNotice(o); dropParcel(c); joined(); }, true, true);
                     travel(p, 'l35', function () {
                       hit('settle');
@@ -601,10 +632,14 @@
       layoutPile();
       inFlight += 1;
       tw(p.el, { x: geo.D.order.x, y: geo.D.order.y, rotation: 0, autoAlpha: 1, duration: 0.3, ease: 'inOut' });
+      var fol = function (k) { if (o.mine) follow(k); };
       later(0.3, function () {
+        fol('order');
         handStep('order', function () { stOrder(o); }, function () {
+          fol('stock');
           travel(p, 'l12', function () {
             handStep('stock', function () { stStock(o); }, function () {
+              fol('ship');
               travel(p, 'l23', function () {
                 handStep('ship', function () { stShip(o); }, function () {
                   var c = makeParcel(o, true);
@@ -612,6 +647,7 @@
                   travel(c, 'l34', function () {
                     handStep('notice', function () { stNotice(o); }, function () {
                       dropParcel(c);
+                      fol('settle');
                       travel(p, 'l35', function () {
                         handStep('settle', function () { stSettle(o); if (o.mine) showReceipt(o, p); }, function () {
                           dropParcel(p);
@@ -686,6 +722,7 @@
     function userDone(o) {
       var i = userLive.indexOf(o);
       if (i >= 0) userLive.splice(i, 1);
+      if (!userLive.length && !userPending.length && !pile.some(function (e) { return e.o.mine; })) following = false;
       forced = Math.max(0, forced - 1);
       S.toast(DONE_MSG);
       sync();
@@ -703,7 +740,15 @@
       set('sales', '+' + num(o.amount) + '원');
       set('hands', mode === 'manual' ? '5' : '1');
       set('why', mode === 'manual' ? ' (옮겨 적기부터 매출표까지)' : ' (출고 승인)');
+      receipt.style.bottom = '';
       receipt.hidden = false;
+      var sheet = getComputedStyle(receipt).position === 'fixed';
+      if (sheet) {
+        var dock = $('[data-dock]');
+        receipt.style.bottom = ((dock ? dock.offsetHeight : 0) + 12) + 'px';
+        if (following) bring(panel.settle, true);
+        p = null;                                 // no flight into a sheet; the parcel just fades at 정산
+      }
       if (G && live) {
         var rows = $$('.am-receipt__list > div, .am-receipt__foot', receipt);
         G.killTweensOf([receipt].concat(rows));
@@ -728,6 +773,7 @@
       if ((focusBack || had) && !tryBtn.hidden) tryBtn.focus({ preventScroll: true });
     }
     if (receipt) {
+      S.inView(stage, { leave: function () { if (getComputedStyle(receipt).position === 'fixed') hideReceipt(false); } });
       $('.am-receipt__close', receipt).addEventListener('click', function () { hideReceipt(true); });
       receipt.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); hideReceipt(true); } });
     }
@@ -739,10 +785,13 @@
       if (!live) {
         stOrder(o); stStock(o); stShip(o); stNotice(o); stSettle(o); addDone(o);
         flashRow('ch-A');
+        following = true;
         showReceipt(o, null);
+        following = false;
         S.toast(DONE_MSG);
         return;
       }
+      startFollow();
       forced += 1;
       takeover();
       if (mode === 'manual') spawnManual(o, true);
@@ -966,10 +1015,7 @@
     var tabs = $$('.am-tab', list);
     var panels = tabs.map(function (t) { return doc.getElementById(t.getAttribute('data-tab-for')); });
     if (!tabs.length || panels.some(function (p) { return !p; })) return;
-    var ind = doc.createElement('span');
-    ind.className = 'am-tasks__ind';
-    ind.setAttribute('aria-hidden', 'true');
-    list.appendChild(ind);
+    // the selected tab's bar is the list's ::after, moved through --ind (the list holds only tabs)
     list.setAttribute('role', 'tablist');
     list.setAttribute('aria-label', '업무');
     tabs.forEach(function (t, i) {
@@ -987,8 +1033,7 @@
     function place() {
       var t = tabs[cur];
       if (!t) return;
-      if (mqDesk.matches) ind.style.transform = 'translateY(' + t.offsetTop + 'px) scaleY(' + t.offsetHeight + ')';
-      else ind.style.transform = 'translateX(' + t.offsetLeft + 'px) scaleX(' + t.offsetWidth + ')';
+      if (mqDesk.matches) list.style.setProperty('--ind', 'translateY(' + t.offsetTop + 'px) scaleY(' + t.offsetHeight + ')');
     }
     function mount() {
       if (handle) { try { handle.destroy(); } catch (e) { /* ignore */ } handle = null; }
@@ -1045,34 +1090,17 @@
     box.addEventListener('focusin', arm);
   }
 
-  /* ================================================================== S3 예시 시나리오: day-compare follows the scroll */
+  /* ================================================================== S3 예시 시나리오: day-compare, mounted only */
+  // The demo plays its one 지금 → 다시 짜면 change by itself when it comes into view (PLAN-v3 3.4). No scroll link.
   function initScenario() {
     var slot = $('.am-day__slot');
     if (!slot) return;
     if (S.demos.get('day-compare')) $$('.demo-slot__fallback a', slot).forEach(function (a) { a.tabIndex = -1; });
     var done = false;
     var start = function () {
-        if (done) return;
-        done = true;
-        if (!S.demos.get('day-compare')) return;      // fallback text until the demo files exist
-        var link = null;
-        var drop = function () { if (link) { if (link.scrollTrigger) link.scrollTrigger.kill(); link.kill(); link = null; } };
-        ['pointerdown', 'keydown', 'input', 'change'].forEach(function (t) { slot.addEventListener(t, drop, true); });
-        var h = S.demos.mount('day-compare', slot, {
-          mode: 'mini', scenario: 'online',
-          onEvent: function (e) { if (e && e.type === 'grab') drop(); }
-        });
-        var api = h && h.api;
-        if (!api || typeof api.setSplit !== 'function' || !G || !window.ScrollTrigger) return;
-        S.mm.add('(prefers-reduced-motion: no-preference)', function () {
-          var o = { p: 0 };
-          link = G.to(o, {
-            p: 1, ease: 'none',
-            onUpdate: function () { try { api.setSplit(o.p); } catch (err) { drop(); } },
-            scrollTrigger: { trigger: slot, start: 'top 70%', end: 'bottom 45%', scrub: 0.6 }
-          });
-          return drop;
-        });
+      if (done || !S.demos.get('day-compare')) return;   // fallback text until the demo files exist
+      done = true;
+      S.demos.mount('day-compare', slot, { mode: 'mini', scenario: 'online' });
     };
     S.inView(slot, { margin: '200px 0px', once: true, enter: start });
     var sec = slot.closest('section');

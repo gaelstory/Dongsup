@@ -501,6 +501,13 @@
     if (!header) return;
     var lastY = window.scrollY || 0;
     var ticking = false;
+    var DEMO = '.demo-slot, .stage', downIn = false, downAt = 0;
+    doc.addEventListener('pointerdown', function (e) { downIn = !!(e.target.closest && e.target.closest(DEMO)); downAt = Date.now(); }, { passive: true, capture: true });
+    function inDemo() {
+      var a = doc.activeElement;
+      if (a && a !== doc.body && a.closest && a.closest(DEMO)) return true;
+      return downIn && Date.now() - downAt < 4000;
+    }
     var darks = [];
     function collect() { darks = $$(DARK).filter(function (el) { return !el.closest('[data-header]'); }); }
     function overDark() {
@@ -522,7 +529,7 @@
       } else if (y > lastY + 6) {
         if (!header.contains(doc.activeElement) || doc.activeElement.closest('.tabs')) header.classList.add('is-collapsed');
       } else if (y < lastY - 6) {
-        header.classList.remove('is-collapsed');
+        if (!inDemo()) header.classList.remove('is-collapsed');
       }
       if (Math.abs(y - lastY) > 6 || y < 60) lastY = y;
       header.classList.toggle('is-dark', overDark());
@@ -609,9 +616,9 @@
     dock.hidden = false;
     var after = $('[data-dock-after]') || $('main .stage') || $('main h1');
     var band = $('main .cta-band') || $('[data-footer]');
-    var past = !after, atEnd = false, typing = false;
+    var past = !after, atEnd = false, typing = false, onDemo = false;
     function update() {
-      var on = !mqDesk.matches && past && !atEnd && !typing;
+      var on = !mqDesk.matches && past && !atEnd && !typing && !onDemo;
       dock.classList.toggle('is-on', on);
       root.classList.toggle('dock-on', on);   // the header CTA steps back while the dock carries it
       root.style.setProperty('--dock-offset', on ? dock.offsetHeight + 'px' : '0px');
@@ -635,6 +642,20 @@
     doc.addEventListener('focusout', function () {
       setTimeout(function () { var a = doc.activeElement; typing = !!(a && a.matches && a.matches(fields)); update(); }, 0);
     });
+    var slots = $$('.demo-slot'), qd = 0;
+    function demoCheck() {
+      qd = 0;
+      var vh = window.innerHeight || root.clientHeight, big = false;
+      for (var i = 0; i < slots.length && !big; i++) {
+        var r = slots[i].getBoundingClientRect();
+        if (r.width && Math.min(r.bottom, vh) - Math.max(r.top, 0) >= vh * 0.6) big = true;
+      }
+      if (big !== onDemo) { onDemo = big; update(); }
+    }
+    if (slots.length) {
+      window.addEventListener('scroll', function () { if (!qd) qd = raf(demoCheck); }, { passive: true });
+      window.addEventListener('resize', function () { if (!qd) qd = raf(demoCheck); });
+    }
     onMq(mqDesk, update);
     update();
   }

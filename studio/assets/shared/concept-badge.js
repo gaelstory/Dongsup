@@ -21,6 +21,8 @@
     '.concept-badge__text{overflow:hidden;text-overflow:ellipsis}',
     '@media (hover:hover) and (pointer:fine){.concept-badge:hover{background:rgb(12,20,32)}.concept-badge:hover .concept-badge__mark{transform:translate(-2px,-2px)}}',
     '@media (pointer:coarse){.concept-badge{height:44px;padding:0 14px}}',
+    // phones: after 2.5s or the first scroll the badge folds to a 44px mark, so it never sits on a page's main button
+    '@media (max-width:599px){.concept-badge.is-folded{width:44px;height:44px;padding:0;justify-content:center}.concept-badge.is-folded .concept-badge__text{display:none}}',
     '.concept-badge:active{transform:scale(.97)}',
     '.concept-badge:focus-visible{outline:2px solid #F4E84A;outline-offset:2px}',
     'html.is-shot .concept-badge{display:none}',
@@ -39,6 +41,11 @@
     a.innerHTML = '<span class="concept-badge__mark" aria-hidden="true"></span>' +
       '<span class="concept-badge__text">컨셉 시안 · ' + STUDIO + '</span>';
     document.body.appendChild(a);
+    if (window.matchMedia && window.matchMedia('(max-width: 599px)').matches) {
+      var fold = function () { a.classList.add('is-folded'); window.removeEventListener('scroll', fold); };
+      setTimeout(fold, 2500);
+      window.addEventListener('scroll', fold, { passive: true });
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();

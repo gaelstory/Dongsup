@@ -4,6 +4,7 @@
 
 /* frame and layout */
 .dm-approval-app { position: relative; height: 100%; min-height: 0; }
+.dm-approval-app--mini { height: 520px; max-height: 100%; }
 .dm-approval-app__phonecol { position: relative; height: 100%; min-height: 0; }
 .dm-approval-app--bare { display: flex; flex-direction: column; flex: 1 1 auto; }
 .dm-approval-app--bare .dm-approval-app__phonecol { flex: 1 1 auto; height: auto; }

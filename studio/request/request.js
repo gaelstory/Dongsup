@@ -573,7 +573,14 @@
       if (sending) return;
       sendAlert.hidden = true;
       var errs = ORDER.filter(function (k) { return check(k); });
-      if (errs.length) { summaryKeys = errs.slice(); renderSummary(true); focusField(errs[0]); return; }
+      if (errs.length) {
+        // P-1: the summary comes into view below the header first; focus then goes to the first field without a jump
+        summaryKeys = errs.slice();
+        renderSummary(true);
+        summary.scrollIntoView({ behavior: behavior(), block: 'start' });
+        control(errs[0]).focus({ preventScroll: true });
+        return;
+      }
       summaryKeys = [];
       renderSummary(false);
       var data = collect();

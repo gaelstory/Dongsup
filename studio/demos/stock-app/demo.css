@@ -3,6 +3,7 @@
 
 /* frame and layout */
 .dm-stock-app { position: relative; height: 100%; min-height: 0; }
+.dm-stock-app--mini { height: 520px; max-height: 100%; }
 .dm-stock-app__phonecol { position: relative; height: 100%; min-height: 0; }
 .dm-stock-app--bare { display: flex; flex-direction: column; flex: 1 1 auto; }
 .dm-stock-app--bare .dm-stock-app__phonecol { flex: 1 1 auto; height: auto; }

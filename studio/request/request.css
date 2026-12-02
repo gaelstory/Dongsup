@@ -74,7 +74,7 @@ ol.pg-request__steps { display: grid; gap: var(--sp-2); margin-top: var(--sp-3);
 .rq__clear { --btn-h: 40px; flex: none; color: var(--brand-deep); }
 
 /* validation summary */
-.rq__summary { padding: var(--sp-4) var(--sp-5); border-radius: var(--r-sm); background: var(--danger-tint); color: var(--danger); }
+.rq__summary { padding: var(--sp-4) var(--sp-5); border-radius: var(--r-sm); background: var(--danger-tint); color: var(--danger); scroll-margin-top: calc(var(--header-h) + 16px); }
 .rq__summary:focus { outline: none; }
 .rq__summary-title { font-weight: 600; }
 .rq__summary ul { margin: var(--sp-2) 0 0; padding-left: 1.2em; list-style: disc; }

@@ -167,7 +167,7 @@
       '<div class="calc__figs">' + V.figs.map(function (n) { return fig(n, f); }).join('') + '</div>' +
       '<p class="visually-hidden" aria-live="polite" data-calc-live></p>' +
       '<p class="calc__theme"><strong>손이 덜 가면, 더 많은 일을 할 수 있습니다.</strong> 이 시간에 무엇을 하실지는 사장님이 정합니다.</p>' +
-      '<a class="btn btn--on-stage btn--lg" href="' + rootPath + 'request/index.html" data-calc-cta data-intent=\'' + attr(intentJSON(variant, o.service, v, r)) + '\'>계산 결과 담아 무료 진단 신청</a>' +
+      '<a class="btn btn--on-stage btn--lg" href="' + rootPath + 'request/index.html" data-calc-cta data-intent=\'' + attr(intentJSON(variant, o.service, v, r)) + '\'><span class="calc__long">계산 </span>결과 담아 <span class="calc__long">무료 </span>진단 신청</a>' +
       '</div>' +
       (variant === 'compact' ? '' : formulaBlock) +
       '<div class="calc__block"><h3 class="calc__block-title">이 계산이 가정한 것</h3><ol class="calc__lines">' +
@@ -311,6 +311,14 @@
     qa('[data-range]').forEach(function (rg) {
       var k = rg.getAttribute('data-range');
       rg.addEventListener('input', function () { set(k, Number(rg.value)); });
+      rg.addEventListener('pointerdown', function () { rg._v0 = rg.value; });
+      rg.addEventListener('pointerup', function () { rg._v0 = null; });
+      rg.addEventListener('pointercancel', function () {
+        if (rg._v0 == null) return;
+        rg.value = rg._v0;
+        rg._v0 = null;
+        rg.dispatchEvent(new Event('input', { bubbles: true }));
+      });
     });
     qa('[data-pick]').forEach(function (b) {
       b.addEventListener('click', function () { set('ratio', Number(b.getAttribute('data-pick'))); });

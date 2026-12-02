@@ -9,7 +9,7 @@
 	var K = S.dk, el = K.el, doc = document, P = 'dm-field-app', uid = 0;
 	var REF = window.WeakSet ? new WeakSet() : null;   // slots restarted from the keyboard get their focus back
 
-	/* ------------------------------------------------------------ data (예시) */
+	/* data (예시) */
 	var SYMS = [{ id: 'hot', label: '온수 안 나옴', work: '온수 수리' }, { id: 'noise', label: '소음', work: '소음 점검' }, { id: 'leak', label: '누수', work: '누수 수리' }, { id: 'check', label: '정기 점검', work: '정기 점검' }];
 	var MATS = [{ id: 'pump', label: '순환 펌프', qty: 1 }, { id: 'valve', label: '삼방 밸브', qty: 1 }, { id: 'tape', label: '배관 테이프', qty: 2 }];
 	var SUGGEST = { hot: 'pump', noise: 'valve', leak: 'tape' };
@@ -29,7 +29,7 @@
 	function matText(ids) { return ids.length ? ids.map(function (m) { m = find(MATS, m); return m.label + ' ' + m.qty + '개'; }).join(', ') : '없음'; }
 	function smsText(j) { var w = find(SYMS, j.sym).work; return '[예시 설비] ' + j.name + ' 님, 오늘 ' + w + josa(w, '이', '가') + ' 끝났습니다. 쓴 자재: ' + matText(j.mats) + '. 문의 010-0000-0000'; }
 
-	/* ------------------------------------------------------------ drawing helpers */
+	/* drawing helpers */
 	var IC = {
 		back: '<path d="M15 5.5 8.5 12l6.5 6.5"/>', plus: '<path d="M12 5.5v13M5.5 12h13"/>',
 		today: '<rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
@@ -57,7 +57,7 @@
 		'<path class="a-drop" d="M116 95c-2.6 3.6-4 6-4 7.8a4 4 0 0 0 8 0c0-1.8-1.4-4.2-4-7.8z"/><ellipse class="a-puddle" cx="117" cy="111" rx="15" ry="3"/></svg>';
 	function art() { var d = doc.createElement('div'); d.innerHTML = ART; return d.firstChild; }
 
-	/* ------------------------------------------------------------ the phone app */
+	/* the phone app */
 	function createApp(c) {
 		var dk = c.dk, st = c.st, live = !!dk, kit = dk || K, name = P + '-' + (++uid), H = c.h || 'h3';
 		var on = function (t, type, fn) { if (live) dk.on(t, type, fn); };
@@ -88,7 +88,7 @@
 		function view(kids) { return el('div', { class: 'dk-phone__view ' + cl('view') }, kids); }
 		function foot(kids) { return el('div', { class: cl('foot') }, kids); }
 
-		/* ---------------- 오늘 */
+		/* 오늘 */
 		var today = tabRoot('today', '오늘 접수');
 		var newBtn = bt('dk-btn--primary ' + cl('new'), '새 접수', 'plus');
 		act(newBtn, function () { showTab('form', true); });
@@ -109,7 +109,7 @@
 			todaySub.textContent = '접수 ' + st.jobs.length + '건';
 		}
 
-		/* ---------------- 새 접수 */
+		/* 새 접수 */
 		var form = tabRoot('form', '새 접수');
 		var fName = el('input', { class: 'dk-input', type: 'text', autocomplete: 'off', placeholder: '이름' });
 		var fAddr = el('input', { class: 'dk-input', type: 'text', autocomplete: 'off', placeholder: '동, 번지' });
@@ -127,7 +127,7 @@
 		on(camBtn, 'click', function () { takePhoto(); });
 		act(submit, function (had) { submitForm(had); });
 		function field(tag, label, kids) { return el(tag, { class: 'dk-field ' + cl('field') }, [el('span', { class: 'dk-label', text: label, 'aria-hidden': label === '증상' ? 'true' : null })].concat(kids)); }
-		var formView = view([
+		var formView = el('div', { class: 'dk-phone__view ' + cl('view') + ' ' + cl('form') }, [
 			field('label', '고객명', [fName, nameErr]), field('label', '주소', [fAddr]), field('div', '증상', [symBox, symErr]),
 			field('div', '사진', [el('div', { class: cl('photo') }, [shot, el('div', { class: cl('photo-r') }, [shotT, camBtn])])])
 		]);
@@ -149,7 +149,7 @@
 			camBtn.lastChild.textContent = p ? '다시 찍기' : '사진 찍기';
 		}
 
-		/* ---------------- 완료 */
+		/* 완료 */
 		var doneTab = tabRoot('done', '완료'), doneList = el('div', { class: 'dk-list ' + cl('list') }), doneSub = pp('sub');
 		doneTab.appendChild(largeHead('완료', doneSub));
 		doneTab.appendChild(view([doneList]));
@@ -160,7 +160,7 @@
 			doneSub.textContent = '오늘 ' + d.length + '건';
 		}
 
-		/* ---------------- tab bar */
+		/* tab bar */
 		var tabbar = el('nav', { class: 'dk-tabbar ' + cl('tabs'), 'aria-label': '앱 메뉴' });
 		[['today', '오늘'], ['form', '새 접수'], ['done', '완료']].forEach(function (t) {
 			var b = el('button', { class: 'dk-tabbar__item', type: 'button' }, [icon(t[0]), el('span', { text: t[1] })]);
@@ -181,7 +181,7 @@
 			if (user) hintNext();
 		}
 
-		/* ---------------- pushed screens: 400ms in on the drawer curve, 250ms out; [‹ back] or drag the left edge */
+		/* pushed screens: 400ms in on the drawer curve, 250ms out; [‹ back] or drag the left edge */
 		function top() { return api.layers.length ? api.layers[api.layers.length - 1].el : roots[st.tab]; }
 		function push(slide, opener, kind, job, ctl, had) {
 			var under = top();
@@ -213,27 +213,30 @@
 			on(edge, 'pointerdown', function (e) {
 				if (e.button !== 0 || top() !== slide) return;
 				var under = api.layers.length > 1 ? api.layers[api.layers.length - 2].el : roots[st.tab];
-				var x0 = e.clientX, w = slide.offsetWidth, last = [x0, e.timeStamp], prev = last, dx = 0;
-				edge.setPointerCapture(e.pointerId);
-				slide.classList.add('is-drag'); under.classList.add('is-drag');
+				var x0 = e.clientX, y0 = e.clientY, w = slide.offsetWidth, last = [x0, e.timeStamp], prev = last, dx = 0, go = false;
 				function move(ev) {
+					if (!go) {   // vertical swipes stay with the page (touch-action: pan-y); sideways past 12px starts the drag
+						if (Math.abs(ev.clientX - x0) < 12 || Math.abs(ev.clientY - y0) > Math.abs(ev.clientX - x0)) return;
+						go = true; slide.classList.add('is-drag'); under.classList.add('is-drag');
+					}
 					prev = last; last = [ev.clientX, ev.timeStamp];
 					dx = Math.max(0, ev.clientX - x0);
 					slide.style.transform = 'translateX(' + dx + 'px)';
 					under.style.transform = 'translateX(' + (-0.24 * (w - dx)) + 'px)';
 				}
 				function up() {
-					edge.removeEventListener('pointermove', move); edge.removeEventListener('pointerup', up); edge.removeEventListener('pointercancel', up);
+					doc.removeEventListener('pointermove', move); doc.removeEventListener('pointerup', up); doc.removeEventListener('pointercancel', up);
+					if (!go) return;
 					var v = (last[0] - prev[0]) / Math.max(1, last[1] - prev[1]) * 1000;   // px/s; where a flick would come to rest decides
 					slide.classList.remove('is-drag'); under.classList.remove('is-drag');
 					slide.style.transform = ''; under.style.transform = '';
 					if (dx + v * 0.499 > w / 2) { pop(); hintNext(); }
 				}
-				edge.addEventListener('pointermove', move); edge.addEventListener('pointerup', up); edge.addEventListener('pointercancel', up);
+				doc.addEventListener('pointermove', move); doc.addEventListener('pointerup', up); doc.addEventListener('pointercancel', up);
 			});
 		}
 
-		/* ---------------- 상세 */
+		/* 상세 */
 		function stepper(j) {
 			var at = ['new', 'work', 'done'].indexOf(j.status), ol = el('ol', { class: cl('steps'), 'aria-label': '진행 상태' });
 			['접수', '작업 중', '완료'].forEach(function (t, i) {
@@ -254,7 +257,7 @@
 		}
 		function renderDetail(ctl) {
 			var j = ctl.job, body = ctl.body, ft = ctl.foot;
-			body.textContent = ''; ft.textContent = '';
+			body.textContent = ''; ft.textContent = ''; body.className = cl('st-' + j.status);
 			var photo = el('dd', { class: cl('info-photo') }, j.photo ? [el('span', { class: cl('thumb') }, [art()]), el('span', { text: '접수 사진 1장' })] : ['없음']);
 			body.appendChild(stepper(j));
 			body.appendChild(info([['시각', j.time], ['주소', j.addr], ['증상', j.note], ['기사', j.tech], ['연락처', j.tel], ['사진', photo]]));
@@ -347,7 +350,7 @@
 			return { el: el('div', null, [box, el('div', { class: cl('sign-row') }, [state, el('span', { class: cl('sign-tools') }, [clear, alt])]), err]), box: box, alt: alt, error: error };
 		}
 
-		/* ---------------- 완료 안내 미리보기 */
+		/* 완료 안내 미리보기 */
 		function openSms(j, opener, had) {
 			var slide = el('section', { class: 'dk-slide ' + cl('screen'), 'aria-label': '완료 안내 미리보기' });
 			var stamp = pp('sent'), ft = foot([]), ctl = { job: j };
@@ -383,7 +386,7 @@
 			hintNext();
 		}
 
-		/* ---------------- actions */
+		/* actions */
 		function setStatus(j, s) {
 			j.status = s;
 			j.label = null;
@@ -453,7 +456,7 @@
 			});
 		}
 
-		/* ---------------- hint: the next place to press is always marked */
+		/* hint: the next place to press is always marked */
 		function hintNext() {
 			if (!live || c.quiet()) return;
 			var t = nextTarget();
@@ -492,7 +495,7 @@
 			if (d) v.scrollTo({ top: v.scrollTop + d, behavior: live && !dk.reduced && !instant ? 'smooth' : 'auto' });
 		}
 
-		/* ---------------- the autoplay's finger (decorative) */
+		/* the autoplay's finger (decorative) */
 		function tap(step, t) {
 			var ar = app.getBoundingClientRect(), r = t.getBoundingClientRect();
 			touch.style.left = (r.left - ar.left + r.width / 2 - 20) + 'px';
@@ -530,7 +533,7 @@
 		return api;
 	}
 
-	/* ------------------------------------------------------------ the office table (pair / full) */
+	/* the office table (pair / full) */
 	function createOffice(host, st, dk, full, restart, wrap) {
 		var w = K.win(host, { title: '현장 접수 관리' });
 		if (full) {
@@ -604,7 +607,7 @@
 		return api;
 	}
 
-	/* ------------------------------------------------------------ poster: the phone at its own size, scaled to the card */
+	/* poster: the phone at its own size, scaled to the card */
 	function poster(root) {
 		var wrap = el('div', { class: P + ' ' + P + '--poster', inert: '' }), col = el('div', { class: cl('phonecol') });
 		root.appendChild(wrap);
@@ -616,7 +619,7 @@
 		col.style.transform = 'translateX(-50%) scale(' + Math.min(1, Math.max(0.6, (h - 24) / 380)).toFixed(3) + ')';
 	}
 
-	/* ------------------------------------------------------------ mount */
+	/* mount */
 	function mount(root, opts) {
 		var dk = opts.dk, mode = opts.mode === 'pair' || opts.mode === 'full' ? opts.mode : 'mini', bare = opts.frame === false;
 		if (bare) mode = 'mini';
@@ -633,7 +636,7 @@
 		var min = 15 * 60 + 37, lapOn = true, slot = root.parentNode;
 		var clock = function () { min += 3; return Math.floor(min / 60) + ':' + ('0' + min % 60).slice(-2); };
 		var restart = function (b) { if (REF && doc.activeElement === b) REF.add(slot); dk.restart(); };
-		var wrap = el('div', { class: P + ' ' + P + '--' + (bare ? 'bare' : mode) + (mode === 'full' ? ' dk-free' : '') }), col = el('div', { class: cl('phonecol') }), office = null;
+		var wrap = el('div', { class: P + ' ' + P + '--' + (bare ? 'bare' : mode) + (mode === 'full' ? ' dk-free' : mode === 'mini' ? ' ' + P + '--m' : '') }), col = el('div', { class: cl('phonecol') }), office = null;
 		root.appendChild(wrap);
 		wrap.appendChild(col);
 		if (duo) {

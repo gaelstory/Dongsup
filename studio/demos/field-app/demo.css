@@ -1,6 +1,7 @@
 /* 손덜 데모 field-app (PLAN-v2.md 5.7). Tokens only, selectors under .dm-field-app. */
 
 .dm-field-app { position: relative; height: 100%; min-height: 0; }
+.dm-field-app--mini { height: 520px; max-height: 100%; }
 .dm-field-app__phonecol { position: relative; height: 100%; min-height: 0; }
 .dm-field-app--bare { display: flex; flex-direction: column; flex: 1 1 auto; }
 .dm-field-app--bare .dm-field-app__phonecol { flex: 1 1 auto; height: auto; }
@@ -15,7 +16,7 @@
 .dm-field-app .dk-slide { z-index: 2; box-shadow: var(--sh-lg); }
 .dm-field-app__app > .dk-toast { z-index: 9; }
 .dm-field-app .is-drag { transition: none !important; }
-.dm-field-app__edge { position: absolute; top: 52px; bottom: 0; left: 0; z-index: 3; width: 16px; touch-action: none; cursor: grab; }
+.dm-field-app__edge { position: absolute; top: 52px; bottom: 0; left: 0; z-index: 3; width: 16px; touch-action: pan-y; cursor: grab; }
 .dm-field-app__ghost { position: absolute; z-index: 20; margin: 0; border-radius: var(--r-sm); background: var(--surface); box-shadow: var(--sh-lg); pointer-events: none; }
 
 .dm-field-app__status { position: absolute; top: 0; right: var(--sp-2); z-index: 4; display: flex; align-items: center; height: 44px; }
@@ -128,7 +129,7 @@
 .dm-field-app__qty { color: var(--ink-3); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 
 .dm-field-app__sign { position: relative; height: 120px; border: var(--bw-control) dashed var(--line-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); transition: border-color var(--t-fast) var(--ease-out); }
-.dm-field-app__sign canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; cursor: crosshair; touch-action: none; }
+.dm-field-app__sign canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; cursor: crosshair; touch-action: pan-y; }
 .dm-field-app__sign-ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink-3); font-size: var(--fs-small); pointer-events: none; }
 .dm-field-app__sign.is-signed { border-style: solid; border-color: var(--ok); }
 .dm-field-app__sign.is-invalid { border-color: var(--danger); }
@@ -144,11 +145,11 @@
 
 /* pair and full: phone + office table */
 .dm-field-app--pair, .dm-field-app--full { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); height: auto; }
-.dm-field-app--pair .dm-field-app__phonecol, .dm-field-app--full .dm-field-app__phonecol { height: 560px; }
+.dm-field-app--pair .dm-field-app__phonecol, .dm-field-app--full .dm-field-app__phonecol { height: clamp(400px, calc(var(--dk-full-h, 696px) - 136px), 560px); }
 .dm-field-app__link { display: none; }
 .dm-field-app__officecol { min-width: 0; }
 .dm-field-app__obody { display: flex; flex-direction: column; gap: var(--sp-4); min-height: 100%; padding: var(--sp-4); }
-.dm-field-app__counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
+.dm-field-app__counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr)); gap: var(--sp-2); }
 .dm-field-app__count { display: grid; gap: 2px; padding: var(--sp-3); border-radius: var(--r-sm); background: var(--surface-2); }
 .dm-field-app__count-n { color: var(--ink); font-family: var(--f-display); font-size: var(--fs-h3); font-weight: 700; line-height: var(--lh-h3); font-variant-numeric: tabular-nums; }
 .dm-field-app__twrap { border: var(--bw) solid var(--line); border-radius: var(--r-sm); }
@@ -160,7 +161,6 @@
 .dm-field-app .dk-win__bar { min-height: 56px; }
 .dm-field-app__c-sym, .dm-field-app__c-tech, .dm-field-app__c-photo { display: none; }
 @container dk (min-width: 560px) {
-  .dm-field-app__counts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .dm-field-app__c-sym, .dm-field-app__c-tech, .dm-field-app__c-photo { display: table-cell; }
 }
 @container dk (min-width: 760px) {
@@ -171,10 +171,6 @@
   .dm-field-app__link-dot { position: absolute; top: -7px; left: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--c-link); opacity: 0; }
   .dm-field-app__officecol { display: flex; flex-direction: column; justify-content: center; height: 100%; }
   .dm-field-app__officecol .dk-win { height: auto; max-height: 100%; }
-  .dm-field-app__counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@container dk (min-width: 960px) {
-  .dm-field-app__counts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -190,15 +186,22 @@
 .dm-field-app .dk-win__bar { flex-wrap: wrap; }
 .dm-field-app .dk-win__title { min-width: fit-content; }
 .dm-field-app .dk-win__tools { margin-left: auto; }
-/* under 760px the office sits above the phone as a low strip: counts and the two newest rows stay on screen */
+/* < 760px: the office is a low strip above the phone */
 @container dk (max-width: 759px) {
+  .dm-field-app--pair, .dm-field-app--full { gap: var(--sp-3); }
   .dm-field-app--pair .dm-field-app__officecol, .dm-field-app--full .dm-field-app__officecol { order: -1; }
   .dm-field-app .dk-win__bar { min-height: 40px; }
-  .dm-field-app__obody { gap: var(--sp-2); padding: var(--sp-2) var(--sp-3) var(--sp-3); }
-  .dm-field-app__counts { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); }
-  .dm-field-app__count { display: flex; align-items: baseline; gap: var(--sp-1); padding: 0; background: none; }
-  .dm-field-app__count-n { font-family: var(--f-body); font-size: var(--fs-small); font-weight: 600; line-height: var(--lh-small); }
+  .dm-field-app__obody { padding: var(--sp-1) var(--sp-2) var(--sp-2); }
+  .dm-field-app__table { --dk-row: 36px; }
   .dm-field-app__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .dm-field-app__table tbody tr:nth-child(n+3), .dm-field-app__onote, .dm-field-app__restart { display: none; }
+  .dm-field-app__table tbody tr:nth-child(n+3), .dm-field-app__counts, .dm-field-app__onote, .dm-field-app__restart { display: none; }
 }
+/* mini (contract v3): every phone screen fits its view */
+.dm-field-app--m .dm-field-app__row { min-height: 52px; padding-block: var(--sp-1); }
+.dm-field-app--m .dm-field-app__form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3) var(--sp-2); align-content: start; padding-bottom: var(--sp-2); }
+.dm-field-app--m .dm-field-app__form > * { margin: 0; }
+.dm-field-app--m .dm-field-app__form > :nth-child(n+3) { grid-column: 1 / -1; }
+.dm-field-app--m .dm-field-app__shot { width: 48px; height: 48px; }
+.dm-field-app--m .dm-field-app__list > :nth-child(n+6), .dm-field-app--m .dm-field-app__form > :nth-child(n+3) > .dk-label, .dm-field-app--m .dm-field-app__shot-t,
+.dm-field-app--m .dm-field-app__info > :nth-child(4), .dm-field-app--m .dm-field-app__info > :nth-child(5), .dm-field-app--m .dm-field-app__view > .dm-field-app__info, .dm-field-app--m .dm-field-app__note, .dm-field-app--m .dm-field-app__st-done .dm-field-app__info { display: none; }
 .dm-field-app .dk-tabbar__item[aria-current="true"] { color: var(--brand); font-weight: 600; }
