@@ -6,16 +6,16 @@
 	var S = window.Sondeol;
 	if (!S || !S.demos || !S.dk) return;
 	var K = S.dk, el = K.el, doc = document, P = 'dm-stock-app', uid = 0;
-	var REF = window.WeakSet ? new WeakSet() : null;   // slots restarted from the keyboard get their focus back
+	var REF = window.WeakSet ? new WeakSet() : null;
 
-	/* ------------------------------------------------------------ data (예시: 배관 자재) */
+	/* data (예시: 배관 자재) */
 	function seed() {
 		return [
+			{ id: 'ball', name: '볼밸브 20A', min: 50, wh: [102, 50], inbound: '12월 3일, 200개', outs: [['새길설비', 20, '11월 28일'], ['가람상회', 12, '11월 27일'], ['누리유통', 30, '11월 26일']] },
+			{ id: 'insul', name: '보온재 2m', min: 50, wh: [34, 0], inbound: '12월 5일, 60개', outs: [['새길설비', 20, '11월 28일'], ['누리유통', 16, '11월 27일'], ['가람상회', 30, '11월 24일']] },
 			{ id: 'pvc', name: 'PVC 파이프 25mm', min: 60, wh: [180, 60], inbound: '12월 8일, 120개', outs: [['누리유통', 40, '어제'], ['새길설비', 30, '11월 26일'], ['가람상회', 24, '11월 24일']] },
 			{ id: 'elbow', name: '엘보 25mm', min: 300, wh: [820, 300], inbound: '', outs: [['새길설비', 60, '11월 27일'], ['다온식품', 40, '11월 25일'], ['누리유통', 80, '11월 22일']] },
 			{ id: 'sil', name: '실리콘(백색)', min: 40, wh: [60, 26], inbound: '', outs: [['누리유통', 12, '11월 28일'], ['새길설비', 24, '11월 26일'], ['가람상회', 10, '11월 25일']] },
-			{ id: 'insul', name: '보온재 2m', min: 50, wh: [34, 0], inbound: '12월 5일, 60개', outs: [['새길설비', 20, '11월 28일'], ['누리유통', 16, '11월 27일'], ['가람상회', 30, '11월 24일']] },
-			{ id: 'ball', name: '볼밸브 20A', min: 50, wh: [102, 50], inbound: '12월 3일, 200개', outs: [['새길설비', 20, '11월 28일'], ['가람상회', 12, '11월 27일'], ['누리유통', 30, '11월 26일']] },
 			{ id: 'teflon', name: '테프론 테이프', min: 100, wh: [300, 110], inbound: '', outs: [['다온식품', 50, '11월 28일'], ['가람상회', 40, '11월 26일'], ['새길설비', 60, '11월 25일']] },
 			{ id: 'copper', name: '동관 15mm', min: 30, wh: [18, 0], inbound: '12월 4일, 50개', outs: [['새길설비', 12, '11월 27일'], ['누리유통', 10, '11월 25일'], ['가람상회', 8, '11월 24일']] },
 			{ id: 'clip', name: '배관 클립', min: 500, wh: [1500, 800], inbound: '', outs: [['가람상회', 300, '11월 28일'], ['누리유통', 200, '11월 27일'], ['새길설비', 400, '11월 25일']] }
@@ -28,14 +28,14 @@
 		];
 	}
 	var WH = ['본사 창고', '2창고'];
-	var PARTNERS = ['새길설비', '가람상회', '누리유통', '다온식품'];
+	var PARTNERS = ['새길설비', '가람상회', '누리유통'];
 	var STATUS = { req: ['요청', 'info'], prep: ['준비 중', 'warn'], out: ['출고됨', 'ok'] };
 	var LAP = { q: '볼', item: 'ball', qty: '20', partner: '새길설비' };
 	function total(it) { return it.wh[0] + it.wh[1]; }
 	function low(it) { return total(it) < it.min; }
 	function n(v) { return K.num(v); }
 
-	/* ------------------------------------------------------------ drawing helpers */
+	/* drawing helpers */
 	var IC = {
 		back: '<path d="M15 5.5 8.5 12l6.5 6.5"/>',
 		search: '<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4.5 4.5"/>',
@@ -60,11 +60,11 @@
 		'<path class="l-bars" d="M18 14v40M22 14v40M27 14v40M30 14v40M36 14v40M39 14v40M44 14v40M50 14v40M53 14v40M58 14v40M63 14v40M66 14v40M72 14v40M75 14v40M80 14v40M86 14v40M89 14v40M94 14v40M98 14v40M104 14v40M107 14v40M112 14v40M117 14v40M120 14v40M126 14v40M130 14v40M135 14v40M141 14v40"/>' +
 		'<text class="l-text" x="80" y="72" text-anchor="middle">보온재 2m</text></svg>';
 
-	/* ------------------------------------------------------------ the phone app */
+	/* the phone app */
 	function createApp(c) {
 		var dk = c.dk, st = c.st, live = !!dk, kit = dk || K, name = P + '-' + (++uid);
 		var on = function (t, type, fn) { if (live) dk.on(t, type, fn); };
-		// a click from the keyboard (detail 0) on a control that then goes away moves focus to the next step
+		// keyboard clicks (detail 0) that remove the control move focus on
 		var act = function (b, fn) {
 			on(b, 'click', function (e) {
 				var had = e.detail === 0 && doc.activeElement === b;
@@ -94,7 +94,7 @@
 		function view(children) { return el('div', { class: 'dk-phone__view ' + P + '__view' }, children); }
 		function foot(children) { return el('div', { class: P + '__foot' }, children); }
 
-		/* ---------------- 재고 (search + list) */
+		/* 재고 (search + list) */
 		var stockTab = tabRoot('stock', '재고 조회');
 		var stockSub = el('p', { class: P + '__sub' });
 		var q = el('input', { class: 'dk-input ' + P + '__q', type: 'search', placeholder: '품목 이름으로 찾기', autocomplete: 'off', 'aria-label': '품목 찾기' });
@@ -135,7 +135,7 @@
 			stockSub.textContent = term ? '찾은 품목 ' + shown.length + '개' : '품목 ' + st.items.length + '개, 부족 ' + lows + '개';
 		}
 
-		/* ---------------- 내 요청 */
+		/* 내 요청 */
 		var reqTab = tabRoot('reqs', '내 요청');
 		var reqSub = el('p', { class: P + '__sub' });
 		var reqList = el('div', { class: P + '__reqs' });
@@ -170,7 +170,7 @@
 			}
 		}
 
-		/* ---------------- tab bar */
+		/* tab bar */
 		var tabbar = el('nav', { class: 'dk-tabbar', 'aria-label': '앱 메뉴' });
 		var badge = el('span', { class: P + '__badge', hidden: true });
 		[['stock', '재고', 'box'], ['reqs', '내 요청', 'send']].forEach(function (t) {
@@ -199,7 +199,7 @@
 			api.tabs.reqs.setAttribute('aria-label', '내 요청' + (k ? ', 새 소식 ' + k + '건' : ''));
 		}
 
-		/* ---------------- pushed screens + left-edge swipe back */
+		/* pushed screens + left-edge swipe back */
 		function top() { return api.layers.length ? api.layers[api.layers.length - 1].el : roots[st.tab]; }
 		function push(slide, opener, ctl) {
 			var under = top();
@@ -230,32 +230,31 @@
 			on(edge, 'pointerdown', function (e) {
 				if (e.button !== 0 || top() !== slide || st.sheet) return;
 				var under = api.layers.length > 1 ? api.layers[api.layers.length - 2].el : roots[st.tab];
-				var x0 = e.clientX, w = slide.offsetWidth, last = [x0, e.timeStamp], prev = last, dx = 0;
-				edge.setPointerCapture(e.pointerId);
-				slide.classList.add('is-drag'); under.classList.add('is-drag');
+				var x0 = e.clientX, y0 = e.clientY, w = slide.offsetWidth, last = [x0, e.timeStamp], prev = last, dx = 0, go = false;
 				function move(ev) {
+					if (!go) {   // vertical swipes stay with the page; 12px sideways starts it
+						if (Math.abs(ev.clientX - x0) < 12 || Math.abs(ev.clientY - y0) > Math.abs(ev.clientX - x0)) return;
+						go = true; slide.classList.add('is-drag'); under.classList.add('is-drag');
+					}
 					prev = last; last = [ev.clientX, ev.timeStamp];
 					dx = Math.max(0, ev.clientX - x0);
 					slide.style.transform = 'translateX(' + dx + 'px)';
 					under.style.transform = 'translateX(' + (-0.24 * (w - dx)) + 'px)';
 				}
 				function up() {
-					edge.removeEventListener('pointermove', move);
-					edge.removeEventListener('pointerup', up);
-					edge.removeEventListener('pointercancel', up);
+					doc.removeEventListener('pointermove', move); doc.removeEventListener('pointerup', up); doc.removeEventListener('pointercancel', up);
+					if (!go) return;
 					var v = (last[0] - prev[0]) / Math.max(1, last[1] - prev[1]) * 1000;
 					var end = dx + v / 1000 * 0.998 / (1 - 0.998);   // where the flick would come to rest
 					slide.classList.remove('is-drag'); under.classList.remove('is-drag');
 					slide.style.transform = ''; under.style.transform = '';
 					if (end > w / 2) { pop(); hintNext(); }
 				}
-				edge.addEventListener('pointermove', move);
-				edge.addEventListener('pointerup', up);
-				edge.addEventListener('pointercancel', up);
+				doc.addEventListener('pointermove', move); doc.addEventListener('pointerup', up); doc.addEventListener('pointercancel', up);
 			});
 		}
 
-		/* ---------------- 품목 상세 */
+		/* 품목 상세 */
 		function openItem(it, opener) {
 			var slide = el('section', { class: 'dk-slide ' + P + '__screen', 'aria-label': it.name + ' 상세' });
 			var back = el('button', { class: P + '__back', type: 'button', 'aria-label': '재고로 돌아가기' }, [icon('back'), el('span', { text: '재고' })]);
@@ -309,7 +308,7 @@
 			hintNext();
 		}
 
-		/* ---------------- 출고 요청 sheet (drag the grabber down to close) */
+		/* 출고 요청 sheet (drag the grabber down to close) */
 		var scrim = el('div', { class: P + '__scrim', 'aria-hidden': 'true' });
 		var sheet = el('div', { class: 'dk-drawer ' + P + '__sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': '출고 요청' });
 		app.appendChild(scrim);
@@ -422,7 +421,7 @@
 			});
 		}
 
-		/* ---------------- actions */
+		/* actions */
 		function say(t) {
 			if (!live) return;
 			var f = top().querySelector('.' + P + '__foot');
@@ -455,7 +454,6 @@
 			if (live) dk.emit('status', { id: r.id, status: s });
 			hintNext();
 		}
-		// notification banner dropping from the top of the screen
 		var banner = el('div', { class: P + '__banner', role: 'status', 'aria-live': 'polite' });
 		app.appendChild(banner);
 		function notify(title, text) {
@@ -508,14 +506,12 @@
 			});
 		}
 
-		/* ---------------- hint */
+		/* hint */
 		function hintNext() {
 			if (!live || c.quiet()) return;
 			var t = nextTarget();
 			dk.hint(t);
 			if (t) { var v = t.closest('.' + P + '__view, .' + P + '__sbody'); if (v) reveal(v, t); }
-			var r = t && c.full && t.getBoundingClientRect(), vh = window.innerHeight;
-			if (r && r.bottom > vh && r.top < vh + 240) t.scrollIntoView({ block: 'nearest', behavior: dk.reduced ? 'auto' : 'smooth' });
 		}
 		function nextTarget() {
 			if (st.busy) return null;
@@ -553,7 +549,7 @@
 			if (d) v.scrollTo({ top: v.scrollTop + d, behavior: live && !dk.reduced && !instant ? 'smooth' : 'auto' });
 		}
 
-		/* ---------------- the autoplay's finger */
+		/* the autoplay's finger */
 		function tap(step, t) {
 			var ar = app.getBoundingClientRect(), r = t.getBoundingClientRect();
 			touch.style.left = (r.left - ar.left + r.width / 2 - 20) + 'px';
@@ -604,7 +600,7 @@
 		return api;
 	}
 
-	/* ------------------------------------------------------------ warehouse window (pair / full) */
+	/* warehouse window (pair / full) */
 	function createDesk(host, st, dk, full, restart) {
 		var w = K.win(host, { title: '창고 출고 요청함' });
 		if (full) {
@@ -648,7 +644,7 @@
 		return api;
 	}
 
-	/* ------------------------------------------------------------ poster */
+	/* poster */
 	function poster(root) {
 		var wrap = el('div', { class: P + ' ' + P + '--poster', inert: '' });
 		root.appendChild(wrap);
@@ -660,7 +656,7 @@
 		col.style.transform = 'translateX(-50%) scale(' + Math.min(1, Math.max(0.6, (h - 24) / 380)).toFixed(3) + ')';
 	}
 
-	/* ------------------------------------------------------------ mount */
+	/* mount */
 	function mount(root, opts) {
 		var dk = opts.dk, mode = opts.mode === 'pair' || opts.mode === 'full' ? opts.mode : 'mini';
 		var bare = opts.frame === false;
@@ -670,7 +666,7 @@
 		var clock = function () { min += 3; return Math.floor(min / 60) + ':' + ('0' + min % 60).slice(-2); };
 		var lapOn = true, slot = root.parentNode;
 		var restart = function (b) { if (REF && doc.activeElement === b) REF.add(slot); dk.restart(); };
-		var wrap = el('div', { class: P + ' ' + P + '--' + (bare ? 'bare' : mode) + (mode === 'full' ? ' dk-free' : '') });
+		var wrap = el('div', { class: P + ' ' + P + '--' + (bare ? 'bare' : mode) + (mode === 'full' ? ' dk-free' : mode === 'mini' ? ' ' + P + '--m' : '') });
 		root.appendChild(wrap);
 		var col = el('div', { class: P + '__phonecol' });
 		wrap.appendChild(col);
@@ -690,15 +686,13 @@
 			return dk.wait(450);
 		}
 		var app = createApp({
-			host: col, dk: dk, st: st, frame: !bare, width: mode === 'mini' ? null : 300, clock: clock, desk: !!desk, restart: restart, full: mode === 'full', h: mode === 'full' ? 'h2' : 'h3',
+			host: col, dk: dk, st: st, frame: !bare, width: mode === 'mini' ? null : 300, clock: clock, desk: !!desk, restart: restart, h: mode === 'full' ? 'h2' : 'h3',
 			quiet: function () { return lapOn; },
 			onRequest: function (r) {
 				if (desk) {
 					travel(false).then(function () {
 						desk.render(r.id);
 						hint();
-						var b = desk.buttons[r.id];   // the next step is in the warehouse window: make sure it is on screen
-						if (b && !st.sheet) b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: dk.reduced ? 'auto' : 'smooth' });
 					});
 					return;
 				}
@@ -723,13 +717,13 @@
 			app.hintNext();
 		}
 		var status = el('div', { class: P + '__status' });
-		if (opts.pause === false) { /* the host shows its own pause control: ours stays detached */ }
+		if (opts.pause === false) { /* host has its own */ }
 		else if (bare) { var pad = parseFloat(getComputedStyle(root.parentNode).paddingTop) || 0; status.classList.add(pad >= 40 ? P + '__status--up' : P + '__status--in'); col.appendChild(status); }
 		else app.screen.appendChild(status);
 		if (REF && REF.has(slot)) { REF.delete(slot); app.tabs[st.tab].focus({ preventScroll: true }); }
 
 		var E = app.el;
-		function endState() {   // where the first lap stops: 볼밸브 20A, sheet open, 20개, 새길설비
+		function endState() {   // the first lap's last frame
 			st.q = LAP.q; E.q.value = LAP.q; app.renderList();
 			app.openItem(app.item(LAP.item), null);
 			app.openSheet(app.item(LAP.item), null);

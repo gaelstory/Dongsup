@@ -556,7 +556,7 @@
         .from('.hero__title .w', { yPercent: 40, opacity: 0, filter: 'blur(6px)', duration: 0.6, stagger: 0.07 }, 0.15)
         .from('.hero__lede', { y: 10, opacity: 0, duration: 0.5 }, 0.42)
         .from('.hero__pick', { y: 8, opacity: 0, duration: 0.5 }, 0.5)
-        .from('.cta-orb', { scale: 0.9, opacity: 0, duration: 0.55 }, 0.55);
+        .from('.cta-orb', { scale: 0.9, opacity: 0, duration: 0.55, clearProps: 'transform' }, 0.55);
 
       // the scent copy settles in as each bottle arrives (wide layout; on phones it slides out from under the bottle)
       if (c.wide) panels.forEach(function (p) {

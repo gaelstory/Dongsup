@@ -709,3 +709,11 @@ html:not(.js) .qa__a { grid-template-rows: 1fr; }
   /* small light text on the ink footer gets the 500 weight the page already loads */
   .site-footer__line, .site-footer__info, .site-footer__note { font-weight: 500; }
 }
+
+/* phones: table numbers and captions at 13px+, body text at 14px+, tappable chips and sliders at 44px */
+@media (max-width: 767px) {
+  :root { --fs-1: 13px; --fs-2: 14px; }
+  .inbox__pile .chip, .tray__chips .chip { min-height: 44px; height: auto; }
+  .tray__chips { min-height: 44px; }
+  input[type="range"] { min-height: 44px; }
+}

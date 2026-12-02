@@ -832,3 +832,8 @@ html.shot .acc__panel, html.shot .promo { transition: none; }
   .tab, .tagline, .clabel b, .ctl__count, .co__ko, .co__en, .chip, .feats b, .lcard__no, .look__side, .scene__exif,
   .acc__btn, .ft__tel, .menu__list a, .menu__cs a, .order__h, .line__n, .line__p, .adds__h, .adds__p, .tot__dl dd { -webkit-text-stroke: 0; }
 }
+
+/* phones: small labels and tab names at 13px+ (12px and 11px steps lifted) */
+@media (max-width: 767px) {
+  :root { --fs-2xs: 12px; --fs-xs: 13px; }
+}

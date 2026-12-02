@@ -139,6 +139,7 @@
       var el = dk.el('div', { class: 'dm-order-hub' + (full ? ' is-full' : '') });
       root.appendChild(el);
       var a = dk.app(el, { title: '통합 주문표' });
+      a.bar.querySelector('.tag-ex').innerHTML = '예시<span class="dm-order-hub__tagw"> 데이터</span>';   // 예시 alone on narrow bars, so the title is never cut (P-14)
 
       // ---- sources (들어오는 곳)
       var srcCount = {};
@@ -157,7 +158,7 @@
       // ---- table
       var main = dk.el('div', { class: 'dm-order-hub__main' });
       var t = tableEl(dk, '통합 주문표: 여러 곳에서 들어온 주문');
-      var box = dk.el('div', { class: 'dm-order-hub__box', tabindex: '0', 'aria-label': '통합 주문표' }, [t.table]);
+      var box = dk.el('div', { class: 'dm-order-hub__box', tabindex: full ? '0' : null, 'aria-label': full ? '통합 주문표' : null }, [t.table]);   // the mini has nothing to scroll
       var sum = null, seg = null, excel = null;
       if (full) {
         var name = 'dm-oh-f' + uid;

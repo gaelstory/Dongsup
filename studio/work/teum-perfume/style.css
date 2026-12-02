@@ -673,3 +673,8 @@ html:not(.js) .quiz__nav { display: none; }
   /* small serif body copy steps up to the body size on wide 1x screens */
   .notes dd, .scent__price, .steps__d, .shop__note, .sheet__msg, .foot__grid, .foot__legal { font-size: var(--fs-md); }
 }
+
+/* phones: the "향 고르기" pill keeps a 44px tap height */
+@media (max-width: 899px) {
+  .cta-orb { min-height: 44px; }
+}

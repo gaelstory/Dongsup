@@ -230,3 +230,13 @@
   background: var(--surface);
   box-shadow: var(--sh-lg);
 }
+
+/* ---------------------------------------------------------------- mini (contract v3): natural height, no inner scroller
+   The table shows its newest rows (new orders come in on top, the oldest visible row steps out), so the mini keeps
+   one height through the lap and stays under 520px on phones. */
+.demo-root[data-mode="mini"] > .dm-order-hub { height: auto; }
+.demo-root[data-mode="mini"] .dm-order-hub__box { flex: none; min-height: 0; overflow: hidden; }
+.demo-root[data-mode="mini"] .dm-order-hub__table tbody tr:nth-child(n+4) { display: none; }
+@container dk (min-width: 1000px) { .demo-root[data-mode="mini"] .dm-order-hub__table tbody tr:nth-child(n+4):nth-child(-n+6) { display: table-row; } }
+@container dk (max-width: 559px) { .demo-root[data-mode="mini"] .dm-order-hub__stockh { display: none; } }
+@container dk (max-width: 359px) { .dm-order-hub__tagw { display: none; } }

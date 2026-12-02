@@ -375,7 +375,9 @@
 .pg-apps .pg-apps-try__box { position: relative; }
 .pg-apps .pg-apps-try__phone { transform-origin: 50% 0; transition: transform var(--t-panel) var(--ease-in-out); }
 .pg-apps .pg-apps-try__phone:focus { outline: none; }
-.pg-apps .pg-apps-try__phone .demo-slot.is-mounted { height: 560px; }   /* without a demo the short fallback card stays */
+/* the mini phone sets its own height (520px, inside the 553px between header and dock on a 664px phone); before it
+   mounts the slot keeps that room. Without a demo (no script, or the scripts failed) the short fallback cards stay */
+.pg-apps .pg-apps-try.is-live .pg-apps-try__phone .demo-slot:not(.is-mounted) { min-height: 520px; }
 .pg-apps .pg-apps-try__cap { display: grid; justify-items: center; gap: var(--sp-1); margin-top: var(--sp-5); text-align: center; }
 .pg-apps .pg-apps-try__name { font-family: var(--f-display); font-size: var(--fs-h3); font-weight: 700; line-height: var(--lh-h3); letter-spacing: -0.01em; }
 .pg-apps .pg-apps-try__cap p { max-width: var(--measure-narrow); color: var(--ink-2); }
@@ -383,10 +385,10 @@
 .pg-apps .pg-apps-try__veil {
   position: absolute;
   top: 0;
+  bottom: 0;
   left: 50%;
   z-index: 8;
   width: calc(var(--dk-screen-w) + 2 * var(--dk-bezel));
-  height: 560px;
   padding: 0;
   border: 0;
   border-radius: var(--r-phone);
@@ -497,13 +499,14 @@
 /* ================================================================ S5 scenario */
 .pg-apps .pg-apps-scn__ex { color: var(--ink); }
 .pg-apps .pg-apps-scn__ex .tag-ex { margin-right: var(--sp-1); vertical-align: 2px; }
-.pg-apps .pg-apps-scn__slot.is-mounted { height: 420px; }
+/* day-compare sets its own height (about 390px wide, 760px on phones); before it mounts the slot keeps the room */
+.pg-apps .pg-apps-scn__slot:not(.is-mounted) { min-height: 380px; }
 .pg-apps .pg-apps-scn__below { margin-top: var(--sp-9); row-gap: var(--sp-7); align-items: start; }
 .pg-apps .pg-apps-scn__table caption .tag-ex { margin-right: var(--sp-2); }
 .pg-apps .pg-apps-scn__side p { max-width: var(--measure); color: var(--ink-2); font-size: var(--fs-lead); line-height: var(--lh-lead); }
 .pg-apps .pg-apps-scn__side strong { color: var(--ink); }
 @media (max-width: 767px) {
-  .pg-apps .pg-apps-scn__slot.is-mounted { height: 600px; }
+  .pg-apps .pg-apps-scn__slot:not(.is-mounted) { min-height: 640px; }
   .pg-apps .pg-apps-scn__table :is(td, th):first-child { width: 40%; }
 }
 

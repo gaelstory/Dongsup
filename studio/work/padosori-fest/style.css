@@ -1035,3 +1035,8 @@ html:not(.js) .tt-arrows { display: none; }
 @media print {
   .site-header, .hero__sea, .hero__sun { display: none; }
 }
+
+/* phones: the 13px caption step becomes 14px */
+@media (max-width: 767px) {
+  :root { --t-xs: 14px; }
+}

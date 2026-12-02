@@ -93,8 +93,7 @@
 .dm-field-app__cam-scene { position: absolute; inset: var(--sp-9) 0 96px; }
 .dm-field-app__cam-scene svg { display: block; width: 100%; height: 100%; }
 .dm-field-app__cam-frame { position: absolute; inset: calc(var(--sp-9) + var(--sp-6)) var(--sp-6) calc(96px + var(--sp-6)); border: var(--bw-focus) solid var(--on-stage); border-radius: var(--r-sm); opacity: .7; }
-.dm-field-app__cam-shutter { position: absolute; left: 50%; bottom: var(--sp-5); width: 56px; height: 56px; margin-left: -28px; border: var(--bw-focus) solid var(--on-stage); border-radius: 50%; box-shadow: inset 0 0 0 var(--sp-1) var(--stage), inset 0 0 0 28px var(--on-stage); }
-.dm-field-app__cam.is-shot .dm-field-app__cam-frame, .dm-field-app__cam.is-shot .dm-field-app__cam-shutter { opacity: 0; transition: opacity var(--t-exit) var(--ease-out); }
+.dm-field-app__cam.is-shot .dm-field-app__cam-frame { opacity: 0; transition: opacity var(--t-exit) var(--ease-out); }
 .dm-field-app__cam-flash { position: absolute; inset: 0; background: var(--surface); opacity: 0; pointer-events: none; }
 
 .dm-field-app__touch { position: absolute; top: 0; left: 0; z-index: 10; width: 40px; height: 40px; border: var(--bw-focus) solid var(--brand); border-radius: 50%; box-shadow: 0 0 0 4px var(--brand-tint); opacity: 0; pointer-events: none; }

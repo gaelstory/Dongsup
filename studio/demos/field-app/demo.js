@@ -7,7 +7,7 @@
 	var S = window.Sondeol;
 	if (!S || !S.demos || !S.dk) return;
 	var K = S.dk, el = K.el, doc = document, P = 'dm-field-app', uid = 0;
-	var REF = window.WeakSet ? new WeakSet() : null;   // slots restarted from the keyboard get their focus back
+	var REF = window.WeakSet ? new WeakSet() : null;
 
 	/* data (예시) */
 	var SYMS = [{ id: 'hot', label: '온수 안 나옴', work: '온수 수리' }, { id: 'noise', label: '소음', work: '소음 점검' }, { id: 'leak', label: '누수', work: '누수 수리' }, { id: 'check', label: '정기 점검', work: '정기 점검' }];
@@ -215,7 +215,7 @@
 				var under = api.layers.length > 1 ? api.layers[api.layers.length - 2].el : roots[st.tab];
 				var x0 = e.clientX, y0 = e.clientY, w = slide.offsetWidth, last = [x0, e.timeStamp], prev = last, dx = 0, go = false;
 				function move(ev) {
-					if (!go) {   // vertical swipes stay with the page (touch-action: pan-y); sideways past 12px starts the drag
+					if (!go) {   // vertical swipes stay with the page; 12px sideways starts it
 						if (Math.abs(ev.clientX - x0) < 12 || Math.abs(ev.clientY - y0) > Math.abs(ev.clientX - x0)) return;
 						go = true; slide.classList.add('is-drag'); under.classList.add('is-drag');
 					}
@@ -227,7 +227,7 @@
 				function up() {
 					doc.removeEventListener('pointermove', move); doc.removeEventListener('pointerup', up); doc.removeEventListener('pointercancel', up);
 					if (!go) return;
-					var v = (last[0] - prev[0]) / Math.max(1, last[1] - prev[1]) * 1000;   // px/s; where a flick would come to rest decides
+					var v = (last[0] - prev[0]) / Math.max(1, last[1] - prev[1]) * 1000;   // px/s
 					slide.classList.remove('is-drag'); under.classList.remove('is-drag');
 					slide.style.transform = ''; under.style.transform = '';
 					if (dx + v * 0.499 > w / 2) { pop(); hintNext(); }
@@ -394,7 +394,6 @@
 			if (c.office) c.office.update(j);
 			if (live) dk.emit('status', { id: j.id, status: s });
 		}
-		// toast above the tab bar and the action bar (set after the kit places it)
 		function say(t) {
 			if (!live) return;
 			var f = top().querySelector('.' + cl('foot'));
@@ -419,14 +418,14 @@
 			if (c.office) c.office.add(j, todayList.firstChild);
 			hintNext();
 		}
-		// [사진 찍기]: a 0.5s viewfinder, a soft flash, then the shot shrinks into the photo slot
+		// [사진 찍기]: viewfinder 0.5s, flash, the shot shrinks into the slot
 		var cam = null;
 		function takePhoto() {
 			if (st.busy || !live) return Promise.resolve();
 			if (dk.reduced || !window.gsap) { st.form.photo = true; renderForm(); hintNext(); return Promise.resolve(); }
 			st.busy = true;
 			if (!cam) {
-				cam = el('div', { class: cl('cam'), 'aria-hidden': 'true' }, [sp('cam-bg'), el('div', { class: cl('cam-scene') }, [art()]), sp('cam-frame'), sp('cam-shutter'), sp('cam-flash')]);
+				cam = el('div', { class: cl('cam'), 'aria-hidden': 'true' }, [sp('cam-bg'), el('div', { class: cl('cam-scene') }, [art()]), sp('cam-frame'), sp('cam-flash')]);
 				app.appendChild(cam);
 			}
 			var bg = cam.firstChild, scene = bg.nextSibling, flash = cam.lastChild, all = [scene, bg, cam];
@@ -517,7 +516,6 @@
 			}
 			return next();
 		}
-		// a takeover can land mid-tap: stop the finger's tweens, then hide it
 		function untouch() {
 			if (api.typing) { api.typing.input.value = api.typing.text; api.typing = null; }
 			if (window.gsap) window.gsap.killTweensOf(touch);
@@ -572,7 +570,7 @@
 			dk.to(link.firstChild, { opacity: 0, duration: 0.15, delay: 0.5 });
 			return dk.wait(500);
 		}
-		// a new 접수: a copy of the phone's row lifts off and flies into the top of the table
+		// a new 접수: a copy of the phone row flies into the table
 		api.add = function (j, from) {
 			return queue(function () {
 				var row = tr(j);
@@ -626,7 +624,7 @@
 		var duo = mode !== 'mini', prefill = opts.prefill === true;
 		var st = { jobs: seed(), tab: prefill || opts.screen === 'form' || duo && opts.auto !== false ? 'form' : 'today', made: 0, last: 0, busy: false,
 			form: prefill ? { name: NEW.name, addr: NEW.addr, sym: NEW.sym, photo: true } : { name: '', addr: '', sym: '', photo: false } };
-		// seedJob joins the list before anything is drawn, so table, counts and phone agree (any status words count as 접수)
+		// seedJob: drawn into table, counts and phone alike
 		var sj = duo && opts.seedJob;
 		if (sj) {
 			var sy = SYMS.filter(function (x) { return x.label === sj.symptom; })[0] || SYMS[3], k = { '작업 중': 'work', '완료': 'done' }[sj.status] || 'new';
@@ -647,7 +645,6 @@
 			office.link = link;
 		}
 		var app = createApp({ host: col, dk: dk, st: st, frame: !bare, width: duo ? 300 : null, office: office, clock: clock, restart: restart, h: mode === 'full' ? 'h2' : 'h3', quiet: function () { return lapOn; } });
-		// the pause button sits in the phone's status row (right of the island)
 		var status = el('div', { class: cl('status') });
 		if (opts.pause === false) { /* host has its own */ }
 		else if (bare) { status.classList.add((parseFloat(getComputedStyle(slot).paddingTop) || 0) >= 40 ? cl('status--up') : cl('status--in')); col.appendChild(status); }
@@ -664,7 +661,7 @@
 			app.hintNext();
 		}
 		if (prefill || opts.auto === false) { lapOn = false; app.hintNext(); return {}; }
-		// mini: fill the form and stop at [접수하기] for the visitor. pair/full: press it too, so the office row lands within ~5s
+		// mini stops at [접수하기]; pair/full press it so the office row lands within ~5s
 		var ms = duo ? 55 : 85;
 		dk.auto(async function (step) {
 			await step.wait(duo ? 600 : 900);

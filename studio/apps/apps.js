@@ -1010,19 +1010,9 @@
   function initScenario() {
     var slot = $('[data-scenario-slot]');
     if (!slot) return;
-    var st = null;
-    function drop() { if (st) { if (st.scrollTrigger) st.scrollTrigger.kill(); st.kill(); st = null; } }
+    // mount only: the demo runs itself; scrolling the page never changes what it shows (SHELL-CONTRACT, day-compare)
     S.inView(slot, { margin: '300px 0px', once: true, enter: function () {
-      var h = S.demos.mount('day-compare', slot, { mode: 'mini', scenario: 'field', onEvent: function (e) { if (e && e.type === 'grab') drop(); } });
-      var G = gs();
-      if (!h || !h.api || typeof h.api.setSplit !== 'function' || !G || !window.ScrollTrigger || S.reduced) return;
-      var p = { v: 0 };
-      // all of "다시 짜면" while the whole card is still on screen (phones: just under the header)
-      st = G.to(p, {
-        v: 1, ease: 'none',
-        onUpdate: function () { try { h.api.setSplit(p.v); } catch (err) { drop(); } },
-        scrollTrigger: { trigger: slot, start: 'top 78%', end: function () { return NARROW.matches ? 'top 15%' : 'top 22%'; }, scrub: 0.6, invalidateOnRefresh: true }
-      });
+      S.demos.mount('day-compare', slot, { mode: 'mini', scenario: 'field' });
     } });
   }
 
