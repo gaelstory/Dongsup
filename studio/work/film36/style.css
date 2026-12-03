@@ -71,10 +71,10 @@ h1,h2,h3,p,figure,dl,dd,ol,ul{margin:0}
 
 .top__logo{position:relative; z-index:3; justify-self:start; display:inline-flex; align-items:center; min-height:44px; font:italic 500 19px/1 var(--en); letter-spacing:.01em; text-decoration:none; text-shadow:0 1px 10px rgba(0,0,0,.35)}
 .top__act{position:relative; z-index:3; display:flex; align-items:center; gap:6px}
-.top__logo::before{content:""; position:absolute; z-index:-1; inset:-18px -34px; background:radial-gradient(closest-side, rgba(10,8,6,.42), rgba(10,8,6,.2) 60%, rgba(10,8,6,0)); transition:opacity .3s; pointer-events:none}
+.top__logo::before{content:""; position:absolute; z-index:-1; inset:-18px -34px; background:radial-gradient(closest-side, rgba(10,8,6,.5), rgba(10,8,6,.26) 60%, rgba(10,8,6,0)); transition:opacity .3s; pointer-events:none}
 .top.is-solid .top__logo::before,.top.is-open .top__logo::before{opacity:0}
 .pill{position:relative; isolation:isolate; display:inline-flex; align-items:center; height:44px; padding:0 16px; font:400 13px/1 var(--ko); letter-spacing:.04em; text-decoration:none; transition:color .2s}
-.pill::before{content:""; position:absolute; z-index:-1; inset:5px 0; border:1px solid rgba(241,238,230,.82); border-radius:999px; transition:background-color .2s, border-color .2s}
+.pill::before{content:""; position:absolute; z-index:-1; inset:5px 0; border:1px solid rgba(241,238,230,.82); border-radius:999px; background:rgba(14,11,9,.62); transition:background-color .2s, border-color .2s}
 .pill__opt{display:none}
 .menu-btn{width:44px; height:44px; margin-right:-10px; display:grid; place-items:center; padding:0; border:0; background:none; cursor:pointer}
 .menu-btn span{position:relative; width:22px; height:7px}
@@ -123,10 +123,16 @@ html:not(.js) .menu-btn{display:none}
 .hero__slide.is-prev{opacity:1; z-index:1}
 .hero__slide.is-on{opacity:1; z-index:2; transition:opacity 1800ms ease-in-out}
 .hero__slide img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 60%; transform-origin:50% 60%; will-change:transform}
-/* portrait screens see under half the width of the 3:2 frames: keep the lamp and chair (2), the safelit film strips (3) */
+/* portrait screens get the 2:3 frame of slide 1 (window and couple in the lower half) and see under half the width
+   of the 3:2 frames: keep the lamp and chair (2), the safelit film strips either side of the copy (3) */
+.hero__slide:first-child img{object-position:50% 30%}
 .hero__slide:nth-child(2) img{object-position:10% 50%; transform-origin:30% 50%}
-.hero__slide:nth-child(3) img{object-position:25% 40%; transform-origin:70% 40%}
+.hero__slide:nth-child(3) img{object-position:44% 40%; transform-origin:70% 40%}
+@media (orientation:portrait){
+  .hero__slide:nth-child(2) img{transform-origin:10% 12%} /* zoom from the lamp, so its lens never drifts up under the logo */
+}
 @media (orientation:landscape){
+  .hero__slide:first-child img{object-position:50% 60%}
   .hero__slide:nth-child(2) img{object-position:50% 100%}
   .hero__slide:nth-child(3) img{object-position:50% 40%}
 }
@@ -137,9 +143,25 @@ html:not(.js) .menu-btn{display:none}
   /* same html:not(.is-shot) prefix as the kb rule, so pause wins over the animation shorthand */
   html:not(.is-shot) .hero.is-paused .hero__slide img,html:not(.is-shot) .hero.is-held .hero__slide img{animation-play-state:paused}
 }
-@media (prefers-reduced-motion:reduce){ .hero__slide.is-on,.hero__copy::before{transition:none} }
+@media (prefers-reduced-motion:reduce){ .hero__slide.is-on{transition:none} }
 html.is-shot .hero__slide img{transform:scale(1.02); will-change:auto} /* no live layer: the still frame stays pixel-identical */
 @media (prefers-reduced-motion:reduce){ .hero__slide img{will-change:auto} }
+
+/* slide 1 carries the copy on a bright plaster wall. Instead of a dark patch behind the words, the frame is
+   exposed for the window: the wall falls off toward the top and the left, the floor toward the frame edge,
+   and the window, curtain and couple stay untouched. Lives in the slide, so it fades with the photo. */
+.hero__slide:first-child::before,.hero__slide:first-child::after{content:""; position:absolute; z-index:1; inset:0; pointer-events:none}
+.hero__slide:first-child::before{
+  background:
+    linear-gradient(90deg, rgba(30,17,9,.32), rgba(30,17,9,.28) 42%, rgba(30,17,9,.14) 58%, rgba(30,17,9,0) 70%),
+    linear-gradient(180deg, rgba(30,17,9,.3), rgba(30,17,9,.15) 45%, rgba(30,17,9,0) 72%);
+  -webkit-mask-image:linear-gradient(90deg, #000 60%, transparent 73%); mask-image:linear-gradient(90deg, #000 60%, transparent 73%)}
+.hero__slide:first-child::after{background:linear-gradient(0deg, rgba(30,17,9,.42), rgba(30,17,9,.27) 8%, rgba(30,17,9,0) 22%)}
+@media (orientation:portrait){
+  /* 2:3 frame: plain wall above, window from about 52% down. Only the wall above the window darkens. */
+  .hero__slide:first-child::before{background:linear-gradient(180deg, rgba(30,17,9,.55), rgba(30,17,9,.5) 36%, rgba(30,17,9,.36) 46%, rgba(30,17,9,0) 54%); -webkit-mask-image:none; mask-image:none}
+  .hero__slide:first-child::after{display:none}
+}
 
 .fx{position:absolute; inset:0; z-index:3; pointer-events:none}
 .fx--grade{background:linear-gradient(180deg, rgba(60,30,10,.1), rgba(60,30,10,.04) 45%, rgba(20,12,6,.3)); mix-blend-mode:multiply}
@@ -170,7 +192,8 @@ html.is-shot .hero__slide img{transform:scale(1.02); will-change:auto} /* no liv
 
 .hero__copy{position:relative; z-index:5; max-width:100%; text-align:center; --scrim:.5}
 .hero__copy::before{content:""; position:absolute; z-index:-1; inset:-46% -32% -58%; background:radial-gradient(closest-side, rgba(12,9,7,.7), rgba(12,9,7,.68) 46%, rgba(12,9,7,.61) 58%, rgba(12,9,7,.48) 68%, rgba(12,9,7,.32) 78%, rgba(12,9,7,.17) 87%, rgba(12,9,7,.06) 94%, rgba(12,9,7,0)); opacity:var(--scrim); transition:opacity 1.8s ease-in-out; pointer-events:none}
-.hero[data-slide="1"] .hero__copy{--scrim:1}
+.hero[data-slide="1"] .hero__copy{--scrim:0} /* slide 1 has its own falloff in the photo layer: no patch over the wall */
+@media (prefers-reduced-motion:reduce){ .hero__copy::before{transition:none} }
 .hero__mark{font:400 clamp(28px,9.2vw,44px)/1.15 var(--en); letter-spacing:.2em; padding-left:.2em; text-transform:uppercase; text-shadow:0 1px 24px rgba(0,0,0,.35), 0 0 2px rgba(0,0,0,.3)}
 .hero__ko{margin-top:16px; font:400 15px/1.6 var(--ko); letter-spacing:.3em; padding-left:.3em; text-shadow:0 1px 14px rgba(0,0,0,.5)}
 .hero__sub{margin-top:12px; font:400 14px/1.6 var(--ko); color:var(--paper); text-shadow:0 1px 14px rgba(0,0,0,.5)}
@@ -195,13 +218,32 @@ html.is-shot .hero .i-play{display:none}
 .hero__end{position:absolute; left:0; bottom:var(--head); width:1px; height:1px; pointer-events:none}
 @media (min-width:768px){
   .hero{min-height:max(620px,100svh); padding-bottom:calc(var(--rebate-b) + 84px)}
-  .hero__mark{font-size:clamp(52px,5.6vw,88px)}
+  .hero__mark{font-size:clamp(52px,4.6vw,88px)}
   .hero__ko{font-size:18px}
   .hero__sub{font-size:16px}
   .hero__ctrl{left:0; right:0; width:max-content; margin:0 auto; gap:6px}
   .hero__prev,.hero__next{display:grid}
   .hero__count{margin:0 6px}
   .hero__pause{position:absolute; left:100%; margin-left:12px}
+}
+@media (orientation:landscape){
+  /* the curtain on slide 1 starts at about 70% of the width: the wordmark scales with the width so it always clears it */
+  .hero__mark{font-size:clamp(28px,4.6vw,88px)}
+}
+@media (orientation:portrait){
+  /* the copy sits centred in the wall between the header and the window top (about 52% of the frame) */
+  .hero{padding-top:calc(var(--rebate) + var(--head) + 8px); padding-bottom:calc(var(--rebate-b) + .48 * (100svh - var(--rebate) - var(--rebate-b)) + 24px)}
+}
+@media (orientation:portrait) and (max-height:600px){
+  /* short phones (SE with browser bars): a slightly smaller block keeps air under the header and above the window */
+  .hero__mark{font-size:clamp(28px,8.4vw,34px)}
+  .hero__ko{margin-top:12px}
+  .hero__sub{margin-top:8px}
+}
+@media (min-width:768px) and (orientation:portrait){
+  /* tall tablets: the couple stands mid-frame at the bottom, so the controls keep to the right as on phones */
+  .hero__ctrl{left:auto; right:var(--gx-r); margin:0}
+  .hero__pause{position:static; margin:0}
 }
 @media (max-height:430px) and (orientation:landscape){
   .hero{min-height:100svh; padding-bottom:calc(var(--rebate-b) + 12px)}
