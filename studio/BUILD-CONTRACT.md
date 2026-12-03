@@ -45,6 +45,8 @@ into `studio/assets/vendor/three/addons/` and map the bare `three` import with a
   fonts.googleapis.com and fonts.gstatic.com). Always give a real fallback stack.
 - No external images, video, iframes, fetch/XHR to other hosts, analytics or embeds. All imagery is made in code
   (inline SVG, CSS, Canvas 2D, WebGL) or saved as local files in your folder (SVG you write).
+  Exception (v4): `work/supmeong-stay/` and `work/film36/` use local raster photos (`img/*.webp`, generated with
+  ChatGPT image generation, processed per PLAN-v4-photo.md 3.3) and say so in the footer ("사진은 AI로 만든 이미지입니다.").
 - No `alert()`, `confirm()`, `prompt()`, `window.open`, `window.print`, `<a download>`. Forms handle `submit` in
   script with `preventDefault()` and show an in-page result. `mailto:`/`tel:` links may exist as a convenience, but
   always also show the address/number as text. Hash links only as plain `#name`.

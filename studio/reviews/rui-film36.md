@@ -1,3 +1,5 @@
+> v4: 이 시안은 PLAN-v4-photo.md에 따라 사진 중심으로 다시 만들었습니다. 아래 기록은 옛 시안에 대한 것입니다.
+
 # Refactoring UI 진단: 서른여섯 사진관 (`work/film36/`)
 
 **Step 0:** 순수 HTML + CSS + JS(GSAP ScrollTrigger, Flip), Tailwind 없음, 컴포넌트 라이브러리 없음. `:root` 토큰은 색 6개(`--dark --chem --safe --paper --silver --base`)와 `--line`, 폰트 2개, `--g`, 이징 2개. 글자 크기, 간격, 그림자 토큰은 없음. 다크 전용(`color-scheme: dark`).

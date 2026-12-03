@@ -1,3 +1,5 @@
+> v4: 이 시안은 PLAN-v4-photo.md에 따라 사진 중심으로 다시 만들었습니다. 아래 기록은 옛 시안에 대한 것입니다.
+
 # 검수: supmeong-stay (숲멍 스테이, M11)
 
 검수일 2026-11-24 · 대상 `studio/work/supmeong-stay/` · 기준 PLAN.md 0, 3.0, M11, 4 + BUILD-CONTRACT.md

@@ -1,3 +1,5 @@
+> v4: 이 시안은 PLAN-v4-photo.md에 따라 사진 중심으로 다시 만들었습니다. 아래 기록은 옛 시안에 대한 것입니다.
+
 # Refactoring UI 감사: 숲멍 스테이 (`work/supmeong-stay/`)
 
 **Step 0:** 순수 HTML + CSS(`style.css`) + GSAP/Lenis, Tailwind 없음, 컴포넌트 라이브러리 없음, `:root`에 자체 토큰 있음(팔레트 6 + 보조 4, 시간대 토큰 `--ink/--ink-2/--scrim/--halo`가 `html.is-dusk`에서 바뀜), 다크 모드는 따로 없고 스크롤 시간에 따라 낮/밤 글자색이 전환됨. 글자 크기·간격 토큰은 없음.
