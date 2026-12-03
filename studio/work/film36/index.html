@@ -4,448 +4,177 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>서른여섯 사진관 | 컨셉 시안 · 손덜</title>
-<meta name="description" content="필름 한 롤 서른여섯 장으로 찍는 예약제 사진관, 서른여섯 사진관. 커플, 가족, 프로필 촬영을 암실에서 직접 현상하고 밀착 인화지로 함께 셀렉합니다.">
+<meta name="description" content="필름 한 롤 서른여섯 장으로 찍는 예약제 사진관. 커플, 가족, 프로필 촬영을 지하 암실에서 직접 현상하고 손으로 인화합니다.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#070707">
+<meta name="theme-color" content="#0E0B09">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070707'/%3E%3Ccircle cx='32' cy='32' r='15' fill='%23C81E28'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js'); if (/[?&]shot=1/.test(location.search)) document.documentElement.classList.add('is-shot');</script>
+<link rel="preload" as="image" imagesrcset="img/hero-01-800.webp 800w, img/hero-01-1536.webp 1536w" imagesizes="(orientation:portrait) 140vh, 100vw" media="(min-width:768px), (orientation:landscape)" fetchpriority="high">
+<link rel="preload" as="image" imagesrcset="img/hero-01-tall-640.webp 640w, img/hero-01-tall-1024.webp 1024w" imagesizes="100vw" media="(max-width:767px) and (orientation:portrait)" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@1,500&family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;1,500&family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@400&family=Homemade+Apple&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip" href="#main">본문으로 건너뛰기</a>
-<!--scenes:start-->
-<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="0" height="0"><defs>
-<filter id="f-photo" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-  <feColorMatrix type="matrix" values=".3 .59 .11 0 0  .3 .59 .11 0 0  .3 .59 .11 0 0  0 0 0 1 0" result="lum"/>
-  <feTurbulence type="fractalNoise" baseFrequency=".95" numOctaves="2" seed="11" stitchTiles="stitch" result="n"/>
-  <feColorMatrix in="n" type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="ng"/>
-  <feComposite in="ng" in2="lum" operator="arithmetic" k1="0" k2=".17" k3="1" k4="-.085" result="gr"/>
-  <feComponentTransfer in="gr">
-    <feFuncR type="table" tableValues=".027 .1 .36 .66 .945"/>
-    <feFuncG type="table" tableValues=".027 .05 .27 .58 .933"/>
-    <feFuncB type="table" tableValues=".027 .05 .24 .53 .902"/>
-    <feFuncA type="linear" slope="0" intercept="1"/>
-  </feComponentTransfer>
-</filter>
-<filter id="b05" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation=".5"/></filter>
-<filter id="b1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.1"/></filter>
-<filter id="b2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>
-<filter id="b4" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4.5"/></filter>
-<filter id="b8" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
-<linearGradient id="sil" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2A2A"/><stop offset=".45" stop-color="#121212"/><stop offset="1" stop-color="#060606"/></linearGradient>
-<radialGradient id="vig" cx=".5" cy=".5" r=".72"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".62"/></radialGradient>
-<radialGradient id="spot" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#D2D2D2"/><stop offset=".55" stop-color="#7A7A7A"/><stop offset="1" stop-color="#2E2E2E"/></radialGradient>
-<radialGradient id="spotL" cx=".3" cy=".4" r=".75"><stop offset="0" stop-color="#9C9C9C"/><stop offset=".5" stop-color="#454545"/><stop offset="1" stop-color="#161616"/></radialGradient>
-<linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A3A3A"/><stop offset="1" stop-color="#121212"/></linearGradient>
-<linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E6E6E"/><stop offset=".62" stop-color="#E6E6E6"/><stop offset=".72" stop-color="#F6F6F6"/></linearGradient>
-<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9A9A9"/><stop offset="1" stop-color="#EFEFEF"/></linearGradient>
-<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E8E8E"/><stop offset="1" stop-color="#262626"/></linearGradient>
-<linearGradient id="win" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCDCDC"/></linearGradient>
-<linearGradient id="veil" x1="0" y1="0" x2="1" y2=".4"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset="1" stop-color="#E8E8E8" stop-opacity=".35"/></linearGradient>
-<radialGradient id="glow"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".35" stop-color="#FFFFFF" stop-opacity=".7"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs>
-<symbol id="sc-window" viewBox="0 0 300 200"><g filter="url(#f-photo)">
-<rect width="300" height="200" fill="url(#wall)"/>
-<g filter="url(#b2)" opacity=".8"><path d="M236 200L300 158L300 200Z" fill="#7A7A7A"/><path d="M150 200L232 172L262 172L190 200Z" fill="#C8C8C8"/><path d="M200 200L276 172L300 172L300 182L240 200Z" fill="#BEBEBE"/></g>
-<rect x="64" y="14" width="172" height="166" fill="#151515"/>
-<rect x="72" y="22" width="156" height="150" fill="url(#win)"/>
-<g filter="url(#b4)" opacity=".5" fill="#9A9A9A"><ellipse cx="102" cy="48" rx="30" ry="22"/><ellipse cx="206" cy="40" rx="26" ry="18"/><ellipse cx="88" cy="88" rx="16" ry="20"/></g>
-<g fill="#1A1A1A"><rect x="146" y="22" width="7" height="150"/><rect x="72" y="88" width="156" height="6"/></g>
-<g filter="url(#b2)" opacity=".75"><path d="M20 0L58 0L58 200L14 200Z" fill="#CFCFCF" opacity=".35"/><path d="M30 0L36 0L40 200L32 200Z M46 0L50 0L54 200L48 200Z" fill="#FFFFFF" opacity=".4"/></g>
-<g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0" opacity="0.95" filter="url(#b2)" transform="translate(1.2 -1.4)"><g transform="translate(126 146) rotate(10) scale(0.56 0.56)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><path d="M-36-70C-42-120 42-120 36-70L43-12C45 6 37 16 25 19L-25 19C-37 16-45 6-43-12Z"/></g><g transform="translate(176 142) rotate(-8) scale(0.6 0.6)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><ellipse cx="0" cy="-70" rx="35" ry="38"/></g></g>
-<g fill="url(#sil)" stroke="#0E0E0E" stroke-width="0" filter="url(#b05)"><g transform="translate(126 146) rotate(10) scale(0.56 0.56)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><path d="M-36-70C-42-120 42-120 36-70L43-12C45 6 37 16 25 19L-25 19C-37 16-45 6-43-12Z"/></g><g transform="translate(176 142) rotate(-8) scale(0.6 0.6)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><ellipse cx="0" cy="-70" rx="35" ry="38"/></g></g>
-<g opacity=".42" filter="url(#b8)"><rect x="72" y="22" width="156" height="150" fill="#FFFFFF"/></g>
-<rect x="0" y="180" width="300" height="20" fill="#0A0A0A" opacity=".5"/>
-<rect width="300" height="200" fill="url(#vig)"/></g></symbol>
-<symbol id="sc-family" viewBox="0 0 300 200"><g filter="url(#f-photo)">
-<rect width="300" height="200" fill="url(#spot)"/>
-<ellipse cx="150" cy="70" rx="90" ry="60" fill="url(#glow)" opacity=".55"/>
-<g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0" opacity="0.85" filter="url(#b2)" transform="translate(1.6 -1.6)"><g transform="translate(104 122) rotate(6) scale(0.64 0.64)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><ellipse cx="0" cy="-70" rx="35" ry="38"/></g><g transform="translate(198 126) rotate(-6) scale(0.58 0.58)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><ellipse cx="0" cy="-68" rx="34" ry="40"/><circle cx="-4" cy="-112" r="15"/></g></g>
-<g fill="url(#sil)" stroke="#0E0E0E" stroke-width="0" filter="url(#b05)"><g transform="translate(104 122) rotate(6) scale(0.64 0.64)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><ellipse cx="0" cy="-70" rx="35" ry="38"/></g><g transform="translate(198 126) rotate(-6) scale(0.58 0.58)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><ellipse cx="0" cy="-68" rx="34" ry="40"/><circle cx="-4" cy="-112" r="15"/></g></g>
-<g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0" opacity="0.9" filter="url(#b2)" transform="translate(1.4 -1.4)"><g transform="translate(150 156) rotate(0) scale(0.46 0.46)"><path d="M-78 150L-76 66C-74 40-62 24-42 17C-28 12-20 7-17-1L-16-20L16-20L17-1C20 7 28 12 42 17C62 24 74 40 76 66L78 150Z"/><ellipse cx="0" cy="-60" rx="37" ry="43"/><ellipse cx="-36" cy="-58" rx="6" ry="10"/><ellipse cx="36" cy="-58" rx="6" ry="10"/><path d="M-40-62C-44-112 44-112 40-62L42-30C38-22 30-22 25-28L-25-28C-30-22-38-22-42-30Z"/></g></g>
-<g fill="url(#sil)" stroke="#0E0E0E" stroke-width="0" filter="url(#b05)"><g transform="translate(150 156) rotate(0) scale(0.46 0.46)"><path d="M-78 150L-76 66C-74 40-62 24-42 17C-28 12-20 7-17-1L-16-20L16-20L17-1C20 7 28 12 42 17C62 24 74 40 76 66L78 150Z"/><ellipse cx="0" cy="-60" rx="37" ry="43"/><ellipse cx="-36" cy="-58" rx="6" ry="10"/><ellipse cx="36" cy="-58" rx="6" ry="10"/><path d="M-40-62C-44-112 44-112 40-62L42-30C38-22 30-22 25-28L-25-28C-30-22-38-22-42-30Z"/></g></g>
-<rect y="186" width="300" height="14" fill="#000" opacity=".35"/>
-<rect width="300" height="200" fill="url(#vig)"/></g></symbol>
-<symbol id="sc-dog" viewBox="0 0 300 200"><g filter="url(#f-photo)">
-<rect width="300" height="200" fill="url(#dusk)"/>
-<circle cx="222" cy="128" r="16" fill="#FFFFFF"/>
-<circle cx="222" cy="128" r="60" fill="url(#glow)" opacity=".8"/>
-<path d="M0 150C60 142 120 148 180 144S260 140 300 146L300 200L0 200Z" fill="#2B2B2B"/>
-<g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0" opacity="0.8" filter="url(#b1)" transform="translate(1.3 -0.4)"><g transform="translate(112 118) scale(.52)"><circle cx="0" cy="-66" r="21"/><circle cx="-14" cy="-82" r="9"/><circle cx="14" cy="-82" r="9"/><path d="M-8-46L8-46L12-38C20-34 24-28 26-18L36 34L-36 34L-26-18C-24-28-20-34-12-38Z"/><path d="M-22 32L-9 32L-11 84L-21 84Z M9 32L22 32L21 84L11 84Z"/><path d="M14-36C30-28 46-16 62-4L56 6C42-4 28-14 16-22Z"/><path d="M-14-36C-26-24-32-10-34 6L-26 8C-24-6-18-18-10-26Z"/></g><g transform="translate(170 140) scale(.5)"><ellipse cx="0" cy="0" rx="40" ry="26"/><path d="M-30 10L-20 50L-10 50L-12 12Z M20 10L28 50L38 50L32 8Z"/><circle cx="-38" cy="-30" r="20"/><ellipse cx="-58" cy="-24" rx="14" ry="9"/><path d="M-30-48L-18-64L-20-38Z"/><path d="M38-6C56-14 62-34 58-44C52-30 46-20 34-12Z"/></g></g>
-<g fill="url(#sil)" stroke="#0E0E0E" stroke-width="0" filter="url(#b05)"><g transform="translate(112 118) scale(.52)"><circle cx="0" cy="-66" r="21"/><circle cx="-14" cy="-82" r="9"/><circle cx="14" cy="-82" r="9"/><path d="M-8-46L8-46L12-38C20-34 24-28 26-18L36 34L-36 34L-26-18C-24-28-20-34-12-38Z"/><path d="M-22 32L-9 32L-11 84L-21 84Z M9 32L22 32L21 84L11 84Z"/><path d="M14-36C30-28 46-16 62-4L56 6C42-4 28-14 16-22Z"/><path d="M-14-36C-26-24-32-10-34 6L-26 8C-24-6-18-18-10-26Z"/></g><g transform="translate(170 140) scale(.5)"><ellipse cx="0" cy="0" rx="40" ry="26"/><path d="M-30 10L-20 50L-10 50L-12 12Z M20 10L28 50L38 50L32 8Z"/><circle cx="-38" cy="-30" r="20"/><ellipse cx="-58" cy="-24" rx="14" ry="9"/><path d="M-30-48L-18-64L-20-38Z"/><path d="M38-6C56-14 62-34 58-44C52-30 46-20 34-12Z"/></g></g>
-<path d="M82.4 200L86.4 149.8L84 200ZM243.1 200L241.5 141.9L244.7 200ZM33.8 200L36.9 140L35.4 200ZM201.8 200L202.2 132.8L203.4 200ZM162.2 200L164.3 143.2L163.8 200ZM157.6 200L156.5 137L159.2 200ZM140.7 200L137.1 142.5L142.3 200ZM290.4 200L288.9 146.9L292 200ZM229.4 200L229 139.1L231 200ZM231.7 200L227.8 146.6L233.3 200ZM85.9 200L88.2 148.5L87.5 200ZM33.2 200L34 141.5L34.8 200ZM111.7 200L110.9 140L113.3 200ZM131.2 200L131 137.3L132.8 200ZM38.5 200L36.3 132.9L40.1 200ZM19.4 200L16.2 133.6L21 200ZM191.9 200L194.2 134.1L193.5 200ZM191.1 200L190.9 141.6L192.7 200ZM280.1 200L283.9 145L281.7 200ZM42.6 200L46 131.5L44.2 200ZM64.5 200L67 134.7L66.1 200ZM42.6 200L43.3 147.9L44.2 200ZM138.9 200L138.2 139.5L140.5 200ZM52.5 200L51.5 145L54.1 200ZM225.2 200L222.2 134.4L226.8 200ZM83.7 200L87.6 131.8L85.3 200ZM135.5 200L135.4 142.6L137.1 200ZM129.7 200L128.7 144.1L131.3 200ZM299.9 200L296.5 140.1L301.5 200ZM113.6 200L111.9 133.2L115.2 200ZM282.6 200L279.4 146.8L284.2 200ZM154.3 200L150.9 146.5L155.9 200ZM232.1 200L232.9 135L233.7 200ZM142 200L139.8 128.7L143.6 200ZM202 200L204.9 137.3L203.6 200ZM42.7 200L41 148.5L44.3 200ZM113.6 200L114.5 144.4L115.2 200ZM189.4 200L191.9 142.4L191 200ZM195.3 200L195.1 139.5L196.9 200ZM56.8 200L54.4 139L58.4 200ZM64.9 200L63.5 135.5L66.5 200ZM158.7 200L156.8 139.7L160.3 200ZM191.4 200L191.5 145.1L193 200ZM171.4 200L174.1 131.1L173 200ZM49.3 200L51 134.8L50.9 200ZM135.1 200L132.2 149.1L136.7 200ZM217.3 200L219.7 140.2L218.9 200ZM158 200L157.3 133.9L159.6 200ZM239.5 200L240.1 137.4L241.1 200ZM143 200L144.7 144.4L144.6 200ZM31 200L33.2 134.9L32.6 200ZM104.7 200L106.1 132.6L106.3 200ZM102 200L102.4 136.5L103.6 200ZM67.3 200L69.6 148.1L68.9 200ZM229.9 200L229.7 132.7L231.5 200ZM0.4 200L-1.2 139.5L2 200ZM269.9 200L269.8 137.7L271.5 200ZM43 200L46.6 136.6L44.6 200ZM218.6 200L220.3 148.8L220.2 200ZM277.3 200L279.1 131.7L278.9 200ZM268.6 200L272.4 132.3L270.2 200ZM254.1 200L251.5 141.6L255.7 200ZM80.3 200L79.9 136.6L81.9 200ZM154.1 200L157.2 140.8L155.7 200ZM107.3 200L109.8 134.1L108.9 200ZM200.6 200L197.9 142.9L202.2 200ZM205.5 200L204.5 143L207.1 200ZM28.1 200L24.3 139.7L29.7 200ZM231.8 200L227.8 141.1L233.4 200ZM37.4 200L39.5 144.3L39 200ZM246.7 200L247.2 138.4L248.3 200ZM224 200L222.4 137.7L225.6 200ZM-4.9 200L-4.2 143L-3.3 200ZM87.3 200L91.1 143.6L88.9 200ZM206.4 200L205 135.8L208 200ZM244.9 200L247.6 130.9L246.5 200ZM272.7 200L272.3 142.5L274.3 200ZM67.5 200L71.5 131.7L69.1 200ZM227.3 200L230.1 139.1L228.9 200ZM236.5 200L233.9 135.5L238.1 200ZM256.4 200L256.3 147L258 200ZM252.8 200L255.1 135.4L254.4 200ZM199.6 200L200.9 147.3L201.2 200ZM237.5 200L236.7 146.9L239.1 200ZM182.3 200L178.5 142.1L183.9 200ZM123.2 200L120.9 131.1L124.8 200ZM177.6 200L179.2 147.9L179.2 200ZM224.2 200L227 145.6L225.8 200ZM134.7 200L135.6 135.4L136.3 200ZM201.4 200L198 138.2L203 200ZM133.3 200L132.7 135L134.9 200ZM174.3 200L175.8 135.4L175.9 200ZM80.4 200L83.1 139.8L82 200ZM14.7 200L16.7 136.3L16.3 200ZM65.9 200L62.9 137.7L67.5 200ZM269.2 200L269 137.7L270.8 200ZM182.2 200L184 146.4L183.8 200ZM239.6 200L242.8 140.9L241.2 200ZM6.1 200L5.2 142.6L7.7 200ZM304.4 200L303.3 141.6L306 200ZM177.1 200L178.2 135.2L178.7 200ZM56.4 200L59.9 137.2L58 200ZM106.1 200L108.9 143.5L107.7 200ZM93.3 200L94.2 134.2L94.9 200ZM118.4 200L118.8 137.8L120 200ZM154.7 200L153 143.9L156.3 200ZM211.5 200L209.3 138.5L213.1 200ZM301.7 200L301.2 134L303.3 200ZM50.5 200L51.9 144.8L52.1 200ZM229.7 200L229 131L231.3 200ZM295.3 200L294.7 149.4L296.9 200ZM130.9 200L133.7 139.1L132.5 200ZM32.9 200L36 134.9L34.5 200ZM286.5 200L283.6 144.7L288.1 200ZM43.7 200L40.1 133.6L45.3 200ZM304.4 200L307.7 145L306 200ZM257.2 200L259.8 130.1L258.8 200ZM228.8 200L228.1 137.7L230.4 200ZM18.6 200L18.7 139.4L20.2 200ZM58.8 200L60.1 137.6L60.4 200Z" fill="#1C1C1C" filter="url(#b05)"/>
-<ellipse cx="222" cy="128" rx="120" ry="40" fill="url(#glow)" opacity=".25"/>
-<rect width="300" height="200" fill="url(#vig)"/></g></symbol>
-<symbol id="sc-profile" viewBox="0 0 300 200"><g filter="url(#f-photo)">
-<rect width="300" height="200" fill="#141414"/>
-<ellipse cx="196" cy="78" rx="92" ry="78" fill="#6E6E6E" filter="url(#b8)" opacity=".8"/>
-<ellipse cx="206" cy="70" rx="40" ry="34" fill="#A8A8A8" filter="url(#b8)" opacity=".7"/>
-<g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0" opacity="1" filter="url(#b1)" transform="translate(2.4 -0.6)"><g transform="translate(132 126) rotate(0) scale(0.78 0.78)"><path d="M-70 150L-68 70C-66 40-52 22-30 14C-20 10-14 4-14-4L-16-28C-36-40-40-70-28-92C-16-112 18-116 34-98C42-90 44-80 44-74L52-62C53-59 50-57 47-57C49-53 48-50 46-49C48-46 47-43 44-42C45-36 42-32 36-31C28-30 22-28 20-22L22-6C30 4 44 10 56 18C70 28 78 44 78 70L80 150Z"/><circle cx="-34" cy="-98" r="15"/></g></g>
-<g fill="url(#sil)" stroke="#0E0E0E" stroke-width="0" filter="url(#b05)"><g transform="translate(132 126) rotate(0) scale(0.78 0.78)"><path d="M-70 150L-68 70C-66 40-52 22-30 14C-20 10-14 4-14-4L-16-28C-36-40-40-70-28-92C-16-112 18-116 34-98C42-90 44-80 44-74L52-62C53-59 50-57 47-57C49-53 48-50 46-49C48-46 47-43 44-42C45-36 42-32 36-31C28-30 22-28 20-22L22-6C30 4 44 10 56 18C70 28 78 44 78 70L80 150Z"/><circle cx="-34" cy="-98" r="15"/></g></g>
-<path d="M0 0L60 0L20 200L0 200Z" fill="#000" opacity=".35" filter="url(#b8)"/>
-<rect width="300" height="200" fill="url(#vig)"/></g></symbol>
-<symbol id="sc-veil" viewBox="0 0 300 200"><g filter="url(#f-photo)">
-<rect width="300" height="200" fill="url(#spotL)"/>
-<rect x="0" y="0" width="120" height="200" fill="#FFFFFF" opacity=".5" filter="url(#b8)"/>
-<g filter="url(#b1)"><path d="M160 34C120 40 86 80 60 200L250 200C232 150 214 96 176 40Z" fill="url(#veil)" opacity=".8"/>
-<path d="M150 50C126 90 104 150 96 200M172 48C164 100 166 150 176 200M188 54C204 104 216 160 226 200" fill="none" stroke="#FFFFFF" stroke-opacity=".45" stroke-width="2"/></g>
-<g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0" opacity="0.85" filter="url(#b2)" transform="translate(-1.8 -1)"><g transform="translate(168 132) rotate(-4) scale(0.64 0.64)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><ellipse cx="0" cy="-68" rx="34" ry="40"/><circle cx="-4" cy="-112" r="15"/></g></g>
-<g fill="url(#sil)" stroke="#0E0E0E" stroke-width="0" filter="url(#b05)"><g transform="translate(168 132) rotate(-4) scale(0.64 0.64)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><ellipse cx="0" cy="-68" rx="34" ry="40"/><circle cx="-4" cy="-112" r="15"/></g></g>
-<g filter="url(#b1)" opacity=".75"><path d="M162 36C138 46 118 74 104 120C130 86 150 62 170 44Z" fill="#FFFFFF" opacity=".55"/></g>
-<rect width="300" height="200" fill="url(#vig)"/></g></symbol>
-<symbol id="sc-grad" viewBox="0 0 300 200"><g filter="url(#f-photo)">
-<rect width="300" height="200" fill="url(#sky)"/>
-<g filter="url(#b8)" fill="#FFFFFF" opacity=".85"><ellipse cx="60" cy="40" rx="60" ry="22"/><ellipse cx="240" cy="70" rx="70" ry="24"/><ellipse cx="160" cy="18" rx="50" ry="14"/></g>
-<g filter="url(#b4)" fill="#7D7D7D" opacity=".5"><ellipse cx="250" cy="170" rx="80" ry="40"/><ellipse cx="30" cy="180" rx="60" ry="30"/></g>
-<g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0" opacity="0.8" filter="url(#b1)" transform="translate(1 -1.5)"><g transform="translate(140 128) rotate(-3) scale(0.66 0.66)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><ellipse cx="0" cy="-70" rx="34" ry="37"/><path d="M-56-102L2-120L60-102L2-86Z"/><path d="M40-101L46-70" fill="none" stroke-width="3"/></g></g>
-<g fill="url(#sil)" stroke="#0E0E0E" stroke-width="0" filter="url(#b05)"><g transform="translate(140 128) rotate(-3) scale(0.66 0.66)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><ellipse cx="0" cy="-70" rx="34" ry="37"/><path d="M-56-102L2-120L60-102L2-86Z"/><path d="M40-101L46-70" fill="none" stroke-width="3"/></g></g>
-<g filter="url(#b05)" fill="#BDBDBD" opacity=".8"><path d="M124 124L134 124L128 200L116 200Z"/><path d="M152 124L162 124L170 200L158 200Z"/></g>
-<g transform="translate(232 44) rotate(-18)" filter="url(#b05)"><path d="M-18 0L2-8L22 0L2 8Z" fill="#141414"/><path d="M14 0L16 14" stroke="#141414" stroke-width="1.5"/></g>
-<rect width="300" height="200" fill="url(#vig)"/></g></symbol>
-<symbol id="sc-hands" viewBox="0 0 300 200"><g filter="url(#f-photo)">
-<rect width="300" height="200" fill="url(#dusk)"/>
-<circle cx="150" cy="118" r="14" fill="#FFFFFF"/>
-<circle cx="150" cy="118" r="70" fill="url(#glow)" opacity=".85"/>
-<path d="M0 132C80 126 220 126 300 132L300 200L0 200Z" fill="#303030"/>
-<path d="M140 132L160 132L230 200L70 200Z" fill="#9A9A9A" opacity=".55" filter="url(#b1)"/>
-<g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0" opacity="0.9" filter="url(#b1)" transform="translate(0 -0.8)"><g transform="translate(132 176) scale(1.15 1.15)">
-<circle cx="0" cy="-78" r="9.5"/><path d="M-9-80C-10-92 10-92 9-80L10-64C6-60-6-60-10-64Z"/>
-<path d="M-5-68L5-68L6-64C12-62 15-58 15-52L13-26L10-24L-10-24L-13-26L-15-52C-15-58-12-62-6-64Z"/>
-<path d="M-10-26L-1-26L-3 0L-9 0Z"/><path d="M1-26L10-26L12-2L6 0L3-14Z"/>
-<path d="M-14-56L-19-30L-15-29L-10-52Z"/><path d="M13-56C16-46 18-40 22-32L18-30C14-38 11-46 10-52Z"/></g><g transform="translate(170 176) scale(-1.15 1.15)">
-<circle cx="0" cy="-78" r="9.5"/>
-<path d="M-5-68L5-68L6-64C12-62 15-58 15-52L13-26L10-24L-10-24L-13-26L-15-52C-15-58-12-62-6-64Z"/>
-<path d="M-10-26L-1-26L-3 0L-9 0Z"/><path d="M1-26L10-26L12-2L6 0L3-14Z"/>
-<path d="M-14-56L-19-30L-15-29L-10-52Z"/><path d="M13-56C16-46 18-40 22-32L18-30C14-38 11-46 10-52Z"/></g><path d="M156 140C152 136 150 136 146 138L148 144C152 144 154 143 156 140Z"/></g>
-<g fill="url(#sil)" stroke="#0E0E0E" stroke-width="0" filter="url(#b05)"><g transform="translate(132 176) scale(1.15 1.15)">
-<circle cx="0" cy="-78" r="9.5"/><path d="M-9-80C-10-92 10-92 9-80L10-64C6-60-6-60-10-64Z"/>
-<path d="M-5-68L5-68L6-64C12-62 15-58 15-52L13-26L10-24L-10-24L-13-26L-15-52C-15-58-12-62-6-64Z"/>
-<path d="M-10-26L-1-26L-3 0L-9 0Z"/><path d="M1-26L10-26L12-2L6 0L3-14Z"/>
-<path d="M-14-56L-19-30L-15-29L-10-52Z"/><path d="M13-56C16-46 18-40 22-32L18-30C14-38 11-46 10-52Z"/></g><g transform="translate(170 176) scale(-1.15 1.15)">
-<circle cx="0" cy="-78" r="9.5"/>
-<path d="M-5-68L5-68L6-64C12-62 15-58 15-52L13-26L10-24L-10-24L-13-26L-15-52C-15-58-12-62-6-64Z"/>
-<path d="M-10-26L-1-26L-3 0L-9 0Z"/><path d="M1-26L10-26L12-2L6 0L3-14Z"/>
-<path d="M-14-56L-19-30L-15-29L-10-52Z"/><path d="M13-56C16-46 18-40 22-32L18-30C14-38 11-46 10-52Z"/></g><path d="M156 140C152 136 150 136 146 138L148 144C152 144 154 143 156 140Z"/></g>
-<path d="M285.6 200L286.2 156.8L287 200ZM241.2 200L238.4 159.3L242.6 200ZM216.2 200L219 157.9L217.6 200ZM-3.9 200L-1.6 152.9L-2.5 200ZM48.8 200L51.4 162.3L50.2 200ZM90.1 200L89.3 152.9L91.5 200ZM213.5 200L213.5 156.8L214.9 200ZM251.4 200L248.4 152.9L252.8 200ZM244.4 200L241.4 156.2L245.8 200ZM283.6 200L286.5 155.9L285 200ZM236.6 200L236 161.9L238 200ZM263.4 200L264.1 157.7L264.8 200ZM32.9 200L32.2 152.7L34.3 200ZM-0.5 200L1 162.7L0.9 200ZM25.1 200L22.4 158.7L26.5 200ZM296.4 200L297.6 159.6L297.8 200ZM63.2 200L64.1 162.3L64.6 200ZM9.1 200L12.1 156.9L10.5 200ZM18.8 200L19.9 163.9L20.2 200ZM2.5 200L3.7 156L3.9 200ZM238.8 200L237.9 152.8L240.2 200ZM-1.5 200L-2.6 156.9L-0.1 200ZM7.2 200L9.4 159.8L8.6 200ZM220.3 200L219.8 161.8L221.7 200ZM244.8 200L244.6 161.2L246.2 200ZM262.5 200L260.7 161.3L263.9 200ZM256.9 200L254.5 161.4L258.3 200ZM63.6 200L64.4 153.2L65 200ZM262.6 200L262.9 152.5L264 200ZM286.3 200L283.5 163.2L287.7 200ZM51.5 200L51.1 154.3L52.9 200ZM71.8 200L73.9 162L73.2 200ZM227.6 200L228.8 154.9L229 200ZM300.1 200L298 156.3L301.5 200ZM212.4 200L210.4 155.5L213.8 200ZM225.2 200L224.6 163.9L226.6 200ZM206.4 200L207.9 152L207.8 200ZM7 200L7 157L8.4 200ZM47.8 200L48.8 158.6L49.2 200ZM259.5 200L258.8 157.8L260.9 200ZM88.1 200L90.2 161.9L89.5 200ZM217.1 200L216.1 156.7L218.5 200ZM252.9 200L254.9 154L254.3 200ZM49.9 200L51.8 158.8L51.3 200ZM219.7 200L218.9 158.5L221.1 200ZM38.5 200L39.2 156.9L39.9 200ZM47.9 200L45.4 154.2L49.3 200ZM277.1 200L278 160.4L278.5 200ZM266.9 200L265.3 157.8L268.3 200ZM239.4 200L237.9 163.1L240.8 200ZM47.5 200L46 162L48.9 200ZM296.4 200L298 158.9L297.8 200ZM13.5 200L14.5 163.1L14.9 200ZM219.8 200L222.7 157.2L221.2 200ZM219.2 200L221.1 153.4L220.6 200ZM8 200L10.7 164L9.4 200ZM4.3 200L4.1 162.7L5.7 200ZM236.3 200L234.8 159.4L237.7 200ZM48.8 200L49.6 154.2L50.2 200ZM218.9 200L221.7 152.9L220.3 200ZM79.4 200L77.7 161.4L80.8 200ZM288.4 200L285.4 153.7L289.8 200ZM243.6 200L242.1 162.3L245 200ZM298.1 200L297.5 157.6L299.5 200ZM231.8 200L229.4 156.6L233.2 200ZM75.2 200L75 159.2L76.6 200ZM266.3 200L265.9 154.9L267.7 200ZM44.1 200L44.9 163.9L45.5 200ZM250.6 200L252.2 161.4L252 200ZM296.7 200L298.6 158.7L298.1 200ZM49.8 200L47.4 156.6L51.2 200ZM18.5 200L15.8 154.8L19.9 200ZM270.7 200L269.6 160.5L272.1 200ZM293.8 200L292.6 154.3L295.2 200ZM22.4 200L20.6 162.1L23.8 200ZM59.7 200L62.3 158.1L61.1 200ZM54.2 200L52.5 152.8L55.6 200ZM299.2 200L301.6 158.3L300.6 200ZM257.3 200L259.7 155.9L258.7 200ZM66.7 200L69.4 160.7L68.1 200ZM75.7 200L75.7 162.3L77.1 200ZM5.2 200L5.5 163L6.6 200ZM-2.9 200L-5.7 159.8L-1.5 200Z" fill="#1A1A1A" filter="url(#b05)"/>
-<ellipse cx="150" cy="122" rx="150" ry="22" fill="url(#glow)" opacity=".3"/>
-<rect width="300" height="200" fill="url(#vig)"/></g></symbol>
-<symbol id="sc-sea" viewBox="0 0 300 200"><g filter="url(#f-photo)">
-<rect width="300" height="110" fill="url(#dusk)"/>
-<rect y="110" width="300" height="90" fill="url(#sea)"/>
-<circle cx="196" cy="92" r="12" fill="#FFFFFF"/>
-<circle cx="196" cy="96" r="54" fill="url(#glow)" opacity=".7"/>
-<g filter="url(#b05)"><rect x="177.9" y="132.5" width="18.5" height="1.2" fill="#FFFFFF" opacity="0.8"/><rect x="199.9" y="177.6" width="15.5" height="1.2" fill="#FFFFFF" opacity="0.6"/><rect x="190.5" y="147.2" width="20.2" height="1.2" fill="#FFFFFF" opacity="0.8"/><rect x="198.1" y="115.2" width="14.2" height="1.2" fill="#FFFFFF" opacity="0.7"/><rect x="204.2" y="162.8" width="33.4" height="1.2" fill="#FFFFFF" opacity="0.4"/><rect x="186.3" y="135.9" width="18.3" height="1.2" fill="#FFFFFF" opacity="0.4"/><rect x="189.2" y="118.4" width="10.3" height="1.2" fill="#FFFFFF" opacity="0.3"/><rect x="177.3" y="112.7" width="18.8" height="1.2" fill="#FFFFFF" opacity="0.6"/><rect x="184.7" y="125.7" width="13.9" height="1.2" fill="#FFFFFF" opacity="0.4"/><rect x="184.3" y="155" width="11.2" height="1.2" fill="#FFFFFF" opacity="0.6"/><rect x="175.1" y="166.9" width="13.4" height="1.2" fill="#FFFFFF" opacity="0.6"/><rect x="188" y="122.5" width="14.8" height="1.2" fill="#FFFFFF" opacity="0.5"/><rect x="181" y="147.2" width="11.7" height="1.2" fill="#FFFFFF" opacity="0.4"/><rect x="174.8" y="119.9" width="13.5" height="1.2" fill="#FFFFFF" opacity="0.7"/><rect x="181.7" y="116.7" width="5" height="1.2" fill="#FFFFFF" opacity="0.4"/><rect x="204.3" y="152.9" width="16.7" height="1.2" fill="#FFFFFF" opacity="0.8"/><rect x="196.6" y="150.1" width="14.1" height="1.2" fill="#FFFFFF" opacity="0.5"/><rect x="198.8" y="113" width="6.1" height="1.2" fill="#FFFFFF" opacity="0.8"/><rect x="182.2" y="136.4" width="15.2" height="1.2" fill="#FFFFFF" opacity="0.6"/><rect x="174.7" y="123.4" width="19.6" height="1.2" fill="#FFFFFF" opacity="0.9"/><rect x="180.6" y="114.8" width="4.5" height="1.2" fill="#FFFFFF" opacity="0.6"/><rect x="210.2" y="137.2" width="8.1" height="1.2" fill="#FFFFFF" opacity="0.4"/><rect x="181.9" y="154.9" width="26" height="1.2" fill="#FFFFFF" opacity="0.8"/><rect x="173.5" y="157.3" width="32" height="1.2" fill="#FFFFFF" opacity="0.5"/><rect x="206" y="133.1" width="14.5" height="1.2" fill="#FFFFFF" opacity="0.8"/><rect x="174.2" y="119.9" width="20.5" height="1.2" fill="#FFFFFF" opacity="0.6"/><rect x="171.5" y="174" width="25.5" height="1.2" fill="#FFFFFF" opacity="0.7"/><rect x="170.8" y="173.1" width="22.4" height="1.2" fill="#FFFFFF" opacity="0.8"/><rect x="199" y="124.2" width="15.7" height="1.2" fill="#FFFFFF" opacity="0.4"/><rect x="192.5" y="134.3" width="16.4" height="1.2" fill="#FFFFFF" opacity="0.3"/><rect x="167.4" y="159.1" width="12.1" height="1.2" fill="#FFFFFF" opacity="0.6"/><rect x="186.7" y="163.3" width="12.8" height="1.2" fill="#FFFFFF" opacity="0.8"/><rect x="186.2" y="146.2" width="21.8" height="1.2" fill="#FFFFFF" opacity="0.8"/><rect x="192.3" y="118.4" width="19.6" height="1.2" fill="#FFFFFF" opacity="0.6"/><rect x="197.5" y="120.6" width="15.1" height="1.2" fill="#FFFFFF" opacity="0.4"/><rect x="186.2" y="118.5" width="5.5" height="1.2" fill="#FFFFFF" opacity="0.8"/><rect x="205.4" y="189.4" width="21.7" height="1.2" fill="#FFFFFF" opacity="0.4"/><rect x="175.1" y="160.9" width="31.4" height="1.2" fill="#FFFFFF" opacity="0.6"/><rect x="188.9" y="168.4" width="16.6" height="1.2" fill="#FFFFFF" opacity="0.3"/><rect x="187.1" y="188.6" width="20.1" height="1.2" fill="#FFFFFF" opacity="0.7"/></g>
-<rect y="109" width="300" height="1.5" fill="#FFFFFF" opacity=".6"/>
-<g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0" opacity="0.8" filter="url(#b1)" transform="translate(0.8 -1.6)"><g transform="translate(128 160) rotate(12) scale(0.5 0.5)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><path d="M-36-70C-42-120 42-120 36-70L43-12C45 6 37 16 25 19L-25 19C-37 16-45 6-43-12Z"/></g><g transform="translate(176 156) rotate(0) scale(0.55 0.55)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><ellipse cx="0" cy="-70" rx="35" ry="38"/></g></g>
-<g fill="url(#sil)" stroke="#0E0E0E" stroke-width="0" filter="url(#b05)"><g transform="translate(128 160) rotate(12) scale(0.5 0.5)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><path d="M-36-70C-42-120 42-120 36-70L43-12C45 6 37 16 25 19L-25 19C-37 16-45 6-43-12Z"/></g><g transform="translate(176 156) rotate(0) scale(0.55 0.55)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><ellipse cx="0" cy="-70" rx="35" ry="38"/></g></g>
-<rect width="300" height="200" fill="url(#vig)"/></g></symbol>
-<symbol id="sc-gma" viewBox="0 0 300 200"><g filter="url(#f-photo)">
-<rect width="300" height="200" fill="#1C1C1C"/>
-<circle cx="48" cy="58" r="70" fill="url(#glow)" opacity=".55"/>
-<path d="M30 30L66 30L74 56L22 56Z" fill="#E8E8E8" filter="url(#b05)"/>
-<circle cx="48" cy="62" r="10" fill="#FFFFFF" filter="url(#b2)"/>
-<rect x="222" y="30" width="46" height="58" fill="none" stroke="#5A5A5A" stroke-width="4" opacity=".8"/>
-<rect x="228" y="36" width="34" height="46" fill="#4A4A4A" opacity=".7"/>
-<g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0" opacity="0.9" filter="url(#b2)" transform="translate(-2.2 -0.8)"><g transform="translate(118 134) rotate(4) scale(0.62 0.62)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><circle cx="29" cy="-70" r="13"/><circle cx="26.1" cy="-56.1" r="13"/><circle cx="18.1" cy="-45" r="13"/><circle cx="6.5" cy="-38.8" r="13"/><circle cx="-6.5" cy="-38.8" r="13"/><circle cx="-18.1" cy="-45" r="13"/><circle cx="-26.1" cy="-56.1" r="13"/><circle cx="-29" cy="-70" r="13"/><circle cx="-26.1" cy="-83.9" r="13"/><circle cx="-18.1" cy="-95" r="13"/><circle cx="-6.5" cy="-101.2" r="13"/><circle cx="6.5" cy="-101.2" r="13"/><circle cx="18.1" cy="-95" r="13"/><circle cx="26.1" cy="-83.9" r="13"/></g><g transform="translate(196 158) rotate(-12) scale(0.46 0.46)"><path d="M-78 150L-76 66C-74 40-62 24-42 17C-28 12-20 7-17-1L-16-20L16-20L17-1C20 7 28 12 42 17C62 24 74 40 76 66L78 150Z"/><ellipse cx="0" cy="-60" rx="37" ry="43"/><ellipse cx="-36" cy="-58" rx="6" ry="10"/><ellipse cx="36" cy="-58" rx="6" ry="10"/><path d="M-40-62C-44-112 44-112 40-62L42-30C38-22 30-22 25-28L-25-28C-30-22-38-22-42-30Z"/></g></g>
-<g fill="url(#sil)" stroke="#0E0E0E" stroke-width="0" filter="url(#b05)"><g transform="translate(118 134) rotate(4) scale(0.62 0.62)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><circle cx="29" cy="-70" r="13"/><circle cx="26.1" cy="-56.1" r="13"/><circle cx="18.1" cy="-45" r="13"/><circle cx="6.5" cy="-38.8" r="13"/><circle cx="-6.5" cy="-38.8" r="13"/><circle cx="-18.1" cy="-45" r="13"/><circle cx="-26.1" cy="-56.1" r="13"/><circle cx="-29" cy="-70" r="13"/><circle cx="-26.1" cy="-83.9" r="13"/><circle cx="-18.1" cy="-95" r="13"/><circle cx="-6.5" cy="-101.2" r="13"/><circle cx="6.5" cy="-101.2" r="13"/><circle cx="18.1" cy="-95" r="13"/><circle cx="26.1" cy="-83.9" r="13"/></g><g transform="translate(196 158) rotate(-12) scale(0.46 0.46)"><path d="M-78 150L-76 66C-74 40-62 24-42 17C-28 12-20 7-17-1L-16-20L16-20L17-1C20 7 28 12 42 17C62 24 74 40 76 66L78 150Z"/><ellipse cx="0" cy="-60" rx="37" ry="43"/><ellipse cx="-36" cy="-58" rx="6" ry="10"/><ellipse cx="36" cy="-58" rx="6" ry="10"/><path d="M-40-62C-44-112 44-112 40-62L42-30C38-22 30-22 25-28L-25-28C-30-22-38-22-42-30Z"/></g></g>
-<rect width="300" height="200" fill="url(#vig)"/></g></symbol>
-<symbol id="sc-rain" viewBox="0 0 300 200"><g filter="url(#f-photo)">
-<rect width="300" height="200" fill="#121212"/>
-<path d="M150 0L250 200L50 200Z" fill="#FFFFFF" opacity=".18" filter="url(#b8)"/>
-<circle cx="150" cy="10" r="14" fill="#FFFFFF" filter="url(#b1)"/>
-<circle cx="150" cy="16" r="90" fill="url(#glow)" opacity=".75"/>
-<path d="M248.7 7.9l-2 9.8M131.3 188l-1.6 8.2M94.2 118.4l-2 10.1M77.9 111l-2.1 10.4M259.9 85.4l-2.3 11.5M209.9 11.8l-1.4 7M231.8 148.8l-2.4 12M158.1 23.8l-1.6 7.9M202.3 125.7l-2.5 12.5M137.5 89.9l-1.4 7.1M82.3 157.4l-1.4 7M123.3 78l-1.5 7.3M206.5 59.4l-2.4 11.9M96.3 2.4l-1.6 8.2M210.2 78.5l-2.2 10.8M211 81.9l-2.4 11.8M122.5 88.6l-2.1 10.6M167.6 48.3l-2.8 13.8M167.1 105.4l-1.3 6.4M119.7 36.3l-1.6 8M220.3 108.3l-1.7 8.4M121.8 107.2l-2.1 10.3M188.4 16.4l-1.8 9.1M231.9 76.4l-2.5 12.4M147.7 48.4l-1.3 6.3M68.8 111.2l-2.5 12.7M69.6 1.3l-2.5 12.6M214.2 46.6l-1.4 6.8M222 162.3l-1.5 7.7M216.4 5.8l-1.4 7.1M224.6 21.7l-1.7 8.3M239.8 157.7l-1.8 9.2M98.9 41.2l-2.6 13M61.3 12.4l-1.8 8.8M202.5 68.6l-1.6 8M147.6 30.1l-1.8 8.8M162.1 29.6l-1.4 7M85.8 7.7l-2.8 13.8M65.7 70.1l-2.7 13.3M81.5 119.5l-1.4 7.2M193.8 169.1l-1.7 8.4M246.3 80.2l-2.5 12.4M153.5 81.3l-2.6 12.9M100.6 103.2l-2.7 13.6M167.7 187.4l-2.3 11.6M222 34.2l-2.7 13.3M100.5 97.2l-2.2 11.1M162.3 80.5l-2.6 13.2M94.1 37.1l-1.8 9.2M196.6 146.7l-1.7 8.3M180.1 125.3l-1.9 9.3M246.4 161.8l-2 9.9M194.7 21.5l-2.2 11.1M139.3 157.1l-2.1 10.6M96.7 0.7l-1.6 7.8M207.8 67.9l-1.2 6.2M197.6 21.8l-2.8 13.9M152 21.5l-2 9.8M99.3 171.8l-2.4 11.8M115.1 68.5l-2 9.9M190.5 137.7l-2.7 13.3M211.8 79l-1.9 9.6M216 143.7l-2.3 11.4M196.2 50.5l-2.4 12M197.2 111.4l-2.7 13.4M134.2 116.8l-2.6 13M167.7 167.9l-2.4 12.2M79.2 106.1l-1.2 6.1M79.8 113.5l-1.6 7.8M210.7 62.5l-2.2 11.1M238.7 95.9l-1.2 6.2M123.6 75.2l-2.2 10.8M203.6 85l-2.2 11.1M201.4 80.8l-1.7 8.5M216.8 81.5l-1.9 9.6M181.1 61.2l-2.8 13.8M219.1 166.5l-2.2 11.2M253.9 43.8l-2.2 11.1M249.4 5.7l-1.9 9.6M226.5 163.4l-1.5 7.4M102.2 2.3l-2.3 11.7M238.6 27.6l-1.3 6.4M161.5 66l-1.8 9.2M211.6 70.8l-1.8 8.8M249.4 34.2l-2.3 11.5M132 24l-2.6 13.1M77 103.1l-1.7 8.6M201.1 74.1l-2.5 12.3M145.4 185l-1.7 8.7M185.6 13.6l-1.9 9.4M259.4 189.3l-2.3 11.7M223.8 121.8l-2.1 10.7M210.4 33.6l-1.7 8.5M161.9 41.2l-1.4 6.8M93.5 44.5l-1.6 8.1M238.3 104l-2.6 13.2M174.9 37.9l-2.7 13.4M102.4 0.1l-2.5 12.6M97.1 71.4l-1.6 7.9M93.9 7.4l-2 10M219.2 34.4l-2.6 13M78.4 133.6l-1.8 8.8M214.4 189.6l-1.7 8.3M239 145.7l-2.4 11.8M96.1 12.2l-1.6 7.8M60.7 88.8l-1.5 7.5M223.9 28l-2.2 10.8M158.7 181.7l-2.7 13.7M150.5 43.1l-1.4 6.8M196.6 28.4l-1.5 7.5M254.6 132.1l-2 9.8M254 108.5l-2.2 11.2M154.5 172.1l-2.3 11.7M69.5 56l-2.8 13.8M94.4 31.5l-1.9 9.5M68.1 58.1l-1.3 6.5M255.9 166.2l-1.7 8.7M63.8 131.1l-1.5 7.7M202.1 93.9l-1.7 8.7M163.2 175.8l-1.4 7.1M63.8 4.5l-1.4 7.2M179.4 135.3l-2.4 11.9M82.9 85.8l-2.6 12.8M160.8 137.7l-1.4 7.2M124.6 98.2l-1.4 6.9M166.1 119.4l-2.6 13.1M103.9 40.3l-1.7 8.5M112.1 125.2l-2.3 11.7M96.1 25.3l-1.8 8.9M147.7 187.9l-2.3 11.3M103.2 127.8l-1.5 7.4M202.7 181.4l-1.5 7.4M92.2 144.1l-1.8 8.9M226.7 92.1l-2.1 10.7M97.8 35.3l-2.6 12.8M144.2 76.4l-1.8 9.2M223.3 8.8l-2.4 11.9M222.4 83.8l-1.6 8.2M227.5 93l-2.2 10.8M134 167.2l-1.2 6.2" stroke="#FFFFFF" stroke-opacity=".55" stroke-width=".8" filter="url(#b05)"/>
-<g fill="#DADADA" opacity=".4" filter="url(#b2)"><rect x="60" y="188" width="50" height="3"/><rect x="130" y="192" width="60" height="2"/><rect x="200" y="186" width="44" height="2"/></g>
-<g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0" opacity="0.6" filter="url(#b1)" transform="translate(0 -1.2)"><g transform="translate(134 152) rotate(6) scale(0.5 0.5)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><path d="M-36-70C-42-120 42-120 36-70L43-12C45 6 37 16 25 19L-25 19C-37 16-45 6-43-12Z"/></g><g transform="translate(172 148) rotate(-2) scale(0.54 0.54)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><ellipse cx="0" cy="-70" rx="35" ry="38"/></g></g>
-<g fill="url(#sil)" stroke="#0E0E0E" stroke-width="0" filter="url(#b05)"><g transform="translate(134 152) rotate(6) scale(0.5 0.5)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><path d="M-36-70C-42-120 42-120 36-70L43-12C45 6 37 16 25 19L-25 19C-37 16-45 6-43-12Z"/></g><g transform="translate(172 148) rotate(-2) scale(0.54 0.54)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><ellipse cx="0" cy="-70" rx="35" ry="38"/></g></g>
-<g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0" opacity="0.85" filter="url(#b1)" transform="translate(0 -1.6)"><path d="M86 98C94 60 122 42 152 42C184 42 212 62 220 98C212 92 204 92 196 98C188 92 178 92 170 98C162 92 152 92 144 98C136 92 126 92 118 98C110 92 100 92 92 98C90 96 88 96 86 98Z"/><path d="M152 44L152 128" fill="none" stroke-width="3"/><path d="M152 36L152 44" fill="none" stroke-width="2.5"/></g>
-<g fill="url(#sil)" stroke="#0E0E0E" stroke-width="0" filter="url(#b05)"><path d="M86 98C94 60 122 42 152 42C184 42 212 62 220 98C212 92 204 92 196 98C188 92 178 92 170 98C162 92 152 92 144 98C136 92 126 92 118 98C110 92 100 92 92 98C90 96 88 96 86 98Z"/><path d="M152 44L152 128" fill="none" stroke-width="3"/><path d="M152 36L152 44" fill="none" stroke-width="2.5"/></g>
-<rect width="300" height="200" fill="url(#vig)"/></g></symbol>
-<symbol id="sc-maternity" viewBox="0 0 300 200"><g filter="url(#f-photo)">
-<rect width="300" height="200" fill="#1A1A1A"/>
-<ellipse cx="196" cy="104" rx="110" ry="96" fill="#8C8C8C" filter="url(#b8)" opacity=".85"/>
-<ellipse cx="214" cy="110" rx="52" ry="60" fill="#D4D4D4" filter="url(#b8)" opacity=".7"/>
-<g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0" opacity="1" filter="url(#b1)" transform="translate(2.2 -0.4)"><path d="M118 200L122 150C124 128 120 112 122 98C124 88 128 80 132 74C134 70 136 66 136 62C126 56 122 40 130 28C138 16 160 14 170 26C174 32 175 38 175 42L180 50C180 52 178 53 176 53C177 55 177 57 175 58C176 60 175 62 173 62C173 66 170 68 166 68C162 69 160 72 160 76L162 86C168 92 176 98 178 108C180 116 176 122 174 126C196 136 206 158 202 178C200 188 194 196 186 200Z"/><circle cx="127" cy="30" r="9"/></g>
-<g fill="url(#sil)" stroke="#0E0E0E" stroke-width="0" filter="url(#b05)"><path d="M118 200L122 150C124 128 120 112 122 98C124 88 128 80 132 74C134 70 136 66 136 62C126 56 122 40 130 28C138 16 160 14 170 26C174 32 175 38 175 42L180 50C180 52 178 53 176 53C177 55 177 57 175 58C176 60 175 62 173 62C173 66 170 68 166 68C162 69 160 72 160 76L162 86C168 92 176 98 178 108C180 116 176 122 174 126C196 136 206 158 202 178C200 188 194 196 186 200Z"/><circle cx="127" cy="30" r="9"/></g>
-<g opacity=".5" filter="url(#b1)"><path d="M176 132C186 140 194 152 196 166" fill="none" stroke="#FFFFFF" stroke-width="2"/></g>
-<rect width="300" height="200" fill="url(#vig)"/></g></symbol>
-<symbol id="sc-suit" viewBox="0 0 300 200"><g filter="url(#f-photo)">
-<rect width="300" height="200" fill="url(#spotL)"/>
-<rect x="0" y="0" width="80" height="200" fill="#FFFFFF" opacity=".22" filter="url(#b8)"/>
-<g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0" opacity="0.9" filter="url(#b2)" transform="translate(-2 -0.6)"><g transform="translate(150 122) rotate(0) scale(0.7 0.7)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><ellipse cx="0" cy="-70" rx="35" ry="38"/></g></g>
-<g fill="url(#sil)" stroke="#0E0E0E" stroke-width="0" filter="url(#b05)"><g transform="translate(150 122) rotate(0) scale(0.7 0.7)"><path d="M-104 150L-102 66C-100 34-84 16-56 10C-38 6-24 2-19-6L-17-24L17-24L19-6C24 2 38 6 56 10C84 16 100 34 102 66L104 150Z"/><ellipse cx="0" cy="-62" rx="32" ry="41"/><ellipse cx="-32" cy="-60" rx="6" ry="10"/><ellipse cx="32" cy="-60" rx="6" ry="10"/><ellipse cx="0" cy="-70" rx="35" ry="38"/></g></g>
-<g filter="url(#b05)">
-<path d="M138 116L150 150L162 116L156 112L150 124L144 112Z" fill="#CFCFCF"/>
-<path d="M150 150L150 200" stroke="#3C3C3C" stroke-width="1.2"/>
-<path d="M138 116L124 136L134 146L120 200M162 116L176 136L166 146L180 200" fill="none" stroke="#3A3A3A" stroke-width="1.6"/>
-<circle cx="150" cy="168" r="2" fill="#4A4A4A"/>
-</g>
-<path d="M76 130C84 150 92 176 96 200" fill="none" stroke="#FFFFFF" stroke-opacity=".18" stroke-width="3" filter="url(#b1)"/>
-<rect width="300" height="200" fill="url(#vig)"/></g></symbol>
-</svg>
-<!--scenes:end-->
+<a class="skip" href="#main">본문 바로가기</a>
 
-<header class="site-head">
-  <div class="site-head__in">
-    <a class="mark" href="#top" aria-label="서른여섯 사진관 처음으로">
-      <span class="mark__en" aria-hidden="true">Studio 36</span>
-      <span class="mark__ko">서른여섯 사진관</span>
-    </a>
-    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav"><span class="menu-btn__bars" aria-hidden="true"><i></i><i></i></span><span class="menu-btn__label">메뉴</span></button>
-    <nav class="site-nav" id="site-nav" aria-label="주요 메뉴">
-      <ul>
-        <li><a href="#reel">지난 롤</a></li>
-        <li><a href="#plans">촬영 상품</a></li>
-        <li><a href="#process">과정</a></li>
-        <li><a href="#select">셀렉</a></li>
-        <li><a href="#visit">오시는 길</a></li>
-        <li class="site-nav__cta"><a href="#book">촬영 예약하기</a></li>
-      </ul>
-    </nav>
+<header class="top">
+  <a class="top__logo" href="#top" aria-label="서른여섯 사진관 처음으로"><span lang="en">Studio 36</span></a>
+  <nav class="top__nav" id="site-nav" aria-label="주 메뉴">
+    <ul>
+      <li><a href="#about">사진관</a></li>
+      <li><a href="#menu">촬영 상품</a></li>
+      <li><a href="#process">과정</a></li>
+      <li><a href="#book">예약</a></li>
+      <li><a href="#way">오시는 길</a></li>
+    </ul>
+    <p class="top__tel">전화 <a href="tel:020000000">02-000-0000</a></p>
+  </nav>
+  <div class="top__act">
+    <a class="pill" href="#book"><span class="pill__opt">촬영 </span>예약</a>
+    <button class="menu-btn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="site-nav"><span aria-hidden="true"></span></button>
   </div>
 </header>
 
 <main id="main">
-  <section class="hero" id="top" aria-labelledby="hero-title">
-    <div class="tray" aria-hidden="true">
-      <div class="safelight"></div>
-      <span class="safelight__bulb"></span>
-    </div>
-    <div class="hero__stage">
-      <div class="bath" aria-hidden="true"><div class="bath__slosh"><div class="bath__wave bath__wave--a"></div><div class="bath__wave bath__wave--b"></div></div></div>
-      <div class="print-fly">
-        <div class="print-tilt">
-          <div class="print" data-photo="0">
-            <div class="print__pic">
-              <svg class="print__svg" viewBox="0 0 300 200" role="img" aria-label="창가에 나란히 선 두 사람의 실루엣 사진"><use href="#sc-window"/></svg>
-            </div>
-            <p class="print__note" aria-hidden="true"><span class="print__no">36–01</span><span class="print__title">창가의 두 사람</span></p>
-            <span class="print__wet" aria-hidden="true"></span>
-            <span class="print__glint" aria-hidden="true"></span>
-          </div>
+  <section class="hero" id="top" aria-label="첫 화면">
+    <div class="hero__frame">
+      <div class="hero__slides" role="group" aria-roledescription="슬라이드" aria-label="서른여섯 사진관 사진 3장">
+        <div class="hero__slide is-on">
+          <picture>
+            <source media="(max-width:767px) and (orientation:portrait)" srcset="img/hero-01-tall-640.webp 640w, img/hero-01-tall-1024.webp 1024w" sizes="100vw" width="1024" height="1536">
+            <img src="img/hero-01-1536.webp" srcset="img/hero-01-800.webp 800w, img/hero-01-1536.webp 1536w" sizes="(orientation:portrait) 140vh, 100vw" width="1536" height="1024" alt="오후 햇빛이 드는 창가에 나란히 선 두 사람의 뒷모습" loading="eager" fetchpriority="high" decoding="async">
+          </picture>
+        </div>
+        <div class="hero__slide" aria-hidden="true">
+          <img data-srcset="img/hero-02-800.webp 800w, img/hero-02-1536.webp 1536w" sizes="(orientation:portrait) 140vh, 100vw" width="1536" height="1024" alt="삼각대 위 필름 카메라와 빈 의자가 놓인 촬영실" decoding="async">
+        </div>
+        <div class="hero__slide" aria-hidden="true">
+          <img data-srcset="img/hero-03-800.webp 800w, img/hero-03-1536.webp 1536w" sizes="(orientation:portrait) 140vh, 100vw" width="1536" height="1024" alt="붉은 안전등 아래 필름이 걸려 마르는 암실" decoding="async">
         </div>
       </div>
+      <div class="fx fx--grade" aria-hidden="true"></div>
+      <div class="fx fx--leak" aria-hidden="true"></div>
+      <div class="fx fx--grain" aria-hidden="true"></div>
+      <div class="fx fx--vig" aria-hidden="true"></div>
+      <div class="fx fx--scrim" aria-hidden="true"></div>
     </div>
+    <div class="rebate rebate--top" aria-hidden="true"></div>
+    <div class="rebate rebate--bottom" aria-hidden="true">
+      <span class="edge edge--l">STUDIO 36</span>
+      <span class="edge edge--c"><i class="edge__arrow"></i><span class="edge__n">1A</span></span>
+      <span class="edge edge--r">SAFETY FILM</span>
+    </div>
+
     <div class="hero__copy">
-      <h1 class="hero__title" id="hero-title"><span>기다린 만큼</span> <span>선명해지는 사진</span></h1>
-      <div class="hero__side">
-        <p class="hero__sub">한 롤 서른여섯 장, 한 장씩 천천히 찍습니다. 커플, 가족, 프로필 촬영 예약제 사진관.</p>
-        <div class="hero__actions">
-          <a class="btn btn--light" href="#book">촬영 예약하기</a>
-          <button class="btn-text next-photo" type="button">다음 사진 현상하기 <span class="next-photo__n" aria-hidden="true"><i>1</i>/3</span></button>
-        </div>
-      </div>
+      <h1 class="hero__mark"><span lang="en">Studio<br>Thirty Six</span><span class="visually-hidden">서른여섯 사진관</span></h1>
+      <p class="hero__ko" aria-hidden="true">서른여섯 사진관</p>
+      <p class="hero__sub">기다린 만큼 선명해지는 사진</p>
     </div>
-    <p class="hero__live" aria-live="polite"></p>
+
+    <div class="hero__ctrl">
+      <button class="hero__btn hero__prev" type="button" aria-label="이전 사진"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+      <p class="hero__count" aria-live="off"><span class="hero__now">01</span><span class="hero__dot" aria-hidden="true"></span><span class="visually-hidden"> / </span><span>03</span></p>
+      <button class="hero__btn hero__next" type="button" aria-label="다음 사진"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+      <button class="hero__btn hero__pause" type="button" aria-label="사진 자동 넘김 멈추기"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.2v11.6L18 12z"/></svg></button>
+    </div>
+    <span class="hero__end" aria-hidden="true"></span>
   </section>
 
-  <section class="reel" id="reel" aria-labelledby="reel-title">
-    <div class="reel__pin">
-      <div class="reel__head wrap">
-        <h2 id="reel-title">지난 롤</h2>
-        <p class="reel__lead">지난달 감은 롤에서, 찍힌 분들께 허락을 받은 열두 장이에요. 가운데로 오는 칸부터 현상됩니다.</p>
-        <p class="reel__count" aria-hidden="true"><span class="reel__n">01</span> / 36</p>
+  <section class="about" id="about" aria-labelledby="about-h">
+    <p class="label rv">STUDIO THIRTY SIX</p>
+    <div class="wrap about__grid">
+      <div class="about__panel">
+        <p class="script rv" lang="en"><span>one roll, thirty-six frames</span></p>
+        <span class="rule rv" aria-hidden="true"></span>
+        <h2 class="rv" id="about-h">한 롤 서른여섯 장,<br class="br-d"> 한 장씩 천천히 찍습니다</h2>
+        <div class="about__text rv">
+          <p>필름 한 롤로 촬영을 끝냅니다. 다시 찍기가 없어서 셔터를 누르기 전에 오래 봅니다.</p>
+          <p>찍은 필름은 지하 암실에서 직접 현상하고, 고르신 컷만 손으로 인화해 드립니다. 하루에 세 팀만 찍습니다.</p>
+        </div>
+        <ul class="thumbs rv">
+          <li><figure><img src="img/thumb-1-400.webp" srcset="img/thumb-1-400.webp 400w" sizes="(min-width:900px) 148px, 30vw" width="400" height="400" alt="필름 카메라" loading="lazy" decoding="async"><figcaption>필름 카메라</figcaption></figure></li>
+          <li><figure><img src="img/thumb-2-400.webp" srcset="img/thumb-2-400.webp 400w" sizes="(min-width:900px) 148px, 30vw" width="400" height="400" alt="필름통 세 개" loading="lazy" decoding="async"><figcaption>한 롤, 서른여섯 장</figcaption></figure></li>
+          <li><figure><img src="img/thumb-3-400.webp" srcset="img/thumb-3-400.webp 400w" sizes="(min-width:900px) 148px, 30vw" width="400" height="400" alt="네거티브 위의 루페" loading="lazy" decoding="async"><figcaption>루페와 네거티브</figcaption></figure></li>
+        </ul>
       </div>
-      <div class="reel__scroller" tabindex="0" role="region" aria-label="지난 롤 사진 열두 장, 가로로 넘겨 보기">
-        <ol class="reel__track">
-          <!--frames:start-->
-<li class="frame" data-n="1" data-scene="window">
-            <figure class="frame__fig">
-              <div class="frame__cell">
-                <span class="frame__edge" aria-hidden="true">STUDIO 36<i>1A</i></span>
-                <div class="frame__img"><svg viewBox="0 0 300 200" role="img" aria-label="창가에 나란히 서서 머리를 맞댄 두 사람의 실루엣"><use href="#sc-window"/></svg></div>
-                <span class="frame__no" aria-hidden="true">1<i>▸1A</i></span>
-              </div>
-              <figcaption><span class="frame__cap">창가의 두 사람</span><span class="frame__tag">커플 필름</span></figcaption>
-            </figure>
-          </li>
-          <li class="frame" data-n="2" data-scene="family">
-            <figure class="frame__fig">
-              <div class="frame__cell">
-                <span class="frame__edge" aria-hidden="true">STUDIO 36<i>2A</i></span>
-                <div class="frame__img"><svg viewBox="0 0 300 200" role="img" aria-label="부모 사이에 선 아이, 세 식구의 실루엣"><use href="#sc-family"/></svg></div>
-                <span class="frame__no" aria-hidden="true">2<i>▸2A</i></span>
-              </div>
-              <figcaption><span class="frame__cap">세 식구</span><span class="frame__tag">가족</span></figcaption>
-            </figure>
-          </li>
-          <li class="frame" data-n="3" data-scene="dog">
-            <figure class="frame__fig">
-              <div class="frame__cell">
-                <span class="frame__edge" aria-hidden="true">STUDIO 36<i>3A</i></span>
-                <div class="frame__img"><svg viewBox="0 0 300 200" role="img" aria-label="해 질 녘 풀밭에서 강아지를 쓰다듬는 아이"><use href="#sc-dog"/></svg></div>
-                <span class="frame__no" aria-hidden="true">3<i>▸3A</i></span>
-              </div>
-              <figcaption><span class="frame__cap">아이와 강아지</span><span class="frame__tag">가족</span></figcaption>
-            </figure>
-          </li>
-          <li class="frame" data-n="4" data-scene="profile">
-            <figure class="frame__fig">
-              <div class="frame__cell">
-                <span class="frame__edge" aria-hidden="true">STUDIO 36<i>4A</i></span>
-                <div class="frame__img"><svg viewBox="0 0 300 200" role="img" aria-label="머리를 틀어 올린 사람의 옆모습 실루엣"><use href="#sc-profile"/></svg></div>
-                <span class="frame__no" aria-hidden="true">4<i>▸4A</i></span>
-              </div>
-              <figcaption><span class="frame__cap">옆모습</span><span class="frame__tag">프로필</span></figcaption>
-            </figure>
-          </li>
-          <li class="frame" data-n="5" data-scene="veil">
-            <figure class="frame__fig">
-              <div class="frame__cell">
-                <span class="frame__edge" aria-hidden="true">STUDIO 36<i>5A</i></span>
-                <div class="frame__img"><svg viewBox="0 0 300 200" role="img" aria-label="창빛을 받아 빛나는 면사포를 쓴 신부의 뒷모습"><use href="#sc-veil"/></svg></div>
-                <span class="frame__no" aria-hidden="true">5<i>▸5A</i></span>
-              </div>
-              <figcaption><span class="frame__cap">면사포</span><span class="frame__tag">커플 필름</span></figcaption>
-            </figure>
-          </li>
-          <li class="frame" data-n="6" data-scene="grad">
-            <figure class="frame__fig">
-              <div class="frame__cell">
-                <span class="frame__edge" aria-hidden="true">STUDIO 36<i>6A</i></span>
-                <div class="frame__img"><svg viewBox="0 0 300 200" role="img" aria-label="학사모를 쓴 졸업생, 하늘로 던진 모자 하나"><use href="#sc-grad"/></svg></div>
-                <span class="frame__no" aria-hidden="true">6<i>▸6A</i></span>
-              </div>
-              <figcaption><span class="frame__cap">졸업 가운</span><span class="frame__tag">프로필</span></figcaption>
-            </figure>
-          </li>
-          <li class="frame" data-n="7" data-scene="hands">
-            <figure class="frame__fig">
-              <div class="frame__cell">
-                <span class="frame__edge" aria-hidden="true">STUDIO 36<i>7A</i></span>
-                <div class="frame__img"><svg viewBox="0 0 300 200" role="img" aria-label="노을 진 길을 손잡고 걸어가는 두 사람"><use href="#sc-hands"/></svg></div>
-                <span class="frame__no" aria-hidden="true">7<i>▸7A</i></span>
-              </div>
-              <figcaption><span class="frame__cap">맞잡은 손</span><span class="frame__tag">커플 필름</span></figcaption>
-            </figure>
-          </li>
-          <li class="frame" data-n="8" data-scene="sea">
-            <figure class="frame__fig">
-              <div class="frame__cell">
-                <span class="frame__edge" aria-hidden="true">STUDIO 36<i>8A</i></span>
-                <div class="frame__img"><svg viewBox="0 0 300 200" role="img" aria-label="바다를 바라보며 기대앉은 두 사람의 뒷모습"><use href="#sc-sea"/></svg></div>
-                <span class="frame__no" aria-hidden="true">8<i>▸8A</i></span>
-              </div>
-              <figcaption><span class="frame__cap">바다 앞에서</span><span class="frame__tag">커플 필름</span></figcaption>
-            </figure>
-          </li>
-          <li class="frame" data-n="9" data-scene="gma">
-            <figure class="frame__fig">
-              <div class="frame__cell">
-                <span class="frame__edge" aria-hidden="true">STUDIO 36<i>9A</i></span>
-                <div class="frame__img"><svg viewBox="0 0 300 200" role="img" aria-label="스탠드 불빛 옆의 할머니와 손녀"><use href="#sc-gma"/></svg></div>
-                <span class="frame__no" aria-hidden="true">9<i>▸9A</i></span>
-              </div>
-              <figcaption><span class="frame__cap">할머니와 손녀</span><span class="frame__tag">가족</span></figcaption>
-            </figure>
-          </li>
-          <li class="frame" data-n="10" data-scene="rain">
-            <figure class="frame__fig">
-              <div class="frame__cell">
-                <span class="frame__edge" aria-hidden="true">STUDIO 36<i>10A</i></span>
-                <div class="frame__img"><svg viewBox="0 0 300 200" role="img" aria-label="가로등 아래 우산 하나를 같이 쓴 두 사람"><use href="#sc-rain"/></svg></div>
-                <span class="frame__no" aria-hidden="true">10<i>▸10A</i></span>
-              </div>
-              <figcaption><span class="frame__cap">우산 하나</span><span class="frame__tag">커플 필름</span></figcaption>
-            </figure>
-          </li>
-          <li class="frame" data-n="11" data-scene="maternity">
-            <figure class="frame__fig">
-              <div class="frame__cell">
-                <span class="frame__edge" aria-hidden="true">STUDIO 36<i>11A</i></span>
-                <div class="frame__img"><svg viewBox="0 0 300 200" role="img" aria-label="역광 속 만삭인 사람의 옆모습"><use href="#sc-maternity"/></svg></div>
-                <span class="frame__no" aria-hidden="true">11<i>▸11A</i></span>
-              </div>
-              <figcaption><span class="frame__cap">만삭 기념</span><span class="frame__tag">가족</span></figcaption>
-            </figure>
-          </li>
-          <li class="frame" data-n="12" data-scene="suit">
-            <figure class="frame__fig">
-              <div class="frame__cell">
-                <span class="frame__edge" aria-hidden="true">STUDIO 36<i>12A</i></span>
-                <div class="frame__img"><svg viewBox="0 0 300 200" role="img" aria-label="셔츠에 재킷을 입은 사람의 프로필 사진"><use href="#sc-suit"/></svg></div>
-                <span class="frame__no" aria-hidden="true">12<i>▸12A</i></span>
-              </div>
-              <figcaption><span class="frame__cap">첫 출근 전에</span><span class="frame__tag">프로필</span></figcaption>
-            </figure>
-          </li>
-<!--frames:end-->
+      <figure class="about__photo rv rv--img">
+        <img src="img/intro-tall-1024.webp" srcset="img/intro-tall-640.webp 640w, img/intro-tall-1024.webp 1024w" sizes="(min-width:900px) 480px, 100vw" width="1024" height="1536" alt="지하 계단 끝, 문 위에 붉은 등이 켜진 사진관 입구" loading="lazy" decoding="async">
+      </figure>
+    </div>
+    <span class="vlabel vlabel--l" aria-hidden="true">BASEMENT DARKROOM</span>
+    <span class="vlabel vlabel--r" aria-hidden="true">BY APPOINTMENT</span>
+  </section>
+
+  <section class="process" id="process" aria-labelledby="process-h">
+    <svg class="process__shade" viewBox="0 0 640 560" aria-hidden="true" focusable="false"><g fill="#5A4630"><path d="M150 30h180l-70 240H80z"/><path d="M360 30h180l-70 240H290z"/><path d="M70 300h180l-70 240H0z"/><path d="M280 300h180l-70 240H210z"/></g></svg>
+    <div class="wrap process__grid">
+      <p class="process__eyebrow rv" lang="en"><span>SEOUL,</span><span>STUDIO 36</span><span>FROM SHUTTER TO PRINT</span></p>
+      <div class="process__main">
+        <h2 class="rv" id="process-h">찍고 나서 받기까지</h2>
+        <ol class="steps">
+          <li class="rv"><span class="steps__n" aria-hidden="true">01</span><div><h3>예약</h3><p>원하는 날을 고르시면 하루 안에 전화로 촬영 분위기와 옷차림을 함께 정해요.</p></div></li>
+          <li class="rv"><span class="steps__n" aria-hidden="true">02</span><div><h3>촬영</h3><p>필름 한 롤, 서른여섯 번의 셔터. 다시 찍기가 없어서 한 장씩 천천히 맞춥니다.</p></div></li>
+          <li class="rv"><span class="steps__n" aria-hidden="true">03</span><div><h3>현상</h3><p>사흘 동안 지하 암실에서 직접 현상하고 밀착 인화지를 뽑아요.</p></div></li>
+          <li class="rv"><span class="steps__n" aria-hidden="true">04</span><div><h3>셀렉</h3><p>밀착 인화지를 받아 마음에 드는 컷에 빨간 동그라미를 쳐 주세요.</p></div></li>
+          <li class="rv"><span class="steps__n" aria-hidden="true">05</span><div><h3>인화</h3><p>고른 컷을 바리타 인화지에 손으로 뽑아 일주일 뒤에 건네 드려요.</p></div></li>
         </ol>
       </div>
     </div>
   </section>
 
-  <section class="plans" id="plans" aria-labelledby="plans-title">
-    <div class="wrap">
-      <div class="plans__head">
-        <h2 id="plans-title">촬영 상품</h2>
-        <p>모든 촬영은 필름 한 롤, 서른여섯 장으로 끝납니다. 고르는 장수만큼 손으로 인화해 드려요.</p>
-      </div>
-      <ul class="plans__list">
-        <li><a class="plan" href="#book" data-plan="couple">
-          <span class="plan__name">커플 필름</span>
-          <span class="plan__desc">두 사람, 한 시간 촬영. 서른여섯 장 중 열 장을 골라 인화해요.</span>
-          <span class="plan__price"><span class="num">180,000</span>원</span>
-        </a></li>
-        <li><a class="plan" href="#book" data-plan="family">
-          <span class="plan__name">가족</span>
-          <span class="plan__desc">다섯 명까지, 한 시간 반 촬영. 열다섯 장 인화와 큰 액자 한 점.</span>
-          <span class="plan__price"><span class="num">220,000</span>원</span>
-        </a></li>
-        <li><a class="plan" href="#book" data-plan="profile">
-          <span class="plan__name">프로필</span>
-          <span class="plan__desc">한 사람, 사십 분 촬영. 여섯 장 인화와 보정한 디지털 파일 두 장.</span>
-          <span class="plan__price"><span class="num">120,000</span>원</span>
-        </a></li>
-      </ul>
+  <section class="menu" id="menu" aria-labelledby="menu-h">
+    <div class="wrap menu__head">
+      <p class="script rv" lang="en"><span>three ways to use a roll</span></p>
+      <h2 class="rv" id="menu-h">촬영 상품</h2>
+      <p class="rv">모든 촬영은 필름 한 롤, 서른여섯 장으로 끝납니다. 고르는 장수만큼 손으로 인화해 드려요.</p>
     </div>
-  </section>
-
-  <section class="process" id="process" aria-labelledby="process-title">
-    <div class="wrap">
-      <h2 id="process-title">찍고 나서 받기까지</h2>
-      <ol class="steps">
-        <li class="step"><span class="step__n" aria-hidden="true">1</span><h3>예약</h3><p>원하는 날을 고르시면 하루 안에 전화로 촬영 분위기와 옷차림을 함께 정해요.</p></li>
-        <li class="step"><span class="step__n" aria-hidden="true">2</span><h3>촬영</h3><p>필름 한 롤, 서른여섯 번의 셔터. 다시 찍기가 없어서 한 장씩 천천히 맞춥니다.</p></li>
-        <li class="step"><span class="step__n" aria-hidden="true">3</span><h3>현상</h3><p>사흘 동안 지하 암실에서 직접 현상하고 밀착 인화지를 뽑아요.</p></li>
-        <li class="step"><span class="step__n" aria-hidden="true">4</span><h3>셀렉</h3><p>밀착 인화지를 받아 마음에 드는 컷에 빨간 동그라미를 쳐 주세요.</p></li>
-        <li class="step"><span class="step__n" aria-hidden="true">5</span><h3>인화</h3><p>고른 컷을 바리타 인화지에 손으로 뽑아 일주일 뒤에 건네 드려요.</p></li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="select" id="select" aria-labelledby="select-title">
-    <div class="wrap">
-      <div class="select__head">
-        <h2 id="select-title">마음에 드는 컷을 골라 보세요</h2>
-        <p class="select__lead">촬영이 끝나면 이런 밀착 인화지를 받아요. <span class="hint-fine">루페로 들여다보고 눌러서 셀렉하세요.</span><span class="hint-touch">컷을 누르면 크게 볼 수 있어요.</span></p>
-        <p class="select__count" aria-live="polite">아직 고른 컷이 없어요.</p>
-      </div>
-      <div class="sheet-wrap">
-        <div class="sheet">
-          <p class="sheet__label" aria-hidden="true"><span>서른여섯 사진관</span><span class="num">Roll 214</span></p>
-          <!--sheet:start-->
-<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" width="0" height="0"><defs><linearGradient id="leak" x1="1" y1="0" x2="0" y2=".3"><stop offset="0" stop-color="#FF8A3A" stop-opacity=".8"/><stop offset=".3" stop-color="#E5481F" stop-opacity=".35"/><stop offset=".62" stop-color="#E5481F" stop-opacity="0"/></linearGradient></defs></svg><div class="sheet__body" role="group" aria-label="밀착 인화지 서른여섯 컷. 화살표로 이동하고 스페이스로 셀렉해요."><div class="strip"><button class="cut" type="button" aria-pressed="false" data-n="1" aria-label="1번 컷, 창가의 두 사람"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-window" transform="translate(150 92) scale(1.2) translate(-150 -92)"/><rect width="300" height="200" fill="#fff" opacity=".13"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M63.7 6.2C60 6.4 48.8 6.4 41.8 7.8C34.8 9.2 27.2 11.3 21.7 14.5C16.2 17.8 11.8 22.6 8.9 27.2C6 31.8 4.4 37.1 4.4 42.2C4.4 47.2 5.6 52.9 8.9 57.4C12.1 62 17.6 66.5 23.6 69.6C29.6 72.6 37.4 74.2 44.7 75.7C52 77.2 60.2 78.9 67.6 78.4C75 77.9 82.8 75.3 89.3 72.5C95.8 69.8 102.1 66.1 106.5 61.9C110.9 57.8 114.1 52.5 115.6 47.4C117.1 42.4 117.2 36.5 115.4 31.5C113.5 26.5 109.4 21.4 104.5 17.3C99.7 13.2 93.1 9.4 86.2 7C79.3 4.7 71 3.4 63.1 3C55.3 2.6 43.2 4.3 39.2 4.6"/></svg><span class="cut__no" aria-hidden="true">1</span></button><button class="cut" type="button" aria-pressed="false" data-n="2" aria-label="2번 컷, 창가의 두 사람"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-window" transform="translate(150 100) scale(1.1) translate(-136 -100)"/><rect width="300" height="200" fill="#000" opacity=".22"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M113.2 30C111.2 27.8 106.2 20.5 101.2 16.7C96.3 12.8 90.1 9.1 83.3 6.8C76.5 4.6 68.2 3.3 60.5 3.1C52.9 3 44.5 4.1 37.5 6.1C30.5 8.2 23.4 11.5 18.6 15.3C13.8 19.1 11.4 24.4 8.9 29.2C6.3 34 2.9 39.3 3.4 44.3C3.8 49.3 7.7 54.6 11.6 59.1C15.5 63.6 20.5 68.3 26.8 71.4C33 74.5 41.3 76.8 49 77.6C56.7 78.5 65.5 78.1 73 76.7C80.4 75.3 87.8 72.4 93.7 69.2C99.6 65.9 104.5 61.6 108.3 57.1C112.1 52.6 116 47.3 116.5 42.2C117 37.2 114.4 31.4 111.4 26.7C108.3 22 100.4 15.9 98.2 13.8"/></svg><span class="cut__no" aria-hidden="true">2</span></button><button class="cut" type="button" aria-pressed="false" data-n="3" aria-label="3번 컷, 창가의 두 사람"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-window" transform="translate(300 0) scale(-1 1)"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M9.9 28.3C9.2 30.8 5.4 38.3 5.4 43.3C5.3 48.3 6.6 53.9 9.7 58.4C12.9 62.9 18.6 66.9 24.2 70.2C29.8 73.6 36.5 76.7 43.5 78.3C50.5 79.9 58.7 80.4 66.2 80C73.6 79.6 81.8 78.3 88.3 75.9C94.8 73.5 100.6 69.5 105.1 65.5C109.6 61.5 113.4 56.7 115.3 51.8C117.3 47 118.2 41.3 116.8 36.4C115.3 31.5 111 26.7 106.6 22.5C102.3 18.4 97.2 14 90.9 11.4C84.6 8.8 76.3 7.5 68.8 7C61.4 6.5 53.6 7 46.3 8.2C39.1 9.4 31.4 11.3 25.3 14.3C19.2 17.3 13.4 21.5 9.8 26C6.2 30.5 4.6 38.7 3.5 41.3"/></svg><span class="cut__no" aria-hidden="true">3</span></button><button class="cut" type="button" aria-pressed="false" data-n="4" aria-label="4번 컷, 세 식구"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-family" transform="translate(150 92) scale(1.2) translate(-150 -92)"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M39.4 75.4C43.1 75.7 54.5 77.7 61.8 77.3C69 76.8 76.5 75 82.9 72.7C89.3 70.5 95.3 67.3 100.3 63.7C105.3 60 110.8 55.7 113.2 51C115.6 46.2 116.2 40.2 114.6 35.3C113.1 30.4 108 25.9 103.7 21.6C99.4 17.4 95.1 12.5 88.9 9.9C82.7 7.2 74 6.2 66.6 5.8C59.1 5.3 51.3 5.7 44.1 7C36.9 8.2 29 10.1 23.3 13.2C17.6 16.3 13.2 21.1 9.8 25.6C6.3 30.1 3.3 35.2 2.6 40.3C1.8 45.4 2.5 51.3 5.3 56.1C8.1 60.9 13.8 65.4 19.6 68.9C25.3 72.4 32.6 75.4 39.8 77C47.1 78.7 59.3 78.4 63.2 78.7"/></svg><span class="cut__no" aria-hidden="true">4</span></button><button class="cut" type="button" aria-pressed="false" data-n="5" aria-label="5번 컷, 세 식구"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-family" transform="translate(150 100) scale(1.12) translate(-166 -104)" filter="url(#b1)"/><rect width="300" height="200" fill="#fff" opacity=".13"/><rect width="300" height="200" fill="url(#leak)"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M11.6 56.6C13.7 58.8 18.5 66.5 24.3 69.6C30 72.6 38.5 73.7 45.8 75C53.1 76.3 60.8 77.6 68.2 77.2C75.5 76.7 83.8 75.1 90.1 72.4C96.4 69.8 101.9 65.4 105.9 61.2C109.8 56.9 112.7 51.9 113.9 47C115.1 42.1 114.6 36.7 112.9 31.8C111.2 26.9 108.4 21.4 103.7 17.5C99 13.5 91.8 10.5 84.9 8.1C78 5.8 69.8 3.6 62.2 3.5C54.7 3.4 46.6 5.6 39.5 7.7C32.5 9.8 25.2 12.4 19.9 16C14.6 19.6 10.3 24.6 7.8 29.4C5.3 34.2 4.1 39.8 4.7 45C5.3 50.1 7.6 55.7 11.4 60.2C15.2 64.7 24.9 69.9 27.6 71.8"/></svg><span class="cut__no" aria-hidden="true">5</span></button><button class="cut" type="button" aria-pressed="false" data-n="6" aria-label="6번 컷, 세 식구"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-family" transform="translate(300 0) scale(-1 1)"/><rect width="300" height="200" fill="#000" opacity=".22"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M99.9 17.6C96.9 16 88.7 9.8 81.9 7.9C75.2 6 66.6 6.2 59.2 6.4C51.8 6.6 44 7.3 37.3 9.1C30.7 11 24.4 14.3 19.1 17.8C13.9 21.3 8.4 25.5 5.8 30.1C3.3 34.8 2.8 40.6 3.9 45.5C5 50.4 8.7 55 12.2 59.5C15.7 64 19.2 69.2 24.9 72.5C30.6 75.8 38.9 78.4 46.4 79.3C53.8 80.2 62.2 78.9 69.7 77.9C77.3 76.8 85.4 75.6 91.8 72.8C98.1 70 103.6 65.6 107.7 61.2C111.7 56.8 115.3 51.4 116.1 46.4C116.9 41.3 114.7 35.7 112.3 30.8C110 25.8 106.9 20.6 102 16.6C97.2 12.5 86.3 8.2 83.2 6.5"/></svg><span class="cut__no" aria-hidden="true">6</span></button></div>
-<div class="strip"><button class="cut" type="button" aria-pressed="false" data-n="7" aria-label="7번 컷, 아이와 강아지"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-dog" transform="translate(150 100) scale(1.1) translate(-136 -100)" filter="url(#b1)"/><rect width="300" height="200" fill="url(#leak)"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M86.6 70C89.3 68.2 98.5 63.4 102.8 59.4C107.1 55.3 110.9 50.4 112.5 45.4C114.2 40.4 114.7 34.5 112.8 29.5C110.8 24.6 105.9 19.6 100.7 15.6C95.5 11.6 88.9 7.8 81.7 5.6C74.6 3.4 65.6 1.9 57.8 2.3C50.1 2.6 42.3 5.4 35.3 7.8C28.2 10.2 20.5 12.7 15.4 16.6C10.4 20.5 6.8 26 5 31.1C3.2 36.2 3.3 41.9 4.7 47.1C6.1 52.2 8.8 58 13.4 62.1C18 66.2 25.6 69.4 32.5 71.8C39.5 74.1 47.4 75.9 55.1 76.3C62.7 76.7 70.8 75.6 78.4 74.1C86 72.6 94.9 70.7 100.7 67.2C106.6 63.6 111.4 55.2 113.5 52.8"/></svg><span class="cut__no" aria-hidden="true">7</span></button><button class="cut" type="button" aria-pressed="false" data-n="8" aria-label="8번 컷, 아이와 강아지"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-dog" transform="translate(150 92) scale(1.2) translate(-150 -92)"/><rect width="300" height="200" fill="#fff" opacity=".13"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M114.9 44.4C114.2 41.9 113.4 33.8 110.8 28.9C108.3 24.1 104.7 18.9 99.5 15.3C94.3 11.6 86.7 9 79.6 7.1C72.5 5.1 64.2 3.2 56.6 3.4C49.1 3.6 41.2 6.1 34.2 8.5C27.3 10.9 19.9 13.8 15 17.8C10.1 21.8 6.2 27.4 4.8 32.5C3.4 37.5 5 43.2 6.7 48.3C8.4 53.5 10.4 59.2 14.9 63.4C19.5 67.5 27 70.9 34.1 73.3C41.1 75.6 49.4 77.4 57.2 77.6C65 77.8 73.7 76.6 80.8 74.5C87.9 72.5 94.3 68.9 99.9 65.2C105.6 61.4 112 57.1 114.6 52.2C117.3 47.3 117.2 41 116 35.7C114.7 30.5 108.5 23.2 107 20.7"/></svg><span class="cut__no" aria-hidden="true">8</span></button><button class="cut" type="button" aria-pressed="false" data-n="9" aria-label="9번 컷, 아이와 강아지"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-dog" transform="translate(150 100) scale(1.12) translate(-166 -104)"/><rect width="300" height="200" fill="#000" opacity=".22"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M37.6 73.9C41.3 74.5 52.5 77.8 60 77.8C67.4 77.7 75.2 75.5 82.2 73.4C89.2 71.2 96.9 68.7 101.8 64.9C106.8 61.2 109.8 55.8 112 50.8C114.2 45.8 116.3 40 114.9 35.1C113.4 30.2 107.8 25.7 103.4 21.4C99.1 17.1 95 12 88.8 9.3C82.6 6.5 73.9 5.9 66.2 5.1C58.4 4.2 49.7 3.1 42.3 4.4C34.9 5.7 27.6 9.3 21.9 12.9C16.2 16.5 11.2 21 7.8 25.7C4.5 30.4 1.3 36.1 1.6 41.2C1.9 46.3 6 51.6 9.4 56.2C12.9 60.9 16.8 65.7 22.4 69.4C27.9 73 35.3 76.4 42.8 78.1C50.3 79.7 63.3 79 67.3 79.2"/></svg><span class="cut__no" aria-hidden="true">9</span></button><button class="cut" type="button" aria-pressed="false" data-n="10" aria-label="10번 컷, 옆모습"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-profile" transform="translate(300 0) scale(-1 1)"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M10.7 26.3C9.9 28.9 5.9 36.5 6 41.6C6.1 46.6 8.2 52 11.3 56.6C14.5 61.2 19.3 65.8 25 69.2C30.6 72.6 38 75.8 45.3 77C52.5 78.2 61 77.3 68.5 76.4C75.9 75.5 83.7 74.1 89.9 71.5C96.1 68.9 101.2 64.8 105.7 60.7C110.3 56.6 115.9 51.8 117 46.9C118.2 42 115.2 36.2 112.7 31.4C110.2 26.6 106.5 22.1 101.9 18C97.2 13.9 91.7 9.5 84.9 7C78.2 4.6 69.1 3.1 61.4 3.3C53.7 3.4 46 6 38.7 8.1C31.3 10.2 22.9 12 17.4 15.7C11.9 19.3 7.7 25 5.6 30.1C3.5 35.2 4.8 43.6 4.7 46.3"/></svg><span class="cut__no" aria-hidden="true">10</span></button><button class="cut" type="button" aria-pressed="false" data-n="11" aria-label="11번 컷, 옆모습"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-profile" transform="translate(150 100) scale(1.12) translate(-166 -104)"/><rect width="300" height="200" fill="#000" opacity=".22"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M112.8 53.6C112.8 51 114 42.9 112.7 38C111.4 33 108.9 28 105.1 23.7C101.3 19.5 96 15.3 90 12.3C83.9 9.4 76.2 6.7 68.8 5.9C61.5 5.1 53.1 6.3 45.8 7.7C38.5 9.2 31.2 11.4 25.2 14.5C19.2 17.7 13.3 21.9 9.9 26.4C6.5 31 4.8 36.7 4.7 41.9C4.6 47.1 6.3 52.8 9.6 57.5C12.8 62.2 18 67.1 24 70.2C30.1 73.4 38.2 75 45.8 76.6C53.3 78.1 62 80.3 69.5 79.5C77 78.7 84.2 74.8 90.7 71.8C97.2 68.7 104.4 65.4 108.4 61.1C112.4 56.7 113.8 51 114.8 45.7C115.8 40.4 114.6 32.2 114.6 29.5"/></svg><span class="cut__no" aria-hidden="true">11</span></button><button class="cut" type="button" aria-pressed="false" data-n="12" aria-label="12번 컷, 옆모습"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-profile"/><rect width="300" height="200" fill="#fff" opacity=".13"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M106.4 28.1C104.1 26.1 98.5 19.1 92.8 15.9C87.1 12.7 79.7 10.3 72.4 8.9C65.1 7.5 56.7 6.9 49.2 7.6C41.6 8.3 33.4 10.4 27 13.3C20.6 16.2 14.5 20.4 10.6 24.9C6.7 29.4 4 35.1 3.6 40.3C3.3 45.4 6 50.7 8.5 55.7C11 60.7 13.3 66.7 18.6 70.3C23.9 73.9 32.7 76 40.2 77.6C47.7 79.2 55.6 80.1 63.5 80C71.3 79.8 80.5 79.2 87.2 76.7C93.9 74.2 99.2 69.3 103.8 65C108.4 60.6 112.8 55.8 114.6 50.7C116.4 45.6 116.3 39.6 114.6 34.4C112.9 29.2 109.3 23.7 104.4 19.4C99.5 15.1 88.4 10.6 85.1 8.8"/></svg><span class="cut__no" aria-hidden="true">12</span></button></div>
-<div class="strip"><button class="cut" type="button" aria-pressed="false" data-n="13" aria-label="13번 컷, 면사포"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-veil" transform="translate(300 0) scale(-1 1)" filter="url(#b1)"/><rect width="300" height="200" fill="#fff" opacity=".13"/><rect width="300" height="200" fill="url(#leak)"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M43.9 5.9C40.7 7.3 30.5 11.3 24.7 14.7C18.9 18.1 12.5 21.9 9.3 26.4C6.1 30.9 5.4 36.7 5.4 41.9C5.5 47.1 5.9 53.2 9.4 57.7C12.9 62.2 20 65.9 26.2 69C32.5 72.1 39.5 74.9 46.9 76.4C54.4 77.9 63.3 78.8 71 77.9C78.8 77 87.5 74.6 93.5 71.2C99.5 67.9 103.6 62.7 107 58C110.4 53.2 113.4 48.1 114 43C114.5 37.9 113.1 32.3 110.4 27.5C107.6 22.7 103 17.9 97.5 14.1C92.1 10.4 85 6.4 77.6 4.7C70.2 3 61.2 3.3 53.1 3.8C45.1 4.3 36 5.2 29 7.8C22.1 10.4 14.2 17.7 11.3 19.7"/></svg><span class="cut__no" aria-hidden="true">13</span></button><button class="cut" type="button" aria-pressed="false" data-n="14" aria-label="14번 컷, 면사포"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-veil" transform="translate(150 92) scale(1.2) translate(-150 -92)"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M112.1 40.6C111.7 38.1 112.4 30.2 109.6 25.8C106.8 21.4 100.8 17.5 95.3 14.2C89.8 11 83.5 8.2 76.6 6.2C69.7 4.3 61.3 2.3 54.1 2.8C46.8 3.3 39.6 6.6 33.1 9.2C26.6 11.8 19.4 14.5 15.1 18.4C10.8 22.3 9.2 27.8 7.4 32.7C5.7 37.6 3.4 43 4.6 47.9C5.8 52.8 10.1 57.9 14.6 62C19.2 66 25.3 69.7 31.9 72.4C38.4 75 46.3 77.3 53.9 77.9C61.5 78.5 70.4 77.9 77.5 76.1C84.6 74.3 91 70.6 96.6 67.1C102.2 63.6 107.6 59.6 111.1 55C114.6 50.4 117.7 44.7 117.5 39.7C117.3 34.6 111.1 27.2 109.9 24.6"/></svg><span class="cut__no" aria-hidden="true">14</span></button><button class="cut" type="button" aria-pressed="false" data-n="15" aria-label="15번 컷, 면사포"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-veil"/><rect width="300" height="200" fill="#000" opacity=".22"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M112 37.3C110.5 34.9 106.8 27.6 102.9 23.1C99 18.7 94.7 13.7 88.6 10.7C82.5 7.7 73.8 5.8 66.2 5.2C58.6 4.7 50.5 6.2 42.9 7.6C35.4 9 26.6 10.3 20.9 13.6C15.2 16.9 11.7 22.5 8.7 27.3C5.7 32.1 3.1 37.3 2.9 42.5C2.6 47.7 3.8 53.7 7.1 58.5C10.4 63.2 16.5 67.8 22.8 70.9C29.1 74 37.3 75.8 45 77C52.7 78.2 61.1 79.1 68.7 78.2C76.4 77.4 84.4 74.9 90.8 71.9C97.3 68.9 103.5 64.7 107.4 60.1C111.3 55.6 113.6 49.9 114.4 44.6C115.3 39.3 115 33.3 112.4 28.2C109.9 23.1 101.4 16.4 99.2 14"/></svg><span class="cut__no" aria-hidden="true">15</span></button><button class="cut" type="button" aria-pressed="false" data-n="16" aria-label="16번 컷, 졸업 가운"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-grad"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M27.5 69.4C31.2 70.5 41.7 75.2 49.2 76.1C56.8 77 65 75.8 72.7 74.8C80.4 73.8 89.1 72.9 95.4 70C101.8 67.1 107.3 62.2 110.9 57.5C114.4 52.8 116.3 47.2 116.8 41.9C117.3 36.7 117 30.6 113.8 25.9C110.6 21.2 103.8 17.3 97.8 14C91.8 10.6 85.2 7.5 78 5.8C70.8 4.2 62.4 3.8 54.7 4.3C47.1 4.8 38.5 6.1 32 8.8C25.5 11.4 20 15.9 15.7 20.3C11.4 24.7 7.7 29.8 6.4 34.9C5.1 40 5.9 45.8 7.9 50.9C9.9 56 13.3 61.7 18.5 65.6C23.7 69.5 31.9 72.3 39.3 74.3C46.7 76.4 59.1 77.2 63 77.8"/></svg><span class="cut__no" aria-hidden="true">16</span></button><button class="cut" type="button" aria-pressed="false" data-n="17" aria-label="17번 컷, 졸업 가운"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-grad" transform="translate(150 100) scale(1.12) translate(-166 -104)"/><rect width="300" height="200" fill="#fff" opacity=".13"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M107.1 28.6C105.2 26.4 101 18.8 95.7 15.2C90.4 11.6 82.7 8.4 75.3 7.1C68 5.7 59.3 6.2 51.9 7.1C44.4 8 37.2 10 30.5 12.5C23.8 15.1 16.4 18 11.8 22.1C7.3 26.2 4.1 32 3.2 37.1C2.3 42.2 4.5 47.7 6.6 52.7C8.7 57.8 11.1 63.2 15.9 67.3C20.6 71.4 27.8 75.1 35 77.3C42.1 79.4 51 80.5 58.8 80.2C66.5 80 74.6 78 81.5 75.7C88.4 73.5 94.9 70.2 100.1 66.5C105.2 62.7 110.1 58 112.6 53.2C115 48.3 115.9 42.4 114.8 37.3C113.7 32.1 110.3 26.8 106 22.4C101.8 18 92.1 12.8 89.3 10.9"/></svg><span class="cut__no" aria-hidden="true">17</span></button><button class="cut" type="button" aria-pressed="false" data-n="18" aria-label="18번 컷, 졸업 가운"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-grad" transform="translate(150 92) scale(1.2) translate(-150 -92)"/><rect width="300" height="200" fill="#000" opacity=".22"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M23 15.9C21 18 14.1 24.1 11.2 28.7C8.3 33.4 5.6 38.6 5.6 43.6C5.7 48.6 7.7 54.4 11.4 58.8C15.1 63.1 21.7 66.7 27.8 69.7C33.9 72.7 40.8 75.4 48 76.7C55.2 77.9 63.3 77.9 70.8 77.2C78.4 76.5 86.7 75.3 93.2 72.6C99.7 69.9 105.9 65.5 109.6 61.1C113.3 56.6 114.3 51 115.2 45.9C116.1 40.8 116.9 35.3 115 30.4C113.1 25.4 108.8 20.4 103.7 16.4C98.7 12.5 91.8 8.9 84.7 6.7C77.7 4.5 69 2.9 61.3 3.1C53.5 3.3 45.5 5.5 38.5 7.8C31.5 10 24.2 12.8 19.2 16.6C14.3 20.4 10.3 28.1 8.5 30.5"/></svg><span class="cut__no" aria-hidden="true">18</span></button></div>
-<div class="strip"><button class="cut" type="button" aria-pressed="false" data-n="19" aria-label="19번 컷, 맞잡은 손"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-hands" transform="translate(150 100) scale(1.1) translate(-136 -100)" filter="url(#b1)"/><rect width="300" height="200" fill="#000" opacity=".22"/><rect width="300" height="200" fill="url(#leak)"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M21.7 68.9C24.7 70.5 32.8 76.5 39.7 78.5C46.5 80.5 55.3 81.3 62.9 80.9C70.5 80.6 78.7 79 85.3 76.5C91.9 74.1 98 70.3 102.6 66.4C107.3 62.4 111.3 57.5 113 52.7C114.7 47.9 114.1 42.4 112.8 37.5C111.4 32.5 109 27.5 105.1 23.2C101.2 18.8 95.8 14.3 89.4 11.5C83.1 8.8 74.7 7.4 67 6.7C59.3 6 50.4 5.7 43.3 7.3C36.1 8.9 30.1 13.1 24.2 16.5C18.4 19.9 11.7 23.4 8.4 27.9C5.2 32.4 5 38.2 4.7 43.4C4.5 48.6 4.1 54.4 6.9 59.2C9.7 64 15.6 68.5 21.4 72C27.3 75.6 38.6 79 42.1 80.4"/></svg><span class="cut__no" aria-hidden="true">19</span></button><button class="cut" type="button" aria-pressed="false" data-n="20" aria-label="20번 컷, 맞잡은 손"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-hands" transform="translate(300 0) scale(-1 1)"/><rect width="300" height="200" fill="#fff" opacity=".13"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M28.2 70.6C31.7 71.5 42 75.3 49.2 76.2C56.4 77.1 64.2 76.9 71.4 76C78.7 75.1 86.5 73.7 92.8 71C99 68.3 104.7 64.2 108.7 59.9C112.7 55.6 116.1 50.1 116.6 45.1C117.2 40.1 115 34.5 112.1 29.8C109.3 25.2 104.4 21.1 99.4 17.2C94.4 13.4 88.8 8.8 81.9 6.9C75.1 4.9 66.1 4.9 58.5 5.3C51 5.8 43.2 7.4 36.5 9.7C29.9 12 23.5 15.3 18.7 19.1C13.9 22.9 10.4 27.7 7.9 32.6C5.4 37.5 2.5 43.4 3.7 48.3C5 53.2 10.9 58 15.6 62.2C20.3 66.3 25.5 70.5 31.8 73.2C38.2 75.9 50.2 77.4 53.9 78.2"/></svg><span class="cut__no" aria-hidden="true">20</span></button><button class="cut" type="button" aria-pressed="false" data-n="21" aria-label="21번 컷, 맞잡은 손"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-hands"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M24.4 68.9C27.8 70 37.9 74 45.1 75.2C52.3 76.4 60 76.7 67.5 76.2C75.1 75.7 83.8 74.9 90.3 72.3C96.7 69.7 102.5 64.9 106.1 60.4C109.8 56 111.3 50.5 112.1 45.4C112.9 40.3 113 34.8 111.1 29.8C109.1 24.8 105.6 19.1 100.3 15.4C95 11.7 86.7 9.5 79.3 7.6C71.9 5.6 63.8 3.6 56 3.7C48.3 3.8 39.8 5.9 32.8 8.3C25.8 10.7 18.9 14.3 13.9 18.3C8.8 22.4 4.3 27.7 2.4 32.8C0.4 38 0.2 44.2 2.1 49.4C3.9 54.5 8.6 59.5 13.4 63.9C18.1 68.3 23.8 72.9 30.7 75.6C37.6 78.2 50.7 78.9 54.7 79.6"/></svg><span class="cut__no" aria-hidden="true">21</span></button><button class="cut" type="button" aria-pressed="false" data-n="22" aria-label="22번 컷, 바다 앞에서"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-sea"/><rect width="300" height="200" fill="#000" opacity=".22"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M73.5 79.3C76.6 77.9 86.7 74.1 92.1 70.8C97.4 67.5 101.9 63.6 105.5 59.3C109.1 55 113.5 50 113.8 45.3C114.1 40.5 110 35.5 107.2 30.8C104.5 26.2 102.1 21 97.2 17.4C92.3 13.8 84.8 11.1 77.8 9.3C70.7 7.5 62.7 6.4 55.2 6.5C47.7 6.7 39.6 8.1 32.7 10.3C25.9 12.5 18.8 15.8 14.2 19.7C9.6 23.6 7.3 29 5.2 33.9C3.1 38.8 0.7 44.3 1.7 49.1C2.8 54 7.5 58.8 11.6 63.1C15.7 67.3 20.3 71.9 26.3 74.9C32.4 77.8 40.5 79.9 47.9 80.6C55.3 81.4 63.3 80.4 70.8 79.4C78.4 78.4 89.5 75.4 93.2 74.5"/></svg><span class="cut__no" aria-hidden="true">22</span></button><button class="cut" type="button" aria-pressed="false" data-n="23" aria-label="23번 컷, 바다 앞에서"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-sea" transform="translate(150 100) scale(1.12) translate(-166 -104)"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M5.6 47.8C6.8 50.2 8.9 57.8 12.7 62C16.6 66.1 22.4 70 28.6 72.6C34.7 75.1 42.4 76.7 49.5 77.4C56.7 78.1 64.4 78 71.4 76.9C78.4 75.8 85.7 73.8 91.5 70.9C97.2 68.1 102.2 63.9 105.8 59.7C109.3 55.5 111.9 50.5 112.8 45.7C113.7 40.8 113.5 35.2 111.2 30.6C108.8 26 103.8 21.6 98.8 18C93.7 14.4 87.5 10.8 80.8 8.8C74.1 6.9 66.1 6.4 58.5 6.2C50.9 6 42 5.7 35.3 7.7C28.6 9.7 23.4 14.4 18.3 18.3C13.1 22.1 6.8 26.1 4.4 30.7C2.1 35.4 3.5 41.2 4.4 46.2C5.3 51.3 8.8 58.7 9.7 61.2"/></svg><span class="cut__no" aria-hidden="true">23</span></button><button class="cut" type="button" aria-pressed="false" data-n="24" aria-label="24번 컷, 바다 앞에서"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-sea" transform="translate(150 92) scale(1.2) translate(-150 -92)"/><rect width="300" height="200" fill="#fff" opacity=".13"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M59.3 76.8C63.1 76.4 75.4 76.6 82.1 74.6C88.7 72.5 94.1 68.2 99.3 64.4C104.5 60.7 111.1 56.6 113.3 51.8C115.5 47.1 113.9 41.1 112.4 36.1C110.9 31.1 108.5 25.9 104.4 21.8C100.3 17.7 94 14.1 87.7 11.4C81.3 8.7 73.9 6.4 66.4 5.5C59 4.5 50.3 4.5 42.9 5.8C35.4 7.1 27.2 9.8 21.6 13.3C16 16.8 12.3 22.1 9.4 26.8C6.5 31.6 4.5 36.8 4.1 42C3.8 47.2 4.3 53.2 7.3 58C10.3 62.8 16.1 67.6 22.3 70.9C28.5 74.3 36.6 76.4 44.3 77.9C52.1 79.3 61 80.5 68.7 79.5C76.3 78.5 86.5 73.2 90.1 71.9"/></svg><span class="cut__no" aria-hidden="true">24</span></button></div>
-<div class="strip"><button class="cut" type="button" aria-pressed="false" data-n="25" aria-label="25번 컷, 할머니와 손녀"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-gma"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M8.9 56.4C10.7 58.7 14.3 66.5 19.4 69.8C24.6 73.2 32.9 74.7 39.9 76.2C46.9 77.8 54.2 79.3 61.5 79.4C68.9 79.5 77.5 79 84.1 76.8C90.7 74.7 96.8 70.6 101.3 66.6C105.8 62.6 109 57.7 110.9 53C112.8 48.2 113.4 42.9 112.6 38.1C111.7 33.2 109.3 28 105.7 23.6C102.1 19.2 96.9 14.5 90.7 11.6C84.5 8.7 76.2 6.9 68.7 6.1C61.1 5.3 52.9 5.8 45.4 7C37.9 8.2 29.6 9.9 23.8 13.1C18.1 16.2 14.6 21.4 10.7 25.9C6.9 30.3 1.6 35.1 0.6 40C-0.4 45 2.1 50.9 5 55.6C7.9 60.4 15.8 66.3 17.9 68.4"/></svg><span class="cut__no" aria-hidden="true">25</span></button><button class="cut" type="button" aria-pressed="false" data-n="26" aria-label="26번 컷, 할머니와 손녀"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-gma" transform="translate(300 0) scale(-1 1)"/><rect width="300" height="200" fill="#fff" opacity=".13"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M113 50.2C112.9 47.7 113.3 40.2 112.1 35.3C110.9 30.4 109.6 24.8 105.6 20.6C101.6 16.4 95 12.3 88.3 10C81.6 7.6 73.2 7.2 65.6 6.7C57.9 6.1 49.2 5.3 42.2 6.9C35.2 8.5 29.4 12.9 23.8 16.4C18.1 20 11.4 23.5 8.1 28C4.7 32.6 3.5 38.5 3.7 43.6C3.9 48.8 5.6 54.6 9.1 59.1C12.7 63.7 18.8 67.7 24.8 70.9C30.8 74.2 37.8 77.1 45.1 78.7C52.5 80.4 61.3 81.5 68.9 80.8C76.5 80 84.3 77.2 90.8 74.3C97.3 71.4 103.3 67.6 107.8 63.3C112.4 59.1 117 53.8 118 48.8C119 43.7 114.3 35.7 113.6 33.1"/></svg><span class="cut__no" aria-hidden="true">26</span></button><button class="cut" type="button" aria-pressed="false" data-n="27" aria-label="27번 컷, 할머니와 손녀"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-gma" transform="translate(150 100) scale(1.1) translate(-136 -100)"/><rect width="300" height="200" fill="#000" opacity=".22"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M66.3 4.9C62.3 5.1 49.6 4.2 42.7 6C35.7 7.9 29.9 12.3 24.7 16C19.4 19.7 13.8 23.6 11 28.1C8.1 32.7 7.3 38.3 7.8 43.3C8.3 48.2 10.6 53.4 14.1 57.9C17.5 62.3 22.6 66.4 28.3 69.8C34.1 73.1 41.3 76.8 48.6 77.9C56 79.1 64.7 78 72.3 76.9C80 75.7 88.1 74.1 94.4 71.2C100.6 68.2 106.1 63.7 110.1 59.2C114.1 54.7 117.9 49.2 118.4 44.1C118.9 38.9 115.8 33.3 113 28.4C110.1 23.4 106.8 18 101.4 14.3C95.9 10.7 87.9 8.2 80.4 6.4C73 4.5 64.5 2.8 56.7 3.1C48.9 3.5 37.5 7.5 33.7 8.3"/></svg><span class="cut__no" aria-hidden="true">27</span></button><button class="cut" type="button" aria-pressed="false" data-n="28" aria-label="28번 컷, 우산 하나"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-rain" transform="translate(300 0) scale(-1 1)"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M107.3 60C108.7 57.7 114.5 50.8 115.9 45.9C117.3 41 117.4 35.3 115.5 30.5C113.6 25.7 109.3 20.7 104.3 16.9C99.4 13.2 92.5 10.5 85.7 8.1C79 5.7 71.4 2.8 64 2.6C56.7 2.4 48.5 4.7 41.7 6.8C34.9 9 28.5 11.9 23.1 15.3C17.7 18.8 11.7 22.9 9.1 27.5C6.4 32.1 6.7 37.8 7.2 42.9C7.6 48 8.4 53.6 11.7 58.2C15 62.8 20.6 67.4 26.8 70.5C33 73.5 41.1 75.6 48.7 76.6C56.2 77.5 64.3 77.2 71.9 76.3C79.4 75.3 87.5 73.9 93.9 71.1C100.3 68.4 105.9 64.1 110.1 59.7C114.3 55.3 117.7 47.4 119.2 44.9"/></svg><span class="cut__no" aria-hidden="true">28</span></button><button class="cut" type="button" aria-pressed="false" data-n="29" aria-label="29번 컷, 우산 하나"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-rain" transform="translate(150 92) scale(1.2) translate(-150 -92)"/><rect width="300" height="200" fill="#000" opacity=".22"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M110.3 29.6C108.5 27.4 104.4 19.5 99.2 16.1C94 12.6 86 10.8 78.9 8.8C71.8 6.9 64.2 4.4 56.7 4.3C49.1 4.2 40.2 5.6 33.6 8.2C27.1 10.7 22 15.3 17.4 19.4C12.8 23.5 8.2 27.9 6.1 32.7C4 37.6 3.3 43.4 4.8 48.3C6.4 53.2 11 58 15.5 62.1C19.9 66.2 25.3 70.4 31.7 73C38.1 75.7 46.3 77.3 53.9 78C61.5 78.6 70.4 78.6 77.6 76.9C84.7 75.2 91 71.4 96.9 67.9C102.8 64.3 109.9 60.6 113 55.9C116.1 51.2 116.3 45 115.7 39.7C115 34.5 112.7 29.1 109.2 24.4C105.8 19.6 97.4 13.5 95.1 11.3"/></svg><span class="cut__no" aria-hidden="true">29</span></button><button class="cut" type="button" aria-pressed="false" data-n="30" aria-label="30번 컷, 우산 하나"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-rain" transform="translate(150 100) scale(1.12) translate(-166 -104)" filter="url(#b1)"/><rect width="300" height="200" fill="#fff" opacity=".13"/><rect width="300" height="200" fill="url(#leak)"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M65 75.9C68.8 75.3 81.1 75 87.6 72.6C94 70.2 99.2 65.7 103.8 61.6C108.4 57.4 113.4 52.8 115.2 47.9C117.1 42.9 117.1 36.8 114.9 31.9C112.7 27 107 22.7 102.1 18.6C97.2 14.6 92.3 9.8 85.6 7.3C79 4.8 70.1 3.7 62.3 3.6C54.5 3.5 45.9 4.6 38.9 6.7C32 8.8 25.7 12.6 20.6 16.4C15.5 20.2 10.7 24.8 8.3 29.5C6 34.3 5.9 39.8 6.4 45C6.9 50.1 7.8 56 11.5 60.5C15.2 65 22 69.1 28.5 72C35.1 74.9 43.2 77 50.9 77.7C58.6 78.5 67.1 77.8 74.6 76.5C82.2 75.2 92.6 70.9 96.2 69.8"/></svg><span class="cut__no" aria-hidden="true">30</span></button></div>
-<div class="strip"><button class="cut" type="button" aria-pressed="false" data-n="31" aria-label="31번 컷, 만삭 기념"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-maternity" transform="translate(150 100) scale(1.12) translate(-166 -104)"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M112.3 47.9C112.4 45.2 115.2 36.9 113.1 32.2C110.9 27.4 104.7 23.1 99.4 19.4C94 15.6 87.9 11.6 80.9 9.7C73.9 7.7 65 7.4 57.5 7.8C49.9 8.3 42.3 10.2 35.3 12.4C28.4 14.7 20.3 17.4 15.7 21.4C11.2 25.4 9.5 31.3 8.2 36.4C6.8 41.5 6.4 46.8 7.7 52C8.9 57.1 11.2 62.9 15.7 67.2C20.2 71.5 27.5 75.4 34.7 77.7C41.9 80 50.8 81 58.7 80.9C66.5 80.8 74.5 79 81.8 77C89.2 75 97.5 72.7 102.7 68.9C108 65.2 110.9 59.5 113.4 54.4C115.8 49.3 118.4 43.5 117.4 38.3C116.4 33.1 109.2 25.7 107.5 23.2"/></svg><span class="cut__no" aria-hidden="true">31</span></button><button class="cut" type="button" aria-pressed="false" data-n="32" aria-label="32번 컷, 만삭 기념"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-maternity" transform="translate(300 0) scale(-1 1)" filter="url(#b1)"/><rect width="300" height="200" fill="#000" opacity=".22"/><rect width="300" height="200" fill="url(#leak)"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M92 15C88.7 13.7 79.2 8.4 72.1 7.2C64.9 6.1 56.5 7.3 49.1 8.3C41.7 9.4 34 10.8 27.8 13.6C21.6 16.3 15.5 20.3 11.8 24.6C8.2 28.9 6.8 34.4 6 39.4C5.1 44.4 4.2 50.1 6.5 54.7C8.8 59.4 14.4 63.6 19.6 67.5C24.7 71.3 30.3 75.8 37.2 77.8C44 79.9 52.9 80.2 60.7 80C68.4 79.8 76.6 78.7 83.7 76.6C90.7 74.4 97.8 71.1 103 67.1C108.1 63.2 112.5 58 114.5 52.9C116.4 47.9 115.9 42.1 114.7 36.8C113.4 31.6 111.3 25.9 107 21.5C102.8 17.1 96 13.1 89.2 10.3C82.3 7.6 70 5.7 66.2 4.8"/></svg><span class="cut__no" aria-hidden="true">32</span></button><button class="cut" type="button" aria-pressed="false" data-n="33" aria-label="33번 컷, 만삭 기념"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-maternity" transform="translate(150 100) scale(1.1) translate(-136 -100)"/><rect width="300" height="200" fill="#fff" opacity=".13"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M69.8 78.2C73.5 77.4 85.9 76.1 91.9 73.2C97.9 70.3 102.6 65.3 106.1 60.8C109.6 56.3 112.3 51.1 112.8 46.2C113.4 41.2 111.8 35.8 109.3 31.2C106.8 26.5 102.8 21.8 97.8 18.1C92.8 14.4 86.1 11 79.2 9.1C72.3 7.1 64 6.2 56.4 6.3C48.7 6.4 39.9 7.2 33.3 9.6C26.7 11.9 21.3 16.4 16.5 20.5C11.7 24.5 6.5 29 4.5 33.9C2.5 38.7 3.2 44.5 4.6 49.5C5.9 54.6 8.2 60.2 12.6 64.3C16.9 68.5 23.9 72 30.5 74.5C37.2 76.9 45.1 78.6 52.6 79.2C60.1 79.7 68.2 79.1 75.6 77.7C83 76.3 93.3 72 96.9 70.9"/></svg><span class="cut__no" aria-hidden="true">33</span></button><button class="cut" type="button" aria-pressed="false" data-n="34" aria-label="34번 컷, 첫 출근 전에"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-suit" transform="translate(150 100) scale(1.12) translate(-166 -104)"/><rect width="300" height="200" fill="#fff" opacity=".13"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M78.5 8.8C74.8 8.4 63.3 5.9 56 6.3C48.6 6.8 41 9 34.5 11.5C28 14 21.2 17.2 16.8 21.2C12.4 25.2 9.7 30.4 8 35.4C6.4 40.4 5.1 46.2 7 51C8.9 55.9 14.4 60.3 19.3 64.4C24.2 68.4 29.5 73 36.2 75.4C42.9 77.8 51.8 78.9 59.5 78.9C67.3 78.9 75.4 77.4 82.7 75.4C90 73.5 98.2 70.9 103.4 67.1C108.6 63.3 112 57.6 114 52.5C116.1 47.4 116.6 41.8 115.5 36.6C114.5 31.5 111.8 25.9 107.6 21.5C103.4 17.2 96.9 13.2 90.3 10.5C83.6 7.7 75.6 6.1 67.7 5.1C59.9 4.2 47.2 5 43.1 4.9"/></svg><span class="cut__no" aria-hidden="true">34</span></button><button class="cut" type="button" aria-pressed="false" data-n="35" aria-label="35번 컷, 첫 출근 전에"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-suit" transform="translate(300 0) scale(-1 1)"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M10.2 34.3C9.9 36.8 7.2 44.4 8.6 49.2C9.9 54 13.6 59.2 18.2 63.1C22.8 66.9 29.6 69.9 36.2 72.3C42.8 74.7 50.4 76.9 57.7 77.3C65.1 77.8 73.2 76.5 80.4 74.9C87.6 73.2 95.5 71 100.9 67.5C106.3 64.1 109.8 58.9 112.7 54.1C115.6 49.3 118.5 43.9 118.1 38.9C117.6 33.9 113.6 28.8 109.9 24.3C106.3 19.8 102 15.2 96.3 11.8C90.6 8.5 83.2 5.3 75.8 4C68.4 2.6 59.7 3 52 3.9C44.4 4.8 35.9 6.4 29.8 9.3C23.6 12.2 19.4 17.1 15.1 21.5C10.8 25.9 4.9 30.6 3.8 35.6C2.8 40.5 7.9 48.6 8.7 51.2"/></svg><span class="cut__no" aria-hidden="true">35</span></button><button class="cut" type="button" aria-pressed="false" data-n="36" aria-label="36번 컷, 첫 출근 전에"><svg class="cut__img" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-suit" transform="translate(150 92) scale(1.2) translate(-150 -92)"/><rect width="300" height="200" fill="#000" opacity=".22"/></svg><svg class="cut__mark" viewBox="0 0 120 84" aria-hidden="true"><path d="M7.1 40C7.5 42.5 6.7 50.6 9.6 55C12.5 59.4 18.7 63.3 24.3 66.5C29.9 69.7 36.2 72.8 43 74.5C49.8 76.2 57.9 77.1 65.2 76.9C72.6 76.6 80.6 75.2 87.2 72.9C93.8 70.6 99.9 67 104.7 63.1C109.5 59.2 114.1 54.4 115.9 49.6C117.7 44.8 116.8 39.1 115.3 34.2C113.9 29.3 111.1 24.3 107.2 20C103.3 15.7 98.2 11 92 8.2C85.7 5.4 77.2 3.9 69.7 3.3C62.2 2.7 54.2 3.4 46.7 4.6C39.3 5.8 31.1 7.4 25.1 10.4C19.1 13.5 14 18.3 10.7 22.8C7.4 27.4 5.9 32.7 5.2 37.8C4.5 42.9 6.3 50.9 6.5 53.5"/></svg><span class="cut__no" aria-hidden="true">36</span></button></div></div>
-<!--sheet:end-->
-          <div class="loupe" aria-hidden="true"><div class="loupe__inner"></div><span class="loupe__glass"></span></div>
-        </div>
+    <div class="rail rv" role="region" aria-label="촬영 상품 사진" tabindex="0">
+      <div class="strip">
+        <article class="cut" aria-labelledby="cut-1">
+          <p class="cut__no" aria-hidden="true"><i class="edge__arrow"></i>1A</p>
+          <div class="cut__photo"><img src="img/menu-couple-960.webp" srcset="img/menu-couple-560.webp 560w, img/menu-couple-960.webp 960w" sizes="(min-width:768px) 444px, 78vw" width="960" height="640" alt="맞잡은 두 손" loading="lazy" decoding="async" draggable="false"></div>
+          <h3 id="cut-1">커플 필름</h3>
+          <p class="cut__en" lang="en">two people, one hour</p>
+          <p class="cut__desc">두 사람, 한 시간 촬영. 서른여섯 장 중 열 장을 골라 인화해요.</p>
+          <p class="cut__price"><span class="cut__num">180,000</span><span class="cut__won">원</span><span class="tag-ex">예시</span></p>
+          <span class="cut__roll" aria-hidden="true">Roll</span>
+        </article>
+        <article class="cut" aria-labelledby="cut-2">
+          <p class="cut__no" aria-hidden="true"><i class="edge__arrow"></i>2A</p>
+          <div class="cut__photo"><img src="img/menu-family-960.webp" srcset="img/menu-family-560.webp 560w, img/menu-family-960.webp 960w" sizes="(min-width:768px) 444px, 78vw" width="960" height="640" alt="긴 의자에 나란히 앉은 세 식구의 뒷모습" loading="lazy" decoding="async" draggable="false"></div>
+          <h3 id="cut-2">가족</h3>
+          <p class="cut__en" lang="en">up to five, ninety minutes</p>
+          <p class="cut__desc">다섯 명까지, 한 시간 반 촬영. 열다섯 장 인화와 큰 액자 한 점.</p>
+          <p class="cut__price"><span class="cut__num">220,000</span><span class="cut__won">원</span><span class="tag-ex">예시</span></p>
+          <span class="cut__roll" aria-hidden="true">Roll</span>
+        </article>
+        <article class="cut" aria-labelledby="cut-3">
+          <p class="cut__no" aria-hidden="true"><i class="edge__arrow"></i>3A</p>
+          <div class="cut__photo"><img src="img/menu-profile-960.webp" srcset="img/menu-profile-560.webp 560w, img/menu-profile-960.webp 960w" sizes="(min-width:768px) 444px, 78vw" width="960" height="640" alt="창을 등지고 선 사람의 옆모습 실루엣" loading="lazy" decoding="async" draggable="false"></div>
+          <h3 id="cut-3">프로필</h3>
+          <p class="cut__en" lang="en">one person, forty minutes</p>
+          <p class="cut__desc">한 사람, 사십 분 촬영. 여섯 장 인화와 보정한 디지털 파일 두 장.</p>
+          <p class="cut__price"><span class="cut__num">120,000</span><span class="cut__won">원</span><span class="tag-ex">예시</span></p>
+          <span class="cut__roll" aria-hidden="true">Roll</span>
+        </article>
       </div>
     </div>
+    <div class="wrap rail-nav">
+      <div class="rail-nav__track" aria-hidden="true"><span class="rail-nav__bar"></span></div>
+      <button class="round-btn rail-prev" type="button" aria-label="이전 상품"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+      <button class="round-btn rail-next" type="button" aria-label="다음 상품"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+    </div>
+    <p class="menu__cta"><a class="line-btn" href="#book">촬영 예약하기</a></p>
   </section>
 
-  <section class="book" id="book" aria-labelledby="book-title">
-    <div class="wrap book__grid">
-      <div class="book__intro">
-        <h2 id="book-title">원하는 날을 알려 주세요</h2>
-        <p>하루에 세 팀만 찍어요. 요청을 남기시면 하루 안에 전화로 시간을 확정해 드립니다.</p>
-      </div>
-      <form class="form" novalidate>
+  <section class="book" id="book" aria-labelledby="book-h">
+    <div class="book__in">
+      <p class="label rv">BY APPOINTMENT</p>
+      <h2 class="rv" id="book-h">원하는 날을 알려 주세요</h2>
+      <p class="book__lead rv">하루에 세 팀만 찍어요. 요청을 남기시면 하루 안에 전화로 시간을 확정해 드립니다.</p>
+      <form class="form rv" novalidate>
         <div class="field">
           <label for="f-name">이름</label>
           <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="e-name">
@@ -458,102 +187,54 @@
         </div>
         <div class="field">
           <label for="f-plan">촬영 상품</label>
-          <select id="f-plan" name="plan">
+          <select id="f-plan" name="plan" aria-describedby="n-plan">
             <option value="couple">커플 필름, 180,000원</option>
             <option value="family">가족, 220,000원</option>
             <option value="profile">프로필, 120,000원</option>
           </select>
+          <p class="field__note" id="n-plan">가격은 <span class="tag-ex">예시</span>입니다</p>
         </div>
         <div class="field">
           <label for="f-date">희망 날짜</label>
           <input id="f-date" name="date" type="date" required aria-describedby="e-date">
           <p class="field__err" id="e-date" hidden>촬영하고 싶은 날을 골라 주세요.</p>
         </div>
-        <div class="field field--wide">
+        <div class="field">
           <label for="f-memo">남길 말 <span class="field__opt">(선택)</span></label>
           <textarea id="f-memo" name="memo" rows="3"></textarea>
         </div>
-        <p class="form__cuts" hidden>밀착 인화지에서 고른 컷 <span class="num"></span>번도 함께 보내요.</p>
-        <div class="form__foot">
-          <button class="btn btn--light" type="submit">촬영 예약하기</button>
-        </div>
-        <div class="form__done" role="status" tabindex="-1" hidden></div>
+        <button class="submit" type="submit">촬영 예약하기</button>
       </form>
+      <div class="form__done" role="status" tabindex="-1"></div>
     </div>
   </section>
 
-  <section class="visit" id="visit" aria-labelledby="visit-title">
-    <div class="wrap visit__grid">
-      <div class="visit__sign" aria-hidden="true">
-        <svg viewBox="0 0 320 240">
-          <defs>
-            <radialGradient id="lamp-glow" cx="50%" cy="20%" r="70%"><stop offset="0" stop-color="#C81E28" stop-opacity=".55"/><stop offset=".45" stop-color="#C81E28" stop-opacity=".16"/><stop offset="1" stop-color="#C81E28" stop-opacity="0"/></radialGradient>
-            <linearGradient id="sign-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F0E0F"/><stop offset="1" stop-color="#120909"/></linearGradient>
-            <linearGradient id="sign-step" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A1A1C"/><stop offset="1" stop-color="#1A0C0D"/></linearGradient>
-          </defs>
-          <rect width="320" height="240" fill="url(#sign-wall)"/>
-          <rect width="320" height="240" fill="url(#lamp-glow)"/>
-          <g stroke="#2E1517" stroke-width="2">
-            <path d="M0 150H34M0 172H58M0 194H82M0 216H106M0 238H130"/>
-          </g>
-          <g fill="url(#sign-step)">
-            <path d="M0 150H34V172H0Z M0 172H58V194H0Z M0 194H82V216H0Z M0 216H106V238H0Z"/>
-          </g>
-          <path d="M0 150H34M0 172H58M0 194H82M0 216H106" stroke="#C81E28" stroke-opacity=".35" stroke-width="1.5"/>
-          <rect x="146" y="76" width="112" height="164" fill="#0B0606" stroke="#3A1F20" stroke-width="6"/>
-          <rect x="156" y="86" width="92" height="154" fill="#140B0B"/>
-          <path d="M156 86H248V112H156Z" fill="#C81E28" opacity=".09"/>
-          <circle cx="236" cy="168" r="4.5" fill="#9A9A96"/>
-          <rect x="268" y="140" width="22" height="30" rx="3" fill="#1E1414" stroke="#5A3A3A" stroke-width="2"/>
-          <circle cx="279" cy="155" r="5" fill="#F1EEE6" opacity=".85"/>
-          <rect x="160" y="20" width="84" height="40" rx="6" fill="#2A0B0D" stroke="#5A1A1E" stroke-width="3"/>
-          <rect x="166" y="26" width="72" height="28" rx="3" fill="#C81E28"/>
-          <text x="202" y="46" text-anchor="middle" font-family="'Gowun Batang', serif" font-weight="700" font-size="17" fill="#070707">현상 중</text>
-          <path d="M174 20V8M230 20V8" stroke="#3A3A38" stroke-width="2.5"/>
-          <ellipse cx="202" cy="62" rx="90" ry="16" fill="#C81E28" opacity=".12"/>
-          <path d="M146 240L130 238" stroke="#2E1517" stroke-width="2"/>
-        </svg>
-      </div>
-      <div class="visit__text">
-        <h2 id="visit-title">빨간 불이 켜진 지하 1층</h2>
+  <section class="way" id="way" aria-labelledby="way-h">
+    <div class="wrap way__grid">
+      <div class="way__lead rv">
+        <h2 id="way-h"><span class="lamp" aria-hidden="true"></span>빨간 불이 켜진 지하 1층</h2>
         <p>계단을 내려오면 문 위에 빨간 등이 있어요. 불이 켜져 있으면 현상 중이라 문 옆 벨을 눌러 주세요.</p>
-        <dl class="info">
-          <div><dt>주소</dt><dd>서울 OO구 가상로 36, 지하 1층</dd></div>
-          <div><dt>운영</dt><dd>화요일부터 일요일, 10:00부터 19:00까지. 예약한 분만 촬영해요.</dd></div>
-          <div><dt>쉬는 날</dt><dd>매주 월요일</dd></div>
-          <div><dt>전화</dt><dd><a href="tel:020000000">02-000-0000</a></dd></div>
-        </dl>
       </div>
+      <dl class="way__info rv">
+        <div><dt>주소</dt><dd>서울 OO구 가상로 36, 지하 1층</dd></div>
+        <div><dt>운영</dt><dd>화요일부터 일요일, 10:00부터 19:00까지. 예약한 분만 촬영해요.</dd></div>
+        <div><dt>쉬는 날</dt><dd>매주 월요일</dd></div>
+        <div><dt>전화</dt><dd><a class="tel" href="tel:020000000">02-000-0000</a></dd></div>
+      </dl>
     </div>
   </section>
 </main>
 
-<footer class="site-foot">
+<footer class="foot">
   <div class="wrap">
-    <p class="foot__mark"><span class="foot__en" aria-hidden="true">Studio 36</span><span>서른여섯 사진관</span></p>
     <p class="foot__line">한 롤에 서른여섯 장, 서두르지 않고 찍습니다.</p>
-    <p class="foot__meta">서울 OO구 가상로 36, 지하 1층 / 전화 <a href="tel:020000000">02-000-0000</a></p>
+    <p class="foot__mark" lang="en">STUDIO THIRTY SIX</p>
+    <p class="foot__meta">서울 OO구 가상로 36, 지하 1층 / 전화 <a class="tel" href="tel:020000000">02-000-0000</a></p>
     <p class="foot__copy">© 2026 서른여섯 사진관</p>
-    <p class="foot__disclaimer">이 사이트는 손덜이 만든 가상의 브랜드 컨셉 시안입니다. 실제 업체, 가격, 후기가 아닙니다.</p>
+    <p class="foot__note">이 사이트는 손덜이 만든 가상의 브랜드 컨셉 시안입니다. 실제 업체, 가격, 후기가 아닙니다. 사진은 AI로 만든 이미지입니다.</p>
   </div>
 </footer>
 
-<div class="viewer" role="dialog" aria-modal="true" aria-labelledby="viewer-title" hidden>
-  <div class="viewer__scrim"></div>
-  <div class="viewer__box">
-    <figure class="viewer__fig"><svg class="viewer__svg" viewBox="0 0 300 200" aria-hidden="true"><use href="#sc-window"/></svg></figure>
-    <p class="viewer__title" id="viewer-title">컷 <span class="num">1</span></p>
-    <div class="viewer__actions">
-      <button class="btn btn--red viewer__pick" type="button" aria-pressed="false">이 컷 셀렉하기</button>
-      <button class="btn btn--line viewer__close" type="button">닫기</button>
-    </div>
-  </div>
-</div>
-
-<script src="../../assets/vendor/gsap/gsap.min.js" defer></script>
-<script src="../../assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
-<script src="../../assets/vendor/gsap/Flip.min.js" defer></script>
-<script src="../../assets/vendor/gsap/DrawSVGPlugin.min.js" defer></script>
 <script src="main.js" defer></script>
 <script src="../../assets/shared/concept-badge.js" defer></script>
 </body>
