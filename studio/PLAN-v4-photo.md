@@ -7,7 +7,7 @@
 - "숲멍스테이 홈페이지 chatgpt cli이용해서 아래 홈페이지처럼 만들어줘. 전부다 똑같이할필요는없고 샘플개념으로."
 - "서른여섯사진관도 동일하게. 빈티지한 필름느낌의 메인사진."
 
-참고 사이트 캡처: `/tmp/claude-0/-home-user-Dongsup/91ec7568-002e-5f27-a892-53c86a0d89d0/scratchpad/ref-havesol/` (`desk-first.png`, `desk-04.png`, `full-0.png`, `phone-first.png`, `phone-01.png`, `phone-03.png`). 빌더는 시작 전에 한 번 본다.
+참고 사이트 캡처: `/tmp/claude-0/-home-user-Dongsup/91ec7568-002e-5f27-a892-53c86a0d89d0/scratchpad/ref-site/` (`desk-first.png`, `desk-04.png`, `full-0.png`, `phone-first.png`, `phone-01.png`, `phone-03.png`). 빌더는 시작 전에 한 번 본다.
 
 ---
 

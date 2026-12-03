@@ -248,7 +248,7 @@
       '<div class="cal__months"></div>' +
       '<p class="cal__legend"><span class="cal__lg"><span class="cal__key cal__key--off" aria-hidden="true">17</span>흐린 날짜는 예약이 찬 날입니다<span class="tag-ex">예시</span></span>' +
       '<span class="cal__lg"><span class="cal__key cal__key--today" aria-hidden="true">24</span>동그라미는 오늘</span>' +
-      '<span class="cal__lg"><span class="cal__key cal__key--sel" aria-hidden="true">5</span>노란 칸은 고른 날</span></p>';
+      '<span class="cal__lg"><span class="cal__key cal__key--sel" aria-hidden="true">5</span>초록 칸은 고른 날</span></p>';
     var monthsEl = $('.cal__months', cal), hint = $('#cal-hint'), navs = $$('.cal__nav', cal), status = $('#book-status');
 
     function monthHTML(m, idx) {
