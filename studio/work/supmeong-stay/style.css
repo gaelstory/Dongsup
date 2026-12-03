@@ -186,7 +186,7 @@ html:not(.js) .menu-btn { display: none; }
     linear-gradient(180deg, rgb(var(--c) / var(--a0)) 0%, rgb(var(--c) / var(--a1)) 36%, rgb(var(--c) / var(--a2)) 60%, rgb(var(--c) / var(--a3, 0)) 84%, rgb(var(--c) / 0) 100%);
 }
 .hero__slide { --c: var(--veil); --a0: .4; --a1: .3; --a2: .16; --a3: 0; --ar: .2; }
-.hero__slide:nth-child(1) { --a1: .2; --ar: .12; }
+.hero__slide:nth-child(1) { --a1: .2; --ar: .16; }
 .hero__slide:nth-child(2) { --a1: .32; --a2: .2; --ar: .22; }
 @media (max-width: 767px) and (orientation: portrait) {
   .hero__slide:nth-child(2) { --a1: .4; }
@@ -216,17 +216,18 @@ html.is-shot .hero__slide:not(:first-child) { display: none; }
   top: calc(46% - var(--mk) * 1.12 - var(--hero-shift, 0px)); text-align: center;
 }
 /* the words sit in the open sky above the ridge line of the first photo, the cabin stays clear below them */
-@media (max-width: 767px) and (orientation: portrait) { .hero__body { top: auto; bottom: 49%; } }
-@media (min-width: 768px) and (max-aspect-ratio: 6/5) { .hero__body { top: auto; bottom: 54%; } }
+@media (max-width: 767px) and (orientation: portrait) { .hero__body { top: auto; bottom: 49%; } .hero__slide { --ry: 41%; } }
+@media (min-width: 768px) and (max-aspect-ratio: 6/5) { .hero__body { top: auto; bottom: 54%; } .hero__slide { --ry: 38%; } }
 @media (min-width: 768px) and (min-aspect-ratio: 6/5) and (min-height: 431px) {
   .hero__body { top: calc(var(--top-h) + 6svh); }
+  .hero__slide { --ry: 33%; }
   .hero__slide:nth-child(1) img { object-position: 50% 70%; }
 }
 /* wide, short screens (16:9 laptops): a little smaller and higher, more sky shown */
 @media (min-width: 768px) and (min-aspect-ratio: 17/10) and (min-height: 431px) {
   :root { --mk: clamp(56px, min(6.2vw, 9.5svh), 96px); }
   .hero__body { top: calc(var(--top-h) + 3svh); }
-  .hero__slide:nth-child(1) img { object-position: 50% 60%; }
+  .hero__slide:nth-child(1) img { object-position: 50% 80%; }
 }
 .hero__mark {
   font: 400 var(--mk)/1.12 var(--en); letter-spacing: .22em; padding-left: .22em; text-transform: uppercase;
@@ -273,7 +274,7 @@ html.is-shot .hero__slide:not(:first-child) { display: none; }
   .hero__tick { display: block; position: absolute; z-index: 4; left: 50%; bottom: 0; width: 1px; height: 36px; background: rgba(46, 79, 64, .45); }
 }
 @media (max-height: 430px) and (orientation: landscape) {
-  .hero__ctrl { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .hero__ctrl { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding-top: 0; }
   .hero__scroll, .hero__tick { display: none; }
   .hero__line { height: 22px; }
 }
