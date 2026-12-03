@@ -869,14 +869,14 @@
 .pg-automation .am-extra { display: grid; gap: var(--sp-9); margin-top: var(--sp-10); }
 .pg-automation .am-extra .h3 { margin-bottom: var(--sp-4); }
 .pg-automation .am-extra__side { display: grid; gap: var(--sp-9); align-content: start; }
-.pg-automation .am-addons tbody th { font-weight: 500; }
-.pg-automation .am-addons .price__vat { margin-left: var(--sp-1); }
+/* v4: the add-on table is gone; the two blocks (운영비, 들어 있지 않은 것) sit side by side on wide screens */
 .pg-automation .am-run { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-3); margin-bottom: var(--sp-3); }
 .pg-automation .am-run__num { color: var(--ink); font-size: var(--fs-lead); font-weight: 600; line-height: var(--lh-lead); font-variant-numeric: tabular-nums; }
 .pg-automation .am-extra__text { color: var(--ink-2); max-width: var(--measure); }
 .pg-automation .am-price-foot { display: grid; gap: var(--sp-2); margin-top: var(--sp-9); color: var(--ink-2); }
 @media (min-width: 960px) {
-  .pg-automation .am-prices, .pg-automation .am-extra { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--sp-7); align-items: start; }
+  .pg-automation .am-prices { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--sp-7); align-items: start; }
+  .pg-automation .am-extra__side { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--sp-7); }
 }
 
 /* ============================================================ S9 데이터와 소유, S11 FAQ */

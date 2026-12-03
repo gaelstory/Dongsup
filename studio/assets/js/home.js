@@ -11,7 +11,7 @@
   var fmt = function (n) { return Math.round(n).toLocaleString('ko-KR'); };
 
   /* ================================================================ S1 hero: scattered work becomes one screen
-     PLAN-v3 2: the stage opens on "지금" (calm floating scraps). One button, [정리하기] <-> [되돌리기], plays the
+     PLAN-v3 2: the stage opens on "지금" (still, tilted scraps; no idle motion). One button, [정리하기] <-> [되돌리기], plays the
      assembly into the living dashboard and back. Nothing assembles by itself; a hint dot points at the button. */
   S.ready(function initHero() {
     var stage = $('[data-hero]');
@@ -76,6 +76,8 @@
       toggle.classList.toggle('btn--on-stage', s === 'now');
       toggle.classList.toggle('btn--ghost', s !== 'now');
       view.setAttribute('aria-label', LABEL[s]);
+      // v4: "지금" is still, so the pause button only shows once the living board runs
+      if (view.classList.contains('is-live')) pauseBtn.hidden = (s === 'now');
     }
     function setText(s, fade) {
       stateEl.textContent = TEXT[s];
@@ -222,34 +224,14 @@
         }
       }
 
-      /* floating "지금": ±3px up and down, no rotation, four seconds each way, each scrap from its own phase */
+      /* "지금" stays still: the scraps sit where they are, tilted, with no idle motion.
+         (v4: the ±3px float read as trembling text on phones, so there is none.) */
       var floats = [];
-      var noFloat = false;
-      function startFloats() {
-        stopFloats(true);
-        if (noFloat) return;
-        inners.forEach(function (el, i) {
-          var tw = G.to(el, { y: i % 2 ? -3 : 3, duration: 4, ease: 'sine.inOut', repeat: -1, yoyo: true });
-          tw.progress((i * 0.37) % 1);
-          floats.push(place(tw));
-        });
-      }
+      function startFloats() { stopFloats(true); }
       function stopFloats(instant) {
         floats.forEach(function (t) { t.kill(); });
         floats = [];
         if (!instant) G.to(inners, { y: 0, rotation: 0, duration: 0.3, ease: 'out' });
-      }
-      // phones: if frames drop, the floating stops (six fragments there already)
-      function watchFrames() {
-        if (wide) return;
-        var n = 0, t0 = performance.now();
-        var tick = function () { n++; };
-        G.ticker.add(tick);
-        setTimeout(function () {
-          G.ticker.remove(tick);
-          var fps = n / ((performance.now() - t0) / 1000);
-          if (fps < 40 && !reasons.size) { noFloat = true; stopFloats(); }
-        }, 1500);
       }
 
       /* the living screen: every 3.2s an order arrives, stock drops, a message goes out */
@@ -400,15 +382,13 @@
       };
 
       if (!introDone) {
-        /* first load: the scraps arrive (≤1.2s) and float; at 1.4s the hint dot appears on [정리하기]. Nothing else. */
+        /* first load: the scraps arrive (≤1.2s) and stay still; at 1.4s the hint dot appears on [정리하기]. Nothing else. */
         introDone = true;
         state = 'now';
         setButton('now');
         setText('now');
         intro = G.timeline();
         intro.from(active, { opacity: 0, scale: base * 0.9, duration: 0.5, ease: 'out', stagger: 0.04 }, 0);
-        intro.add(startFloats, 0.9);
-        intro.add(watchFrames, 1);
         place(intro);
         hintAt = setTimeout(hint, 1400);
       } else if (state === 'after') {
