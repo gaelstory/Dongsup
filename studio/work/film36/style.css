@@ -61,6 +61,7 @@ h1,h2,h3,p,figure,dl,dd,ol,ul{margin:0}
 .top.is-solid,.top.is-open{top:0}
 .top.is-solid::before{opacity:0}
 .top.is-solid::after{opacity:1}
+.top.is-open::after{z-index:2; opacity:1; background:var(--dark); border-bottom-color:transparent} /* menu items scroll under a solid bar */
 /* the bar rides up with the film rebate as the page starts to scroll */
 @supports (animation-timeline: scroll()){
   .top{animation:top-lift linear both; animation-timeline:scroll(root); animation-range:0 var(--rebate)}
@@ -68,8 +69,8 @@ h1,h2,h3,p,figure,dl,dd,ol,ul{margin:0}
 }
 @keyframes top-lift{from{top:var(--rebate)} to{top:0}}
 
-.top__logo{position:relative; z-index:2; justify-self:start; display:inline-flex; align-items:center; min-height:44px; font:italic 500 19px/1 var(--en); letter-spacing:.01em; text-decoration:none; text-shadow:0 1px 10px rgba(0,0,0,.35)}
-.top__act{position:relative; z-index:2; display:flex; align-items:center; gap:6px}
+.top__logo{position:relative; z-index:3; justify-self:start; display:inline-flex; align-items:center; min-height:44px; font:italic 500 19px/1 var(--en); letter-spacing:.01em; text-decoration:none; text-shadow:0 1px 10px rgba(0,0,0,.35)}
+.top__act{position:relative; z-index:3; display:flex; align-items:center; gap:6px}
 .top__logo::before{content:""; position:absolute; z-index:-1; inset:-18px -34px; background:radial-gradient(closest-side, rgba(10,8,6,.42), rgba(10,8,6,.2) 60%, rgba(10,8,6,0)); transition:opacity .3s; pointer-events:none}
 .top.is-solid .top__logo::before,.top.is-open .top__logo::before{opacity:0}
 .pill{position:relative; isolation:isolate; display:inline-flex; align-items:center; height:44px; padding:0 16px; font:400 13px/1 var(--ko); letter-spacing:.04em; text-decoration:none; transition:color .2s}
@@ -87,7 +88,7 @@ html:not(.js) .menu-btn{display:none}
 @media (max-width:999px){
   .top__nav{
     position:fixed; z-index:1; inset:0; display:flex; flex-direction:column;
-    padding:calc(var(--head) + 20px) var(--gx-r) calc(28px + env(safe-area-inset-bottom,0px)) var(--gx);
+    padding:calc(var(--head) + 20px) var(--gx-r) calc(84px + env(safe-area-inset-bottom,0px)) var(--gx); /* the phone line stays above the badge corner */
     background:var(--dark); overflow-y:auto; overscroll-behavior:contain;
     opacity:0; visibility:hidden; transition:opacity .25s, visibility 0s .25s;
   }
@@ -100,8 +101,8 @@ html:not(.js) .menu-btn{display:none}
   .top{grid-template-columns:1fr auto 1fr}
   .top__nav{position:relative; z-index:2; grid-column:2}
   .top__nav ul{display:flex; gap:56px; list-style:none; padding:0}
-  .top__nav a{position:relative; display:inline-flex; align-items:center; min-height:44px; font:400 14px/1 var(--ko); letter-spacing:.02em; text-decoration:none; text-shadow:0 1px 10px rgba(0,0,0,.4)}
-  .top__nav a::after{content:""; position:absolute; left:0; right:0; bottom:10px; height:1px; background:currentColor; transform:scaleX(0); transform-origin:0 50%; transition:transform .3s var(--ease)}
+  .top__nav a{position:relative; display:inline-flex; align-items:center; min-height:44px; padding:0 9px; margin:0 -9px; font:400 14px/1 var(--ko); letter-spacing:.02em; text-decoration:none; text-shadow:0 1px 10px rgba(0,0,0,.4)}
+  .top__nav a::after{content:""; position:absolute; left:9px; right:9px; bottom:10px; height:1px; background:currentColor; transform:scaleX(0); transform-origin:0 50%; transition:transform .3s var(--ease)}
   .top__act{justify-self:end}
   .top__tel,.menu-btn{display:none}
   .pill{padding:0 20px; font-size:14px}
@@ -121,9 +122,13 @@ html:not(.js) .menu-btn{display:none}
 .hero__slide.is-prev{opacity:1; z-index:1}
 .hero__slide.is-on{opacity:1; z-index:2; transition:opacity 1800ms ease-in-out}
 .hero__slide img{position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 60%; transform-origin:50% 60%; will-change:transform}
-.hero__slide:nth-child(2) img{object-position:50% 50%; transform-origin:30% 50%}
-@media (orientation:landscape){ .hero__slide:nth-child(2) img{object-position:50% 100%} }
-.hero__slide:nth-child(3) img{object-position:50% 40%; transform-origin:70% 40%}
+/* portrait screens see under half the width of the 3:2 frames: keep the lamp and chair (2), the safelit film strips (3) */
+.hero__slide:nth-child(2) img{object-position:10% 50%; transform-origin:30% 50%}
+.hero__slide:nth-child(3) img{object-position:25% 40%; transform-origin:70% 40%}
+@media (orientation:landscape){
+  .hero__slide:nth-child(2) img{object-position:50% 100%}
+  .hero__slide:nth-child(3) img{object-position:50% 40%}
+}
 @keyframes kb{from{transform:scale(1)} to{transform:scale(1.05)}}
 @media (prefers-reduced-motion:no-preference){
   html:not(.is-shot) .hero__slide.is-on img,
@@ -131,7 +136,8 @@ html:not(.js) .menu-btn{display:none}
   .hero.is-paused .hero__slide img,.hero.is-held .hero__slide img{animation-play-state:paused}
 }
 @media (prefers-reduced-motion:reduce){ .hero__slide.is-on,.hero__copy::before{transition:none} }
-html.is-shot .hero__slide img{transform:scale(1.02)}
+html.is-shot .hero__slide img{transform:scale(1.02); will-change:auto} /* no live layer: the still frame stays pixel-identical */
+@media (prefers-reduced-motion:reduce){ .hero__slide img{will-change:auto} }
 
 .fx{position:absolute; inset:0; z-index:3; pointer-events:none}
 .fx--grade{background:linear-gradient(180deg, rgba(60,30,10,.1), rgba(60,30,10,.04) 45%, rgba(20,12,6,.3)); mix-blend-mode:multiply}
@@ -182,6 +188,8 @@ html.is-shot .hero__slide img{transform:scale(1.02)}
 .i-play{display:none}
 .hero.is-paused .i-pause{display:none}
 .hero.is-paused .i-play{display:block}
+html.is-shot .hero .i-pause{display:block}
+html.is-shot .hero .i-play{display:none}
 .hero__end{position:absolute; left:0; bottom:var(--head); width:1px; height:1px; pointer-events:none}
 @media (min-width:768px){
   .hero{min-height:max(620px,100svh); padding-bottom:calc(var(--rebate-b) + 84px)}
@@ -205,7 +213,8 @@ html.is-shot .hero__slide img{transform:scale(1.02)}
 /* ---------- shared section type ---------- */
 .label{margin-bottom:28px; text-align:center; font:400 13px/1.4 var(--mono); letter-spacing:.08em; color:var(--paper-2)}
 .script{font:400 24px/1.6 var(--script); color:var(--tungsten)}
-.script span{display:inline-block; transform:rotate(-2deg); transform-origin:0 60%; text-wrap:balance}
+.script > span{display:inline-block; transform:rotate(-2deg); transform-origin:0 60%; text-wrap:balance}
+.nw{white-space:nowrap}
 .rule{display:block; width:160px; height:1px; margin:8px 0 24px; background:var(--line-strong)}
 h2{font:400 24px/1.4 var(--ko); letter-spacing:-.01em}
 .tag-ex{display:inline-flex; align-items:center; height:22px; padding:0 8px; border:1px solid rgba(207,200,188,.6); border:1px solid color-mix(in srgb, currentColor 60%, transparent); border-radius:4px; font:400 13px/1 var(--ko); letter-spacing:0; white-space:nowrap; vertical-align:middle}
