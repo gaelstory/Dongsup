@@ -197,6 +197,9 @@ html.is-shot .hero__slide img{transform:scale(1.02); will-change:auto} /* no liv
 .hero__mark{font:400 clamp(28px,9.2vw,44px)/1.15 var(--en); letter-spacing:.2em; padding-left:.2em; text-transform:uppercase; text-shadow:0 1px 24px rgba(0,0,0,.35), 0 0 2px rgba(0,0,0,.3)}
 .hero__ko{margin-top:16px; font:400 15px/1.6 var(--ko); letter-spacing:.3em; padding-left:.3em; text-shadow:0 1px 14px rgba(0,0,0,.5)}
 .hero__sub{margin-top:12px; font:400 14px/1.6 var(--ko); color:var(--paper); text-shadow:0 1px 14px rgba(0,0,0,.5)}
+/* slide 1 has no scrim: a tighter shadow keeps the edge pixels near the window glow above 4.5 (v4 recheck P2/P3) */
+.hero[data-slide="1"] .hero__ko,.hero[data-slide="1"] .hero__sub{text-shadow:0 1px 2px rgba(20,12,6,.5), 0 0 16px rgba(20,12,6,.6)}
+.hero[data-slide="1"] .hero__mark{text-shadow:0 1px 24px rgba(0,0,0,.35), 0 0 2px rgba(0,0,0,.3), 0 0 18px rgba(20,12,6,.4)}
 @media (prefers-reduced-motion:no-preference){
   html:not(.is-shot) .hero__mark{animation:fade-in .9s .15s both}
   html:not(.is-shot) .hero__ko,html:not(.is-shot) .hero__sub{animation:fade-in .9s .35s both}
