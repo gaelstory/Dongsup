@@ -144,14 +144,16 @@
 
   /* scroll reveal: once, short, siblings in the same batch 80ms apart */
   function initReveal() {
-    var els = $$('.rv, .ph');
-    if (isShot || rmq.matches || !('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('is-in'); }); return; }
+    // rail photos reveal together when the rail comes in, so a card peeking at the edge is never blank
+    var els = $$('.rv, .ph, .rail').filter(function (el) { return el.classList.contains('rail') || !el.closest('.rail'); });
+    var show = function (el) { el.classList.add('is-in'); if (el.classList.contains('rail')) $$('.ph', el).forEach(function (p) { p.classList.add('is-in'); }); };
+    if (isShot || rmq.matches || !('IntersectionObserver' in window)) { els.forEach(show); return; }
     var io = new IntersectionObserver(function (es) {
       var j = 0;
       es.forEach(function (e) {
         if (!e.isIntersecting) return;
         e.target.style.setProperty('--rd', Math.min(j++, 3) * 80 + 'ms');
-        e.target.classList.add('is-in');
+        show(e.target);
         io.unobserve(e.target);
       });
     }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
@@ -400,7 +402,7 @@
       status.className = 'book__status is-ok';
       status.textContent = short(st.inD) + '부터 ' + nights() + '박, ' + st.guests + '명, ' + won(price()) + '. 요청을 받았습니다. 시안이라 실제로 접수되지는 않습니다.';
     });
-    two.addEventListener('change', function () { if (!inView(st.view)) st.view = new Date(first); render(); });
+    two.addEventListener('change', render);
     render();
   }
 

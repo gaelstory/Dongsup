@@ -102,6 +102,7 @@
       i = n;
       now.textContent = String(n + 1).padStart(2, '0');
       edgeN.textContent = n + 1 + 'A';
+      sec.dataset.slide = String(n + 1);
       if (!reduced) { leak.classList.remove('is-flash'); void leak.offsetWidth; leak.classList.add('is-flash'); }
     }
 

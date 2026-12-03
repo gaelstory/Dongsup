@@ -57,6 +57,7 @@ svg { flex: none; }
 .skip:focus { transform: none; outline-color: var(--lamp); }
 .wrap { max-width: calc(var(--wrap) + var(--gx) + var(--gx-r)); margin: 0 auto; padding: 0 var(--gx-r) 0 var(--gx); }
 .center { text-align: center; }
+.nw { white-space: nowrap; }
 
 /* type */
 .label { font: 400 13px/1.4 var(--en); letter-spacing: .2em; text-transform: uppercase; color: var(--ink-2); text-align: center; }
@@ -149,7 +150,7 @@ svg { flex: none; }
 .menu-open .pill, .menu-open .concept-badge { visibility: hidden; }
 
 /* hero */
-.hero { position: relative; min-height: 100svh; overflow: clip; background: #2A302B; color: var(--on-photo); touch-action: pan-y; isolation: isolate; }
+.hero { --hero-shift: 4%; position: relative; min-height: 100svh; overflow: clip; background: #2A302B; color: var(--on-photo); touch-action: pan-y; isolation: isolate; }
 @media (min-width: 768px) { .hero { min-height: max(620px, 100svh); } }
 @media (max-height: 430px) and (orientation: landscape) { .hero { min-height: 100svh; } }
 .hero__slides, .hero__slide { position: absolute; inset: 0; }
@@ -158,9 +159,30 @@ svg { flex: none; }
 .hero__slide.is-prev { opacity: 1; z-index: 1; transition: none; }
 .hero__slide picture { display: contents; }
 .hero__slide img { width: 100%; height: 100%; object-fit: cover; will-change: transform; -webkit-user-drag: none; user-select: none; }
-.hero__slide:nth-child(1) img { object-position: 50% 55%; transform-origin: 50% 60%; }
+/* slide 1: the cabin sits low in the frame; keep it between the words and the controls, zoom around it */
+.hero__slide:nth-child(1) img { object-position: 50% 100%; transform-origin: 50% 80%; }
 .hero__slide:nth-child(2) img { object-position: 50% 50%; transform-origin: 30% 50%; }
 .hero__slide:nth-child(3) img { object-position: 50% 40%; transform-origin: 70% 40%; }
+@media (max-width: 767px) and (orientation: portrait) {
+  .hero__slide:nth-child(1) img { object-position: 50% 0%; }
+  .hero__slide:nth-child(2) img { object-position: 15% 50%; }
+}
+/* per-photo scrim on top of the shared one: fades with its slide, tuned to how bright each photo is behind the words */
+.hero__slide::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-color: rgb(10 16 13 / var(--sb, 0));
+  background-image:
+    linear-gradient(180deg, rgb(10 16 13 / var(--st, 0)) 0, rgb(10 16 13 / 0) 26%),
+    radial-gradient(74% 34% at 50% 44%, rgb(10 16 13 / var(--sc, 0)) 0, rgb(10 16 13 / calc(var(--sc, 0) * .7)) 55%, rgb(10 16 13 / 0) 100%);
+}
+.hero__slide:nth-child(1) { --st: .42; --sc: .52; --sb: .1; }
+.hero__slide:nth-child(2) { --st: .1; --sc: .54; --sb: .14; }
+.hero__slide:nth-child(3) { --st: .1; --sc: .38; --sb: .04; }
+@media (max-width: 767px) and (orientation: portrait) {
+  .hero__slide:nth-child(2) { --sc: .76; }
+  .hero__slide:nth-child(3) { --sc: .56; }
+}
+@media (max-height: 430px) and (orientation: landscape) { .hero__slide:nth-child(1) { --st: .68; } .hero__slide:nth-child(1) img { object-position: 50% 30%; } }
 @keyframes kb { from { transform: scale(1); } to { transform: scale(1.06); } }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.is-shot) .hero__slide:is(.is-on, .is-prev) img { animation: kb 8s linear both; }
@@ -192,8 +214,8 @@ html.is-shot .hero__slide:not(:first-child) { display: none; }
 }
 @keyframes fadein { from { opacity: 0; } }
 .hero__ctrl {
-  position: absolute; z-index: 5; left: 50%; bottom: 28px; transform: translateX(-50%);
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  position: absolute; z-index: 5; left: 50%; bottom: 20px; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
 }
 .hero__ctrl :focus-visible { outline-color: var(--lamp); }
 .hero__scroll { font: italic 400 13px/1 var(--en); letter-spacing: .08em; }
@@ -219,7 +241,7 @@ html.is-shot .hero__slide:not(:first-child) { display: none; }
 }
 @media (max-height: 430px) and (orientation: landscape) {
   .hero__ctrl { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
-  .hero__scroll { display: none; }
+  .hero__scroll, .hero__tick { display: none; }
   .hero__line { height: 22px; }
 }
 
