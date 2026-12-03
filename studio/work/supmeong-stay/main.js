@@ -104,7 +104,6 @@
     function setUser(p) {
       userPaused = p;
       pauseBtn.setAttribute('aria-pressed', String(p));
-      pauseBtn.setAttribute('aria-label', p ? '사진 자동 넘김 켜기' : '사진 자동 넘김 멈추기');
       sched();
     }
     heroHold = function (k, v) { holds[k] = v; sched(); };
@@ -247,8 +246,8 @@
       '<button type="button" class="cal__nav" data-dir="1" aria-label="다음 달 보기">' + chev('M7.5 4l6 6-6 6') + '</button></div></div>' +
       '<div class="cal__months"></div>' +
       '<p class="cal__legend"><span class="cal__lg"><span class="cal__key cal__key--off" aria-hidden="true">17</span>흐린 날짜는 예약이 찬 날입니다<span class="tag-ex">예시</span></span>' +
-      '<span class="cal__lg"><span class="cal__key cal__key--today" aria-hidden="true">24</span>동그라미는 오늘</span>' +
-      '<span class="cal__lg"><span class="cal__key cal__key--sel" aria-hidden="true">5</span>초록 칸은 고른 날</span></p>';
+      '<span class="cal__lg"><span class="cal__key cal__key--today" aria-hidden="true"></span>동그라미는 오늘</span>' +
+      '<span class="cal__lg"><span class="cal__key cal__key--sel" aria-hidden="true"></span>초록 동그라미는 고른 날</span></p>';
     var monthsEl = $('.cal__months', cal), hint = $('#cal-hint'), navs = $$('.cal__nav', cal), status = $('#book-status');
 
     function monthHTML(m, idx) {
