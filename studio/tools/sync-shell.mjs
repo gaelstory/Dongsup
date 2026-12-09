@@ -24,7 +24,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const CHECK = args.includes('--check');
 const given = args.filter((a) => !a.startsWith('--'));
-const SKIP_DIRS = new Set(['work', 'partials', 'tools', 'reviews', 'research', 'assets', 'node_modules']);
+const SKIP_DIRS = new Set(['work', 'partials', 'tools', 'reviews', 'research', 'assets', 'node_modules', 'dist']);
 
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const HEADER = read('partials/header.html').replace(/\s+$/, '');
