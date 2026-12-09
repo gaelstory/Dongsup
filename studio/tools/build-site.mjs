@@ -11,8 +11,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.resolve(ROOT, process.argv[2] || 'dist');
-const SKIP = new Set(['tools', 'partials', 'reviews', 'research', 'node_modules', 'dist',
-  'README.md', 'BUILD-CONTRACT.md', 'SHELL-CONTRACT.md', 'package.json', 'package-lock.json']);
+const SKIP = new Set(['tools', 'partials', 'reviews', 'research', 'node_modules', 'dist', 'robolab-handoff',
+  'README.md', 'CLAUDE.md', 'HANDOFF.md', 'BUILD-CONTRACT.md', 'SHELL-CONTRACT.md', 'package.json', 'package-lock.json']);
 
 fs.rmSync(OUT, { recursive: true, force: true });
 let n = 0, bytes = 0;

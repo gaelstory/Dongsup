@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.resolve(process.argv[2] || path.join(ROOT, '.artifact'));
 // top-level names that stay out of the published site (PLAN*.md, e.g. PLAN-v2.md, is matched below)
-const SKIP = new Set(['tools', '.shots', '.artifact', 'reviews', 'research', 'partials', 'PLAN.md', 'BUILD-CONTRACT.md',
+const SKIP = new Set(['tools', '.shots', '.artifact', 'reviews', 'research', 'partials', 'robolab-handoff', 'PLAN.md', 'BUILD-CONTRACT.md',
   'README.md', 'SHELL-CONTRACT.md']);
 
 fs.rmSync(OUT, { recursive: true, force: true });
